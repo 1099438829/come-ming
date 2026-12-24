@@ -1,0 +1,488 @@
+/**
+ * preview/gfx/WorldRenderer.ts
+ * ---------------------------------------------------------------------------
+ * 世界渲染总控：Canvas 生命周期、绘制顺序、拾取、相机手势、帧循环。
+ * 绘制顺序（率土之滨式由远及近）：
+ *   地形 → 地块网格 → 地面装饰 → 建筑与单位（按深度排序）→ 动效 → 战争迷雾 → 小地图 → 顶栏信息
+ * ---------------------------------------------------------------------------
+ */
+import { Projection } from './Projection';
+import { Palette, RGB } from './Palette';
+import { DrawCtx } from './IsoDraw';
+import { Terrain } from './Terrain';
+import { BuildingArt, BuildingRenderer } from './Buildings';
+import { UnitArt, UnitRenderer } from './Units';
+import { EffectsRenderer } from './Effects';
+import { FogOfWar, FogSource } from './Fog';
+import { MiniMap, MiniDot, MiniRect } from './MiniMap';
+
+export interface DecorArt { type: string; x: number; z: number; scale: number }
+export interface FieldArt { x: number; z: number; w: number; d: number }
+export interface GhostArt { slotId: string; x: number; z: number; w: number; d: number; ok: boolean }
+
+export interface HitResult {
+    kind: 'building' | 'unit' | 'slot' | 'ground';
+    uid?: string;
+    defId?: string;
+    slotId?: string;
+    x: number; z: number;
+}
+
+export interface SceneSnapshot {
+    buildings: BuildingArt[];
+    units: UnitArt[];
+    decorations: DecorArt[];
+    fields: FieldArt[];
+    ghosts: GhostArt[];
+    selectedSlot: string | null;
+    hoverSlot: string | null;
+    hoverUid: string | null;
+    buildMode: boolean;
+    wallRing: { x: number; z: number; r: number; kind: string; defId: string; hpRatio: number }[];
+    braziers: { x: number; z: number }[];
+    showNames: boolean;
+}
+
+export class WorldRenderer {
+    public canvas: HTMLCanvasElement;
+    public g: CanvasRenderingContext2D;
+    public proj = new Projection();
+    public pal = new Palette();
+    public terrain!: Terrain;
+    public buildings = new BuildingRenderer();
+    public units = new UnitRenderer();
+    public effects = new EffectsRenderer();
+    public fog = new FogOfWar(96);
+    public minimap = new MiniMap();
+
+    public scene: SceneSnapshot = {
+        buildings: [], units: [], decorations: [], fields: [], ghosts: [],
+        selectedSlot: null, hoverSlot: null, hoverUid: null, buildMode: false,
+        wallRing: [], braziers: [], showNames: false,
+    };
+
+    public onPick: ((h: HitResult) => void) | null = null;
+    public onHover: ((h: HitResult | null) => void) | null = null;
+    public onCamera: (() => void) | null = null;
+
+    private _raf = 0;
+    private _last = 0;
+    private _time = 0;
+    private _down = false;
+    private _downX = 0;
+    private _downY = 0;
+    private _moved = 0;
+    private _rotating = false;
+    private _pinchDist = 0;
+    private _pointers = new Map<number, { x: number; y: number }>();
+    /** 可拾取对象的屏幕包围盒（每帧重建） */
+    private _hits: { hit: HitResult; x: number; y: number; r: number }[] = [];
+    /** 每帧回调（由 GameView 提供，用于驱动动画与状态） */
+    public onFrame: ((dt: number, time: number) => void) | null = null;
+
+    constructor(canvas: HTMLCanvasElement) {
+        this.canvas = canvas;
+        const g = canvas.getContext('2d');
+        if (!g) throw new Error('无法获取 2D 上下文');
+        this.g = g;
+        this._bindInput();
+    }
+
+    public attachTerrain(t: Terrain): void { this.terrain = t; }
+
+    public start(): void {
+        if (this._raf) return;
+        this._last = performance.now();
+        const loop = (now: number): void => {
+            const dt = Math.min(64, now - this._last);
+            this._last = now;
+            this._time += dt;
+            if (this.onFrame) this.onFrame(dt, this._time);
+            this.effects.update(dt);
+            this.render(this._time);
+            this._raf = requestAnimationFrame(loop);
+        };
+        this._raf = requestAnimationFrame(loop);
+    }
+
+    public stop(): void {
+        if (this._raf) cancelAnimationFrame(this._raf);
+        this._raf = 0;
+    }
+
+    public resize(cssW: number, cssH: number, dpr: number): void {
+        this.canvas.width = Math.max(1, Math.round(cssW * dpr));
+        this.canvas.height = Math.max(1, Math.round(cssH * dpr));
+        this.canvas.style.width = cssW + 'px';
+        this.canvas.style.height = cssH + 'px';
+        this.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.proj.resize(cssW, cssH);
+    }
+
+    /* ---------------------------------------------------------- 主绘制 */
+
+    public render(time: number): void {
+        const d: DrawCtx = { g: this.g, proj: this.proj, pal: this.pal };
+        const g = this.g;
+        const W = this.proj.cam.w;
+        const H = this.proj.cam.h;
+
+        // 天空/背景
+        const skyTop = this.pal.daylight > 0.5 ? '#b8a184' : '#141824';
+        const skyBot = this.pal.daylight > 0.5 ? '#8a7458' : '#0a0c14';
+        const grd = g.createLinearGradient(0, 0, 0, H);
+        grd.addColorStop(0, skyTop);
+        grd.addColorStop(1, skyBot);
+        g.fillStyle = grd;
+        g.fillRect(0, 0, W, H);
+
+        // 地形
+        if (this.terrain) this.terrain.draw(d, this.fog.exploredRatio);
+
+        // 地块网格（营造模式）
+        if (this.scene.buildMode && this.terrain) this.terrain.drawGrid(d, 0.26);
+
+        // 农田
+        if (this.terrain) {
+            for (const f of this.scene.fields) this.terrain.drawField(d, f.x, f.z, f.w, f.d, this.pal, time);
+        }
+
+        // 装饰（地面物）
+        for (const dec of this.scene.decorations) this._drawDecor(d, dec, time);
+
+        // 可建地块虚影
+        if (this.scene.buildMode) {
+            for (const gh of this.scene.ghosts) {
+                this.buildings.drawGhost(d, gh.x, gh.z, gh.w, gh.d, gh.ok, this.scene.hoverSlot === gh.slotId);
+            }
+        }
+
+        // 深度排序：建筑 + 单位混排
+        this._hits.length = 0;
+        const items: { depth: number; draw: () => void }[] = [];
+
+        for (const b of this.scene.buildings) {
+            const p = this.proj.project(b.x, 0, b.z);
+            const uid = (b as BuildingArt & { uid?: string; defId?: string; slotId?: string });
+            items.push({
+                depth: p[2] + Math.max(b.w, b.d) * 0.4,
+                draw: () => {
+                    this.buildings.draw(d, b, time);
+                    this._hits.push({
+                        hit: { kind: 'building', uid: uid.uid, defId: uid.defId, slotId: uid.slotId, x: b.x, z: b.z },
+                        x: p[0], y: p[1] - b.h * this.proj.unit * 0.35, r: Math.max(10, Math.max(b.w, b.d) * this.proj.unit * 0.55),
+                    });
+                },
+            });
+        }
+        const lod = this.proj.level();
+        for (const u of this.scene.units) {
+            const p = this.proj.project(u.x, 0, u.z);
+            const h = u.mounted ? 2.2 : 1.7;
+            items.push({
+                depth: p[2],
+                draw: () => {
+                    this.units.draw(d, u, time, lod);
+                    this._hits.push({
+                        hit: { kind: 'unit', uid: u.uid, x: u.x, z: u.z },
+                        x: p[0], y: p[1] - h * this.proj.unit * 0.5, r: Math.max(8, this.proj.unit * 0.8),
+                    });
+                },
+            });
+        }
+        items.sort((a, b) => a.depth - b.depth);
+        for (const it of items) it.draw();
+
+        // 建筑名牌（近景或开启时）
+        if (this.scene.showNames || this.proj.level() === 0) this._drawNames(d);
+
+        // 动效
+        this.effects.draw(d);
+
+        // 夜间火把
+        this._drawBrazierLight(d, time);
+
+        // 战争迷雾
+        this.fog.draw(g, this.proj, this.pal.daylight);
+
+        // 小地图
+        this._drawMiniMap();
+
+        // 夜间整体冷色叠加
+        if (this.pal.daylight < 0.45) {
+            g.fillStyle = `rgba(18,26,48,${(0.45 - this.pal.daylight) * 0.62})`;
+            g.fillRect(0, 0, W, H);
+        }
+    }
+
+    private _drawDecor(d: DrawCtx, dec: DecorArt, time: number): void {
+        const { g, proj, pal } = d;
+        const u = proj.unit * dec.scale;
+        const c = proj.project(dec.x, 0, dec.z);
+        const p = pal.p;
+        switch (dec.type) {
+            case 'rock': {
+                g.fillStyle = pal.css([124, 116, 104], 1);
+                g.beginPath();
+                g.ellipse(c[0], c[1] - u * 0.4, u * 0.9, u * 0.62, 0, 0, Math.PI * 2);
+                g.fill();
+                g.fillStyle = pal.css([150, 142, 128], 1);
+                g.beginPath();
+                g.ellipse(c[0] - u * 0.2, c[1] - u * 0.56, u * 0.5, u * 0.34, 0, 0, Math.PI * 2);
+                g.fill();
+                break;
+            }
+            case 'deadtree': {
+                g.strokeStyle = pal.css([92, 76, 60], 1);
+                g.lineWidth = Math.max(1.4, u * 0.16);
+                g.beginPath();
+                g.moveTo(c[0], c[1]);
+                g.lineTo(c[0] + u * 0.1, c[1] - u * 3.4);
+                g.moveTo(c[0] + u * 0.06, c[1] - u * 2.2);
+                g.lineTo(c[0] - u * 0.9, c[1] - u * 3.0);
+                g.moveTo(c[0] + u * 0.08, c[1] - u * 1.6);
+                g.lineTo(c[0] + u * 0.9, c[1] - u * 2.4);
+                g.stroke();
+                break;
+            }
+            case 'shrub': {
+                g.fillStyle = pal.css(pal.seasonIndex === 3 ? [126, 122, 104] : [116, 116, 84], 1);
+                for (let i = 0; i < 3; i++) {
+                    g.beginPath();
+                    g.arc(c[0] + (i - 1) * u * 0.44, c[1] - u * 0.34, u * 0.4, 0, Math.PI * 2);
+                    g.fill();
+                }
+                break;
+            }
+            case 'grave': {
+                g.fillStyle = pal.css([128, 118, 104], 1);
+                g.beginPath();
+                g.ellipse(c[0], c[1] - u * 0.3, u * 0.9, u * 0.5, 0, Math.PI, Math.PI * 2);
+                g.fill();
+                g.strokeStyle = pal.css([104, 96, 86], 1);
+                g.lineWidth = Math.max(1, u * 0.12);
+                g.beginPath();
+                g.moveTo(c[0], c[1] - u * 0.5);
+                g.lineTo(c[0], c[1] - u * 1.3);
+                g.stroke();
+                break;
+            }
+            case 'boundary_stele': {
+                g.fillStyle = pal.css([136, 128, 118], 1);
+                g.fillRect(c[0] - u * 0.3, c[1] - u * 1.7, u * 0.6, u * 1.7);
+                g.fillStyle = pal.css([96, 90, 82], 1);
+                g.fillRect(c[0] - u * 0.22, c[1] - u * 1.5, u * 0.44, u * 0.3);
+                break;
+            }
+            case 'woodpile': {
+                g.fillStyle = pal.css(p.timber, 1);
+                for (let i = 0; i < 3; i++) g.fillRect(c[0] - u * 1.1, c[1] - u * 0.3 - i * u * 0.3, u * 2.2, u * 0.26);
+                g.fillStyle = pal.css(p.timberLight, 1);
+                g.beginPath(); g.arc(c[0] - u * 1.1, c[1] - u * 0.75, u * 0.26, 0, Math.PI * 2); g.fill();
+                break;
+            }
+            case 'cart': {
+                g.fillStyle = pal.css(p.timber, 1);
+                g.fillRect(c[0] - u * 1.2, c[1] - u * 1.1, u * 2.4, u * 0.5);
+                g.strokeStyle = pal.css(p.timberLight, 1);
+                g.lineWidth = Math.max(1.2, u * 0.16);
+                g.beginPath();
+                g.moveTo(c[0] - u * 0.7, c[1] - u * 0.6); g.lineTo(c[0] - u * 0.7, c[1]);
+                g.moveTo(c[0] + u * 0.7, c[1] - u * 0.6); g.lineTo(c[0] + u * 0.7, c[1]);
+                g.stroke();
+                break;
+            }
+            case 'flag': {
+                g.strokeStyle = pal.css(p.timber, 1);
+                g.lineWidth = Math.max(1.2, u * 0.12);
+                g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0], c[1] - u * 4.6); g.stroke();
+                const w = Math.sin(time * 0.004 + dec.x) * u * 0.16;
+                g.fillStyle = pal.css(p.banner, 1);
+                g.beginPath();
+                g.moveTo(c[0], c[1] - u * 4.6);
+                g.lineTo(c[0] + u * 1.5, c[1] - u * 4.4 + w);
+                g.lineTo(c[0] + u * 1.5, c[1] - u * 3.3 + w);
+                g.lineTo(c[0], c[1] - u * 3.4);
+                g.closePath(); g.fill();
+                break;
+            }
+            case 'brazier': {
+                g.fillStyle = pal.css([86, 74, 62], 1);
+                g.fillRect(c[0] - u * 0.4, c[1] - u * 0.7, u * 0.8, u * 0.7);
+                const fl = 0.6 + 0.4 * Math.sin(time * 0.011 + dec.x * 3);
+                const grd = g.createRadialGradient(c[0], c[1] - u * 0.9, 0, c[0], c[1] - u * 0.9, u * 1.5);
+                grd.addColorStop(0, `rgba(255,176,84,${0.7 * fl})`);
+                grd.addColorStop(1, 'rgba(255,120,40,0)');
+                g.fillStyle = grd;
+                g.beginPath(); g.arc(c[0], c[1] - u * 0.9, u * 1.5, 0, Math.PI * 2); g.fill();
+                break;
+            }
+            default: break;
+        }
+    }
+
+    private _drawNames(d: DrawCtx): void {
+        const { g, proj } = d;
+        g.font = `500 ${Math.max(10, Math.round(proj.unit * 0.6))}px system-ui, sans-serif`;
+        g.textAlign = 'center';
+        for (const b of this.scene.buildings) {
+            const art = b as BuildingArt & { label?: string };
+            if (!art.label) continue;
+            const c = proj.project(b.x, b.h + 0.9, b.z);
+            const w = g.measureText(art.label).width;
+            g.fillStyle = 'rgba(14,10,7,0.72)';
+            g.fillRect(c[0] - w * 0.5 - 4, c[1] - 11, w + 8, 14);
+            g.fillStyle = '#e8d6b0';
+            g.fillText(art.label, c[0], c[1]);
+        }
+    }
+
+    private _drawBrazierLight(d: DrawCtx, time: number): void {
+        if (this.pal.daylight > 0.7) return;
+        const { g, proj } = d;
+        for (const b of this.scene.braziers) {
+            const c = proj.project(b.x, 1.2, b.z);
+            const u = proj.unit;
+            const fl = 0.6 + 0.4 * Math.sin(time * 0.01 + b.x * 2);
+            const grd = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], u * 4.5);
+            grd.addColorStop(0, `rgba(255,178,90,${0.24 * fl * (1 - this.pal.daylight)})`);
+            grd.addColorStop(1, 'rgba(255,140,60,0)');
+            g.fillStyle = grd;
+            g.beginPath(); g.arc(c[0], c[1], u * 4.5, 0, Math.PI * 2); g.fill();
+        }
+    }
+
+    private _drawMiniMap(): void {
+        if (!this.terrain) return;
+        const rects: MiniRect[] = [];
+        for (const b of this.scene.buildings) {
+            rects.push({ x: b.x, z: b.z, w: b.w, d: b.d, color: '#c8a165' });
+        }
+        for (const w of this.scene.wallRing) {
+            rects.push({ x: w.x, z: w.z, w: 1.6, d: 1.6, color: w.hpRatio > 0.4 ? '#8a6f45' : '#a04a34' });
+        }
+        const dots: MiniDot[] = this.scene.units.map((u) => ({
+            x: u.x, z: u.z,
+            color: u.side === 'enemy' ? '#e07a5f' : u.side === 'ally' ? '#f0dfae' : '#9fb0c0',
+            r: u.side === 'enemy' ? 2.2 : 1.5,
+        }));
+        this.minimap.draw(
+            this.g, this.proj,
+            (x, z) => this.terrain.colorAt(x, z, this.pal),
+            rects, dots,
+            (x, z) => this.fog.visibilityAt(x, z),
+        );
+    }
+
+    /* ---------------------------------------------------------- 拾取 */
+
+    public pick(sx: number, sy: number): HitResult | null {
+        // 小地图优先
+        const mini = this.minimap.hitTest(sx, sy, this.proj.cam.w, this.proj.cam.h);
+        if (mini) return { kind: 'ground', x: mini[0], z: mini[1] };
+        // 单位优先于建筑（更小的目标）
+        let best: { hit: HitResult; d: number } | null = null;
+        for (const h of this._hits) {
+            const d = Math.hypot(h.x - sx, h.y - sy);
+            if (d <= h.r) {
+                const score = d + (h.hit.kind === 'unit' ? 0 : 4);
+                if (!best || score < best.d) best = { hit: h.hit, d: score };
+            }
+        }
+        if (best) return best.hit;
+        const w = this.proj.unproject(sx, sy);
+        return { kind: 'ground', x: w[0], z: w[1] };
+    }
+
+    /* ---------------------------------------------------------- 输入 */
+
+    private _bindInput(): void {
+        const cv = this.canvas;
+        cv.style.touchAction = 'none';
+        const pos = (e: PointerEvent): { x: number; y: number } => {
+            const r = cv.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+
+        cv.addEventListener('pointerdown', (e: PointerEvent) => {
+            const p = pos(e);
+            this._pointers.set(e.pointerId, p);
+            if (this._pointers.size === 1) {
+                this._down = true;
+                this._downX = p.x; this._downY = p.y; this._moved = 0;
+                this._rotating = e.button === 2 || e.shiftKey;
+            } else if (this._pointers.size === 2) {
+                const [a, b] = [...this._pointers.values()];
+                this._pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+                this._down = false;
+            }
+            cv.setPointerCapture(e.pointerId);
+        });
+
+        cv.addEventListener('pointermove', (e: PointerEvent) => {
+            const p = pos(e);
+            const prev = this._pointers.get(e.pointerId);
+            if (!prev) {
+                const h = this.pick(p.x, p.y);
+                if (this.onHover) this.onHover(h);
+                return;
+            }
+            const dx = p.x - prev.x;
+            const dy = p.y - prev.y;
+            this._pointers.set(e.pointerId, p);
+
+            if (this._pointers.size === 2) {
+                const [a, b] = [...this._pointers.values()];
+                const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                if (this._pinchDist > 0) this.proj.zoomBy(dist / this._pinchDist);
+                this._pinchDist = dist;
+                if (this.onCamera) this.onCamera();
+                return;
+            }
+            if (this._down) {
+                this._moved += Math.abs(dx) + Math.abs(dy);
+                if (this._moved > 6) {
+                    if (this._rotating) this.proj.rotateBy(-dx * 0.006);
+                    else this.proj.panByPixels(dx, dy);
+                    if (this.onCamera) this.onCamera();
+                }
+            }
+        });
+
+        const up = (e: PointerEvent): void => {
+            const p = pos(e);
+            this._pointers.delete(e.pointerId);
+            if (this._pointers.size < 2) this._pinchDist = 0;
+            if (this._down && this._moved <= 6) {
+                const hit = this.pick(p.x, p.y);
+                if (hit) {
+                    // 点小地图则移动视角
+                    const mini = this.minimap.hitTest(p.x, p.y, this.proj.cam.w, this.proj.cam.h);
+                    if (mini) { this.proj.cam.tx = mini[0]; this.proj.cam.tz = mini[1]; }
+                    else if (this.onPick) this.onPick(hit);
+                }
+            }
+            if (this._pointers.size === 0) this._down = false;
+        };
+        cv.addEventListener('pointerup', up);
+        cv.addEventListener('pointercancel', up);
+        cv.addEventListener('contextmenu', (e) => e.preventDefault());
+        cv.addEventListener('wheel', (e: WheelEvent) => {
+            e.preventDefault();
+            this.proj.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+            if (this.onCamera) this.onCamera();
+        }, { passive: false });
+        // 双击复位
+        let lastTap = 0;
+        cv.addEventListener('pointerup', () => {
+            const now = Date.now();
+            if (now - lastTap < 300) {
+                this.proj.cam.tx = 0; this.proj.cam.tz = 0;
+                this.proj.cam.yaw = 0; this.proj.cam.scale = Math.max(16, Math.min(26, this.proj.cam.scale));
+            }
+            lastTap = now;
+        });
+    }
+
+    public setFogSources(s: FogSource[]): void { this.fog.setSources(s); }
+}

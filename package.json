@@ -11,8 +11,7 @@
   "devDependencies": {
     "@cocos/creator-types": "^3.8.8",
     "typescript": "~5.4.5",
-    "esbuild": "^0.25.0",
-    "jsdom": "^25.0.0"
+    "esbuild": "^0.25.0"
   },
   "scripts": {
     "gen:project": "node tools/gen-project.mjs",
@@ -23,6 +22,7 @@
     "preview:build": "node tools/build-preview.mjs",
     "preview:serve": "node tools/preview-server.mjs",
     "preview:test": "node tools/run-smoke.mjs",
-    "preview:verify": "node tools/build-preview.mjs && node tools/dom-check.mjs"
+    "preview:verify": "node tools/build-preview.mjs && node tools/gfx-check.mjs",
+    "preview:gfx": "node tools/build-preview.mjs && node tools/gfx-check.mjs"
   }
 }

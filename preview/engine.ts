@@ -87,7 +87,7 @@ export class PreviewGame {
         for (const it of CONFIG_KEYS) bag[it.key] = configs[it.file];
         const loader = c.configLoader as unknown as { configs: unknown; index: unknown; _loaded: boolean };
         loader.configs = bag;
-        loader.index = buildIndex(bag);
+        loader.index = buildIndex(bag as never);
         loader._loaded = true;
 
         c.settings = createDefaultSettings(c.cfg);
@@ -288,7 +288,9 @@ export class PreviewGame {
         const power = s.battle.enemyPower();
         const own = s.military.power() + s.building.defenseValue;
         c.log(`我军战力 ${Math.round(own)}，来敌 ${Math.round(power)}。`, 'battle');
-        s.battle.autoResolve();
+        const result = s.battle.autoResolve();
+        // 通知表现层播放战果（敌军溃散/寨破）
+        c.bus.emit('battle_visual_end', result);
         this.revision++;
     }
 
@@ -430,7 +432,7 @@ export class PreviewGame {
         c.systems.population.addRefugees(n, 'invite');
         this.revision++;
     }
-    public acceptQuest(id: string): void { this.ctx.systems.quest.accept(id); this.revision++; }
+    public acceptQuest(id: string): boolean { const ok = this.ctx.systems.quest.accept(id); this.revision++; return ok; }
 
     /* ------------------------------------------------------------ 读档 */
 
