@@ -21,3 +21,6 @@ yarn.lock
 .idea/
 .DS_Store
 *.log
+
+# 预览构建产物（由 npm run preview:build 生成，不入库）
+preview/dist/
