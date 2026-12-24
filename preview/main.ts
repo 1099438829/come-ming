@@ -1,7 +1,7 @@
 /**
  * preview/main.ts
  * ---------------------------------------------------------------------------
- * 逻辑预览入口：静态引入 18 张配置表 → 启动真实系统 → 挂载竖屏界面。
+ * 图形化预览入口：静态引入 18 张配置表 → 启动真实系统 → 挂载全屏地图界面。
  * ---------------------------------------------------------------------------
  */
 import balance from '../assets/resources/config/balance.json';
@@ -44,6 +44,8 @@ async function main(): Promise<void> {
         ui.mount();
         (window as unknown as { __game: PreviewGame }).__game = game;
         (window as unknown as { __ui: PreviewUI }).__ui = ui;
+        // HUD 低频刷新（地图自身走 requestAnimationFrame）
+        window.setInterval(() => ui.tick(), 220);
     } catch (e) {
         root.innerHTML = `<pre class="err">启动失败：\n${String((e as Error).stack || e)}</pre>`;
         throw e;
