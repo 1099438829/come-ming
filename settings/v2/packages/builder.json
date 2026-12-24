@@ -1,0 +1,24 @@
+{
+  "__version__": "1.3.9",
+  "textureCompressConfig": {
+    "genMipmaps": false,
+    "userData": {
+      "configs": {
+        "wechatgame": {
+          "etc_rgb": { "quality": "fast", "weight": 0, "enable": true },
+          "etc_rgba": { "quality": "fast", "weight": 0, "enable": true }
+        },
+        "web-mobile": {
+          "webp": { "quality": 80, "weight": 0, "enable": true }
+        }
+      },
+      "defaultConfig": {
+        "wechatgame": "etc_rgb",
+        "web-mobile": "webp"
+      }
+    }
+  },
+  "bundleConfig": {
+    "custom": {}
+  }
+}

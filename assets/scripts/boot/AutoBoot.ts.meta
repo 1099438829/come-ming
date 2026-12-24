@@ -1,0 +1,17 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "459bf342-af31-4a50-8fc6-55898177e99f",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": true,
+    "loadPluginInWeb": true,
+    "loadPluginInNative": true,
+    "loadPluginInEditor": false,
+    "moduleId": "project:///assets/scripts/boot/AutoBoot.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

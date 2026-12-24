@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "72c1a209-3c12-44e8-8174-f058aeafa027",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/MilitarySystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

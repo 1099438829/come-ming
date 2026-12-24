@@ -1,0 +1,21 @@
+{
+  /* 离线类型检查配置（编辑器不读取）：npm run check:types */
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "ES2015",
+    "moduleResolution": "node",
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "noImplicitThis": true,
+    "noUnusedLocals": false,
+    "useDefineForClassFields": false,
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["ES2017", "DOM"],
+    "types": ["./node_modules/@cocos/creator-types/engine/cc.d.ts"]
+  },
+  "include": ["assets/scripts/**/*.ts"]
+}

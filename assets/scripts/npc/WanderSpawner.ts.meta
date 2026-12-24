@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "cd4b235a-ca6d-4d51-b710-2a2d6d491ffb",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/npc/WanderSpawner.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

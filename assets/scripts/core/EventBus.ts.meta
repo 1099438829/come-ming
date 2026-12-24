@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "4db02dc8-4ea1-443f-aca6-a4889aee4325",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/EventBus.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

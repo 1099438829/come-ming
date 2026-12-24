@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "e21ae27c-3ae3-4895-bd76-5678a4eaaaf6",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/SavePanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

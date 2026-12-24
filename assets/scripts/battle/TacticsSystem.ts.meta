@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "5121bef1-00f1-41fb-85fd-12d34d2f525d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/battle/TacticsSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

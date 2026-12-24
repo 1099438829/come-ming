@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "3d4aee7e-565e-4738-a864-67908efe0738",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/CameraRig.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

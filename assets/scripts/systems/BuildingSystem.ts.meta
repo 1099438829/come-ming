@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "3edb4acb-f181-4c02-9788-3a2d419a9035",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/BuildingSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

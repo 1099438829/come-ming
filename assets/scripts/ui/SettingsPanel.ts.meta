@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "6566ae57-664b-45c9-a252-b0da67ef371c",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/SettingsPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

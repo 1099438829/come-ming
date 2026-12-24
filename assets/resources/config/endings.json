@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "comment": "多结局：扶明 / 割据 / 出海 / 覆灭。条件使用全局条件解释器，scoreThreshold 读取存档内 endingScore。",
+  "endings": [
+    {
+      "id": "ending_feiming", "name": "扶明", "order": 1, "priority": 2, "scoreThreshold": 8,
+      "title": "边塞柱石",
+      "conditions": {
+        "all": [
+          { "type": "day", "min": 18 },
+          { "type": "flag", "target": "ming_recognized", "value": true },
+          { "type": "renown", "min": 30 },
+          { "type": "building", "target": "stone_fort", "min": 1 },
+          { "type": "not", "cond": { "type": "flag", "target": "ming_trust_broken", "value": true } }
+        ]
+      },
+      "altConditions": {
+        "all": [
+          { "type": "day", "min": 18 },
+          { "type": "flag", "target": "ming_answered_call", "value": true },
+          { "type": "renown", "target": "ming", "min": 45 }
+        ]
+      },
+      "text": "崇祯三年的春天，一纸札付送到破山寨：授你为守备，统领三堡。\n\n你没有救得了大明。这一点，你在第一个冬天就知道了。可你在这黄土梁上钉下了一颗钉子——流民来投，军户复业，后金的马队绕道而行。\n\n史书上不会有你的名字。但宣府的册子里记着：某堡，某年，守者某人，全堡无陷。\n\n那五支枪挂在聚义堂的墙上，早就没有子弹了。它们现在只是铁。",
+      "epilogue": "你扶住了大厦将倾时的一根柱子。柱子不多你这一根，但少你这一根，塌得更快。",
+      "unlocks": ["自由模式：边塞守备", "开局：明廷好感 +20"]
+    },
+    {
+      "id": "ending_geju", "name": "割据", "order": 2, "priority": 2, "scoreThreshold": 9,
+      "title": "黄土之王",
+      "conditions": {
+        "all": [
+          { "type": "day", "min": 18 },
+          { "type": "building", "target": "stone_fort", "min": 1 },
+          { "type": "renown", "min": 45 },
+          { "type": "unitsTotal", "min": 20 },
+          { "type": "counter", "target": "jinBattlesWon", "min": 2 }
+        ]
+      },
+      "altConditions": {
+        "all": [
+          { "type": "day", "min": 18 },
+          { "type": "flag", "target": "cannon_founded", "value": true },
+          { "type": "renown", "min": 55 },
+          { "type": "unitsTotal", "min": 24 }
+        ]
+      },
+      "text": "第五年，破山寨周围三十里的寨子都来纳粮。你没有称王，可所有人已经这么叫你。\n\n你筑堡、开市、练兵、铸炮。明朝的官来了又走，后金的使者来了又走。谁都想拉你，谁都不敢动你。\n\n有时候夜里你会想：如果当初子弹多一点，你会不会一路打到盛京？然后你自己笑了——你带了一百多发子弹，不是一百个师。\n\n你守住了这一方。这一方的人活下来了。在这个年代，这就是全部。",
+      "epilogue": "你成了这片黄土上谁也拔不掉的一根刺。",
+      "unlocks": ["自由模式：割据雄主", "开局：乡勇 +6，铁矿 +30"]
+    },
+    {
+      "id": "ending_chuhai", "name": "出海", "order": 3, "priority": 2, "scoreThreshold": 7,
+      "title": "浮海而去",
+      "conditions": {
+        "all": [
+          { "type": "day", "min": 18 },
+          { "type": "flag", "target": "sea_prepared", "value": true },
+          { "type": "resource", "target": "grain", "min": 200 },
+          { "type": "population", "min": 35 }
+        ]
+      },
+      "altConditions": {
+        "all": [
+          { "type": "day", "min": 22 },
+          { "type": "flag", "target": "sea_route_known", "value": true },
+          { "type": "flag", "target": "dealer_alive_or_legacy", "value": true },
+          { "type": "renown", "target": "merchant", "min": 20 },
+          { "type": "population", "min": 40 }
+        ]
+      },
+      "text": "船在天津卫外海等着。三十六户，一百一十四人，装了半船粮、一船农具和三箱书。\n\n开船那天，沈砚站在船头回望北岸。他没哭，只是把一直带着的一坯黄土撒进了海里。\n\n你不知道要到哪里去。你只知道这片土地接下来会发生什么——而你已经把能带走的人，都带走了。\n\n海上第七天，陆地消失在身后。有人在舱里问：我们还算是明人吗？\n\n没有人回答。海很大。",
+      "epilogue": "你放弃了这片土地，但保住了一百一十四个人和他们的后代。",
+      "unlocks": ["自由模式：海外垦拓", "开局：木料 +60，人口 +10"]
+    },
+    {
+      "id": "ending_fumie", "name": "覆灭", "order": 4, "priority": 1, "scoreThreshold": 1,
+      "title": "城破",
+      "conditions": {
+        "any": [
+          { "type": "population", "max": 3 },
+          { "type": "morale", "max": 5 },
+          { "type": "flag", "target": "camp_fallen", "value": true },
+          { "type": "flag", "target": "considered_surrender", "value": true, "and": { "type": "renown", "max": -20 } }
+        ]
+      },
+      "text": "墙破的那天，风很大。\n\n弹药在三天前就打光了。赵凿把最后一颗子弹留给了自己——不，他没有。他把枪托砸向了第一个翻进垛口的人。\n\n后来有人在废墟里找到一本泡烂的册子，上面用炭笔记着一串名字：某，某县人，年几何，何业，何时入寨。\n\n册子最后一页写着一行字，笔迹很陌生：\n\n『他们守到了最后。』",
+      "epilogue": "边塞又多了一个无人记得的土包。",
+      "unlocks": ["重新挑战：保留一周目部分知识"]
+    }
+  ],
+  "rules": {
+    "earliestDay": 18,
+    "mutuallyExclusive": true,
+    "priorityOrder": ["ending_fumie", "ending_feiming", "ending_geju", "ending_chuhai"],
+    "scorePerFlagWeight": 1,
+    "desc": "每游戏日判定一次。覆灭为强制优先级；其余按 conditions 成立且 endingScore 最高者触发。"
+  }
+}

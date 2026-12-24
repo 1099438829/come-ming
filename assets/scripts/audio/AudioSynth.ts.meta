@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "1de9e158-150c-4a8f-af7d-174fe144adb5",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/audio/AudioSynth.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

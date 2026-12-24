@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "comment": "攻城波次与威胁事件表。枪声噪声会触发 reinforce 增援波次。",
+  "waves": [
+    {
+      "id": "wave_scout", "name": "游骑窥寨", "tier": 1, "warningHours": 4, "spawn": "sp_south",
+      "compose": [{ "enemy": "jin_scout", "count": 3 }],
+      "ai": "probe", "targetGate": false, "desc": "数骑绕寨而去，箭射屋瓦。"
+    },
+    {
+      "id": "wave_bandit", "name": "马匪叩门", "tier": 1, "warningHours": 3, "spawn": "sp_west",
+      "compose": [{ "enemy": "bandit", "count": 5 }, { "enemy": "deserter", "count": 2 }],
+      "ai": "raid", "targetGate": true, "loot": true, "desc": "一伙马匪沿河滩而来。"
+    },
+    {
+      "id": "wave_small_raid", "name": "后金小掠", "tier": 2, "warningHours": 5, "spawn": "sp_north",
+      "compose": [{ "enemy": "jin_infantry", "count": 4 }, { "enemy": "jin_archer", "count": 3 }, { "enemy": "jin_scout", "count": 2 }],
+      "ai": "raid", "targetGate": true, "desc": "牛录下一队散掠边堡。"
+    },
+    {
+      "id": "wave_cavalry", "name": "马队冲寨", "tier": 3, "warningHours": 5, "spawn": "sp_east",
+      "compose": [{ "enemy": "jin_cavalry", "count": 5 }, { "enemy": "jin_archer", "count": 4 }, { "enemy": "jin_infantry", "count": 4 }],
+      "ai": "assault", "targetGate": true, "ramGate": true, "desc": "马队压境，直取寨门。"
+    },
+    {
+      "id": "wave_shield", "name": "盾车推进", "tier": 4, "warningHours": 6, "spawn": "sp_south",
+      "compose": [{ "enemy": "jin_shield", "count": 3 }, { "enemy": "jin_infantry", "count": 7 }, { "enemy": "jin_archer", "count": 5 }],
+      "ai": "siege", "targetGate": true, "ramGate": true, "desc": "盾车居前，步甲随后，是要硬拆墙了。"
+    },
+    {
+      "id": "wave_chief", "name": "头领亲至", "tier": 5, "warningHours": 6, "spawn": "sp_south",
+      "compose": [{ "enemy": "jin_chief", "count": 1 }, { "enemy": "jin_cavalry", "count": 6 }, { "enemy": "jin_infantry", "count": 8 }, { "enemy": "jin_archer", "count": 5 }],
+      "ai": "siege", "targetGate": true, "ramGate": true, "leader": true, "desc": "牛录额真亲至，黑旗蔽野。"
+    },
+    {
+      "id": "wave_mob", "name": "饥民围寨", "tier": 1, "warningHours": 2, "spawn": "sp_west",
+      "compose": [{ "enemy": "mob", "count": 12 }],
+      "ai": "mob", "targetGate": true, "spareable": true, "desc": "饿极的流民围在寨门外，求一口粥，也准备抢。"
+    },
+    {
+      "id": "reinforce", "name": "枪声招来的援兵", "tier": 3, "warningHours": 1, "spawn": "sp_north",
+      "compose": [{ "enemy": "jin_scout", "count": 4 }, { "enemy": "jin_cavalry", "count": 3 }],
+      "ai": "assault", "targetGate": true, "noiseTriggered": true, "desc": "枪声传出三十里，附近游骑倍道而来。"
+    },
+    {
+      "id": "wave_night_raid", "name": "夜袭", "tier": 3, "warningHours": 1, "spawn": "sp_north",
+      "compose": [{ "enemy": "jin_infantry", "count": 6 }, { "enemy": "deserter", "count": 3 }],
+      "ai": "raid", "targetGate": true, "nightOnly": true, "desc": "无月之夜，缒墙而入。"
+    }
+  ],
+  "schedule": {
+    "firstRaidDay": 6,
+    "intervalDays": [4, 7],
+    "tierByRenown": [
+      { "renownMin": -100, "maxTier": 1 },
+      { "renownMin": 15, "maxTier": 2 },
+      { "renownMin": 40, "maxTier": 3 },
+      { "renownMin": 65, "maxTier": 5 }
+    ],
+    "tierGrowthPer10Days": 1,
+    "noiseTriggerReinforce": 60,
+    "mobWhenGrainLow": { "grainPerPop": 0.6, "chance": 0.3 }
+  }
+}

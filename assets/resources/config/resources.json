@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "comment": "资源定义：粮食、水源、木料、铁矿、草药、人口、士气（+ 弹药、声望为特殊资源）。",
+  "resources": [
+    { "id": "grain", "name": "粮食", "short": "粮", "order": 1, "baseCap": 400, "color": [214, 178, 96], "critical": 20, "icon": "icon_grain",
+      "desc": "屯田所出，民命所系。冬月无田，全靠囤积。" },
+    { "id": "water", "name": "水源", "short": "水", "order": 2, "baseCap": 300, "color": [126, 168, 186], "critical": 20, "icon": "icon_water",
+      "desc": "井水与河冰。断水三日，寨自溃。" },
+    { "id": "wood", "name": "木料", "short": "木", "order": 3, "baseCap": 400, "color": [150, 116, 78], "critical": 15, "icon": "icon_wood",
+      "desc": "修寨、造弩、筑车皆仰于此。" },
+    { "id": "iron", "name": "铁矿", "short": "铁", "order": 4, "baseCap": 200, "color": [138, 140, 146], "critical": 8, "icon": "icon_iron",
+      "desc": "边塞土铁，质杂而少，军械之命脉。" },
+    { "id": "herb", "name": "草药", "short": "药", "order": 5, "baseCap": 150, "color": [116, 148, 104], "critical": 5, "icon": "icon_herb",
+      "desc": "医婆采于山坡，治伤防疫全赖此物。" },
+    { "id": "pop", "name": "人口", "short": "人", "order": 6, "baseCap": 60, "color": [222, 206, 178], "critical": 6, "icon": "icon_pop",
+      "desc": "寨中丁口。有人才有田、有兵、有寨。" },
+    { "id": "morale", "name": "士气", "short": "气", "order": 7, "baseCap": 100, "color": [198, 96, 74], "critical": 25, "icon": "icon_morale",
+      "desc": "人心向背。士气崩，则不战自溃。" }
+  ],
+  "specials": [
+    { "id": "ammo", "name": "弹药", "color": [232, 196, 108], "icon": "icon_ammo",
+      "desc": "穿越所携，总数固定，打一发少一发，永不再生。" },
+    { "id": "renown", "name": "声望", "color": [206, 168, 220], "icon": "icon_renown",
+      "desc": "边塞之间的人望，关乎流民来投、官府态度与结局。" },
+    { "id": "noise", "name": "枪声", "color": [226, 128, 92], "icon": "icon_noise",
+      "desc": "枪声所至，敌军闻风而聚。" }
+  ],
+  "factions": [
+    { "id": "ming", "name": "明廷", "desc": "卫所虽破，名分犹在。" },
+    { "id": "jin", "name": "后金", "desc": "辽东铁骑，边塞大患。" },
+    { "id": "refugee", "name": "流民", "desc": "黄河以北，麇集求生。" },
+    { "id": "merchant", "name": "商帮", "desc": "马商行商，逐利而动。" }
+  ]
+}

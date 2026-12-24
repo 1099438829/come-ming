@@ -1,0 +1,43 @@
+{
+  "__version__": "1.3.6",
+  "log": { "level": 3 },
+  "common": {
+    "name": "持械入明",
+    "buildPath": "project://build",
+    "outputName": "come-ming",
+    "mainBundleCompressionType": "merge_dep",
+    "mainBundleIsRemote": false,
+    "mergeStartScene": false,
+    "experimentalEraseModules": true,
+    "md5Cache": true,
+    "debug": false,
+    "sourceMaps": false,
+    "compressTexture": true,
+    "packAutoAtlas": true,
+    "startScene": "640c4c8c-9cd2-4024-9414-6d4fc65694af",
+    "scenes": [{ "url": "db://assets/scenes/Main.scene", "uuid": "640c4c8c-9cd2-4024-9414-6d4fc65694af" }]
+  },
+  "web-mobile": {
+    "platform": "web-mobile",
+    "buildPath": "project://build",
+    "debug": false,
+    "sourceMaps": false,
+    "md5Cache": true,
+    "orientation": "portrait",
+    "embedWebDebugger": false
+  },
+  "wechatgame": {
+    "platform": "wechatgame",
+    "buildPath": "project://build",
+    "debug": false,
+    "sourceMaps": false,
+    "md5Cache": true,
+    "orientation": "portrait",
+    "appid": "wx0000000000000000",
+    "startSceneAssetBundle": false,
+    "separateEngine": false,
+    "wasm": "wasm",
+    "buildOpenDataContext": false,
+    "subpackages": {}
+  }
+}

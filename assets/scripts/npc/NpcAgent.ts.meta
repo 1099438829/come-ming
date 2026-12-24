@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "e9e9fbd0-ee82-4cc6-9de0-b18c4478fe83",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/npc/NpcAgent.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

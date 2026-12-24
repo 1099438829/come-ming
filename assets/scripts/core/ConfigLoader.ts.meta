@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "aad95154-c4a9-4044-85bc-3e2fce5cccd0",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/ConfigLoader.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

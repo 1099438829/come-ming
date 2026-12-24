@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "598bf39d-fb8e-4655-b891-5550089737aa",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/DialogueDialog.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

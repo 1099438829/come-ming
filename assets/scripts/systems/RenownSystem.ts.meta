@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "7eaf6536-ec41-4745-b747-67e0237c0fb7",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/RenownSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

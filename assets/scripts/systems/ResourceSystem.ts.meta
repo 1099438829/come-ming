@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "18fdd1aa-a3ff-49f3-b54e-c186c189410a",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/ResourceSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

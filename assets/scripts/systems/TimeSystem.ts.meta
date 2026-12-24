@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "cac546a1-b6a6-4acd-a074-9b4c54a7ac44",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/TimeSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

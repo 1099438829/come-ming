@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "38461a9b-1af3-45e6-9086-94919649562e",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/MaterialLibrary.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

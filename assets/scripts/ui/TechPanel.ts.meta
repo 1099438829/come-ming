@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "a3b2a3dd-9755-44aa-a92d-f115b6777742",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/TechPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

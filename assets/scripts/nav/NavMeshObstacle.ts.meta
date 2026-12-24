@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "5c9a0898-5641-4874-9657-4505df0392f9",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/nav/NavMeshObstacle.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

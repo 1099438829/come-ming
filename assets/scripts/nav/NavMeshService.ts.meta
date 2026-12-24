@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "c6134c75-a087-4a16-adcd-69abb02fc168",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/nav/NavMeshService.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

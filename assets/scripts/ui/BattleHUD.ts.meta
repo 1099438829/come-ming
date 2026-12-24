@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "9b342ae1-9ac0-4453-a7cb-b30445f93b55",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/BattleHUD.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

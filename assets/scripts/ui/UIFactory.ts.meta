@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "b2d906f3-fc3e-4d10-a77d-32209a73d88d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/UIFactory.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

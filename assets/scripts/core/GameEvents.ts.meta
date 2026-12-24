@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "08bbc6aa-f727-4d4c-9f91-5a01b4443651",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/GameEvents.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

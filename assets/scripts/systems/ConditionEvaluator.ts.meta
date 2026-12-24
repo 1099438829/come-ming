@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "921a8f78-1588-49e9-a1c7-629d74459b49",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/ConditionEvaluator.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

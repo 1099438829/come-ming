@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "7845a53a-8d69-4342-919c-2a05c989cd82",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/QuestSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

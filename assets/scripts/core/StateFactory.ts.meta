@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "93a72ca1-56c6-4d60-809b-37ee43df539b",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/StateFactory.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

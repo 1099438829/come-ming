@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "16445716-e24f-4131-94a4-ce42b0ab49d3",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/Random.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

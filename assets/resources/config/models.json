@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "comment": "模型清单。已生成的模型按 path 放入 assets/resources/models/ 即自动替换程序化低模；缺失时运行时自动生成同尺寸程序化模型，保证工程可直接运行。",
+  "root": "models/",
+  "format": "预期为 Cocos Creator 3.8 导出的 Prefab（内含 MeshRenderer + 可选 LODGroup）；亦支持直接放 Mesh 资源。",
+  "defaults": {
+    "castShadow": true,
+    "receiveShadow": true,
+    "lodDistances": [26, 48, 90],
+    "cullDistance": 110,
+    "autoLod": true
+  },
+  "groups": [
+    {
+      "group": "building",
+      "items": [
+        { "id": "chief_hut", "path": "models/building/chief_hut", "scale": 1.0, "yOffset": 0, "footprint": [5, 4], "height": 3.4, "triangleBudget": 900 },
+        { "id": "house", "path": "models/building/house", "scale": 1.0, "yOffset": 0, "footprint": [3.6, 3.2], "height": 3.2, "triangleBudget": 700 },
+        { "id": "hovels", "path": "models/building/hovels", "scale": 1.0, "yOffset": 0, "footprint": [3, 2.6], "height": 2.0, "triangleBudget": 400 },
+        { "id": "earth_wall", "path": "models/building/earth_wall", "scale": 1.0, "yOffset": 0, "footprint": [4, 1.2], "height": 3.6, "triangleBudget": 500, "repeat": true },
+        { "id": "stone_fort", "path": "models/building/stone_fort", "scale": 1.0, "yOffset": 0, "footprint": [4, 1.6], "height": 5.2, "triangleBudget": 800, "repeat": true },
+        { "id": "palisade", "path": "models/building/palisade", "scale": 1.0, "yOffset": 0, "footprint": [3, 0.8], "height": 2.2, "triangleBudget": 260, "repeat": true },
+        { "id": "gate", "path": "models/building/gate", "scale": 1.0, "yOffset": 0, "footprint": [4.4, 1.6], "height": 4.0, "triangleBudget": 700 },
+        { "id": "watchtower", "path": "models/building/watchtower", "scale": 1.0, "yOffset": 0, "footprint": [3, 3], "height": 7.2, "triangleBudget": 900 },
+        { "id": "farm", "path": "models/building/farm", "scale": 1.0, "yOffset": 0, "footprint": [6, 5], "height": 0.5, "triangleBudget": 300 },
+        { "id": "well", "path": "models/building/well", "scale": 1.0, "yOffset": 0, "footprint": [2.4, 2.4], "height": 1.6, "triangleBudget": 350 },
+        { "id": "granary", "path": "models/building/granary", "scale": 1.0, "yOffset": 0, "footprint": [3.4, 3], "height": 3.6, "triangleBudget": 600 },
+        { "id": "smithy", "path": "models/building/smithy", "scale": 1.0, "yOffset": 0, "footprint": [3.6, 3.2], "height": 3.2, "triangleBudget": 750 },
+        { "id": "workshop", "path": "models/building/workshop", "scale": 1.0, "yOffset": 0, "footprint": [3.4, 3], "height": 3.4, "triangleBudget": 750 },
+        { "id": "drill_ground", "path": "models/building/drill_ground", "scale": 1.0, "yOffset": 0, "footprint": [7, 6], "height": 0.6, "triangleBudget": 300 },
+        { "id": "clinic", "path": "models/building/clinic", "scale": 1.0, "yOffset": 0, "footprint": [3.2, 3], "height": 3.0, "triangleBudget": 650 },
+        { "id": "lumber_camp", "path": "models/building/lumber_camp", "scale": 1.0, "yOffset": 0, "footprint": [3.4, 3], "height": 2.6, "triangleBudget": 450 },
+        { "id": "iron_mine", "path": "models/building/iron_mine", "scale": 1.0, "yOffset": 0, "footprint": [3.4, 3], "height": 3.0, "triangleBudget": 600 },
+        { "id": "kiln", "path": "models/building/kiln", "scale": 1.0, "yOffset": 0, "footprint": [3.2, 3], "height": 3.6, "triangleBudget": 650 },
+        { "id": "market", "path": "models/building/market", "scale": 1.0, "yOffset": 0, "footprint": [3.6, 3], "height": 3.0, "triangleBudget": 700 },
+        { "id": "refuge_camp", "path": "models/building/refuge_camp", "scale": 1.0, "yOffset": 0, "footprint": [3.6, 3], "height": 2.8, "triangleBudget": 500 },
+        { "id": "ditch", "path": "models/building/ditch", "scale": 1.0, "yOffset": 0, "footprint": [3, 1.4], "height": 0.6, "triangleBudget": 120, "repeat": true },
+        { "id": "cheval", "path": "models/building/cheval", "scale": 1.0, "yOffset": 0, "footprint": [2.2, 1.2], "height": 1.4, "triangleBudget": 180 },
+        { "id": "trap_pit", "path": "models/building/trap_pit", "scale": 1.0, "yOffset": 0, "footprint": [1.6, 1.6], "height": 0.4, "triangleBudget": 80 }
+      ]
+    },
+    {
+      "group": "character",
+      "items": [
+        { "id": "npc_smith", "path": "models/character/npc_smith", "scale": 1.0, "height": 1.72, "triangleBudget": 1200, "lod": true },
+        { "id": "npc_healer", "path": "models/character/npc_healer", "scale": 1.0, "height": 1.6, "triangleBudget": 1200, "lod": true },
+        { "id": "npc_steward", "path": "models/character/npc_steward", "scale": 1.0, "height": 1.7, "triangleBudget": 1200, "lod": true },
+        { "id": "npc_drill", "path": "models/character/npc_drill", "scale": 1.0, "height": 1.78, "triangleBudget": 1200, "lod": true },
+        { "id": "npc_farmer", "path": "models/character/npc_farmer", "scale": 1.0, "height": 1.68, "triangleBudget": 1100, "lod": true },
+        { "id": "npc_scholar", "path": "models/character/npc_scholar", "scale": 1.0, "height": 1.74, "triangleBudget": 1200, "lod": true },
+        { "id": "npc_centurion", "path": "models/character/npc_centurion", "scale": 1.0, "height": 1.76, "triangleBudget": 1300, "lod": true },
+        { "id": "npc_horsedealer", "path": "models/character/npc_horsedealer", "scale": 1.0, "height": 1.72, "triangleBudget": 1200, "lod": true },
+        { "id": "npc_jinchief", "path": "models/character/npc_jinchief", "scale": 1.0, "height": 1.8, "triangleBudget": 1300, "lod": true },
+        { "id": "npc_refugee", "path": "models/character/npc_refugee", "scale": 1.0, "height": 1.66, "triangleBudget": 1000, "lod": true },
+        { "id": "npc_peddler", "path": "models/character/npc_peddler", "scale": 1.0, "height": 1.68, "triangleBudget": 1000, "lod": true },
+        { "id": "npc_deserter", "path": "models/character/npc_deserter", "scale": 1.0, "height": 1.74, "triangleBudget": 1100, "lod": true },
+        { "id": "npc_monk", "path": "models/character/npc_monk", "scale": 1.0, "height": 1.72, "triangleBudget": 1000, "lod": true },
+        { "id": "villager_m", "path": "models/character/villager_m", "scale": 1.0, "height": 1.7, "triangleBudget": 900, "lod": true },
+        { "id": "villager_f", "path": "models/character/villager_f", "scale": 1.0, "height": 1.6, "triangleBudget": 900, "lod": true }
+      ]
+    },
+    {
+      "group": "unit",
+      "items": [
+        { "id": "op_leader", "path": "models/unit/op_leader", "scale": 1.0, "height": 1.8, "triangleBudget": 1400, "lod": true },
+        { "id": "op_sniper", "path": "models/unit/op_sniper", "scale": 1.0, "height": 1.78, "triangleBudget": 1400, "lod": true },
+        { "id": "op_gunner", "path": "models/unit/op_gunner", "scale": 1.0, "height": 1.82, "triangleBudget": 1500, "lod": true },
+        { "id": "op_medic", "path": "models/unit/op_medic", "scale": 1.0, "height": 1.68, "triangleBudget": 1300, "lod": true },
+        { "id": "op_breacher", "path": "models/unit/op_breacher", "scale": 1.0, "height": 1.8, "triangleBudget": 1400, "lod": true },
+        { "id": "unit_spear", "path": "models/unit/unit_spear", "scale": 1.0, "height": 1.72, "triangleBudget": 1000, "lod": true },
+        { "id": "unit_blade", "path": "models/unit/unit_blade", "scale": 1.0, "height": 1.72, "triangleBudget": 1000, "lod": true },
+        { "id": "unit_archer", "path": "models/unit/unit_archer", "scale": 1.0, "height": 1.7, "triangleBudget": 1000, "lod": true },
+        { "id": "unit_crossbow", "path": "models/unit/unit_crossbow", "scale": 1.0, "height": 1.7, "triangleBudget": 1000, "lod": true },
+        { "id": "unit_cannon", "path": "models/unit/unit_cannon", "scale": 1.0, "height": 1.6, "triangleBudget": 1100, "lod": true },
+        { "id": "unit_raw", "path": "models/unit/unit_raw", "scale": 1.0, "height": 1.7, "triangleBudget": 800, "lod": true },
+        { "id": "enemy_scout", "path": "models/unit/enemy_scout", "scale": 1.0, "height": 1.74, "triangleBudget": 900, "lod": true },
+        { "id": "enemy_infantry", "path": "models/unit/enemy_infantry", "scale": 1.0, "height": 1.76, "triangleBudget": 1100, "lod": true },
+        { "id": "enemy_cavalry", "path": "models/unit/enemy_cavalry", "scale": 1.0, "height": 2.2, "triangleBudget": 1400, "lod": true },
+        { "id": "enemy_archer", "path": "models/unit/enemy_archer", "scale": 1.0, "height": 1.72, "triangleBudget": 900, "lod": true },
+        { "id": "enemy_shield", "path": "models/unit/enemy_shield", "scale": 1.0, "height": 1.9, "triangleBudget": 1100, "lod": true },
+        { "id": "enemy_chief", "path": "models/unit/enemy_chief", "scale": 1.0, "height": 1.86, "triangleBudget": 1300, "lod": true },
+        { "id": "enemy_bandit", "path": "models/unit/enemy_bandit", "scale": 1.0, "height": 1.72, "triangleBudget": 900, "lod": true },
+        { "id": "enemy_deserter", "path": "models/unit/enemy_deserter", "scale": 1.0, "height": 1.74, "triangleBudget": 900, "lod": true },
+        { "id": "enemy_mob", "path": "models/unit/enemy_mob", "scale": 1.0, "height": 1.66, "triangleBudget": 700, "lod": true }
+      ]
+    },
+    {
+      "group": "prop",
+      "items": [
+        { "id": "flag", "path": "models/prop/flag", "scale": 1.0, "height": 5.0, "triangleBudget": 200 },
+        { "id": "brazier", "path": "models/prop/brazier", "scale": 1.0, "height": 1.2, "triangleBudget": 200 },
+        { "id": "cart", "path": "models/prop/cart", "scale": 1.0, "height": 1.4, "triangleBudget": 400 },
+        { "id": "woodpile", "path": "models/prop/woodpile", "scale": 1.0, "height": 1.2, "triangleBudget": 180 },
+        { "id": "rock", "path": "models/prop/rock", "scale": 1.0, "height": 1.4, "triangleBudget": 150 },
+        { "id": "deadtree", "path": "models/prop/deadtree", "scale": 1.0, "height": 4.2, "triangleBudget": 260 },
+        { "id": "shrub", "path": "models/prop/shrub", "scale": 1.0, "height": 0.9, "triangleBudget": 120 },
+        { "id": "grave", "path": "models/prop/grave", "scale": 1.0, "height": 1.1, "triangleBudget": 120 },
+        { "id": "boundary_stele", "path": "models/prop/boundary_stele", "scale": 1.0, "height": 1.8, "triangleBudget": 150 }
+      ]
+    }
+  ]
+}

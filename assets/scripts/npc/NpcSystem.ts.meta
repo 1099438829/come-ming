@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "ac33d01b-dd2c-4304-983f-cd34c9c5c900",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/npc/NpcSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

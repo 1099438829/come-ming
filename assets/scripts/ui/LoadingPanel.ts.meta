@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "02470965-53ea-4853-bc38-0701b7dddbcd",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/LoadingPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

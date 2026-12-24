@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "df057895-ba53-4640-9760-f810f4a77748",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/MilitaryPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

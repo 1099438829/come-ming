@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "f25ffabb-b383-4eae-8f98-0c70386a3b2d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/NpcPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

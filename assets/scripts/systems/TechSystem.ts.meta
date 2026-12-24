@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "ef5817dc-1a82-403e-8320-2abe8d206363",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/TechSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

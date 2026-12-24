@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "4c63808e-c14c-4757-9872-2f944c7aa985",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/ObjectPool.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

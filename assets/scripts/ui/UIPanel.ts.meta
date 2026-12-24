@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "de0dbc12-429c-44fd-8107-361f2bab6379",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/UIPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

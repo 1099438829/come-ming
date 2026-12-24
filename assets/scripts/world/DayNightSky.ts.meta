@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "43a642fd-5922-4682-a910-d45685cd4e0d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/DayNightSky.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

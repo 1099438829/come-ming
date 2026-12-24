@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "435801bd-ebcc-4bab-a8fc-7240b9a19fa4",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/battle/FirearmSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

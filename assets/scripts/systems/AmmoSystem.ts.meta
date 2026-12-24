@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "74cd0ebb-88c2-48db-a02e-7fb94a96982a",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/AmmoSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

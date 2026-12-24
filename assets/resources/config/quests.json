@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "comment": "NPC 任务链。steps 逐条推进，cond 复用全局条件解释器；counter 类型读取存档内的计数器。",
+  "quests": [
+    {
+      "id": "q_smith_iron", "npc": "npc_smith", "name": "炉火不熄", "type": "chain", "index": 1,
+      "requires": { "affinity": 15 },
+      "steps": [
+        { "desc": "建成铁匠铺", "cond": { "type": "building", "target": "smithy", "min": 1 } },
+        { "desc": "为铁匠铺供铁 12", "cond": { "type": "counter", "target": "ironSpentOnSmithy", "min": 12 } }
+      ],
+      "reward": { "effects": [{ "type": "craftSpeed", "value": 0.15 }, { "type": "affinity", "target": "npc_smith", "value": 10 }, { "type": "unlockBuilding", "target": "workshop", "value": 1 }, { "type": "log", "target": "log_q_smith_iron_done" }] },
+      "desc": "铁牛要一座正经的炉子，和足够的铁。"
+    },
+    {
+      "id": "q_smith_cannon", "npc": "npc_smith", "name": "此世之极", "type": "chain", "index": 2,
+      "requires": { "questDone": "q_smith_iron", "flag": "smith_seen_gun" },
+      "steps": [
+        { "desc": "研发『泥模铸炮』", "cond": { "type": "tech", "target": "cannon_tech" } },
+        { "desc": "建成土炮窑", "cond": { "type": "building", "target": "kiln", "min": 1 } }
+      ],
+      "reward": { "effects": [{ "type": "unit", "target": "cannon_crew", "value": 1 }, { "type": "affinity", "target": "npc_smith", "value": 12 }, { "type": "flag", "target": "cannon_founded", "value": true }, { "type": "endingScore", "target": "ending_geju", "value": 2 }] },
+      "failEffects": [{ "type": "flag", "target": "cannon_failed", "value": true }, { "type": "morale", "value": -4 }],
+      "desc": "泥范、铜水、命。成了是炮，不成是一窑碎片。"
+    },
+    {
+      "id": "q_healer_herb", "npc": "npc_healer", "name": "药筐要满", "type": "chain", "index": 1,
+      "requires": { "affinity": 15 },
+      "steps": [
+        { "desc": "存有草药 20", "cond": { "type": "resource", "target": "herb", "min": 20 } },
+        { "desc": "建成医馆", "cond": { "type": "building", "target": "clinic", "min": 1 } }
+      ],
+      "reward": { "effects": [{ "type": "healRate", "value": 1.5 }, { "type": "sicknessReduce", "value": 0.15 }, { "type": "affinity", "target": "npc_healer", "value": 10 }, { "type": "morale", "value": 4 }] },
+      "desc": "孙婆子的药筐，空一次就要死人。"
+    },
+    {
+      "id": "q_steward_register", "npc": "npc_steward", "name": "造册安民", "type": "chain", "index": 1,
+      "requires": { "affinity": 20 },
+      "steps": [
+        { "desc": "接纳流民至 30 人", "cond": { "type": "population", "min": 30 } },
+        { "desc": "建成两座灰瓦民居", "cond": { "type": "building", "target": "house", "min": 2 } }
+      ],
+      "reward": { "effects": [{ "type": "capacity", "target": "pop", "value": 8 }, { "type": "renown", "target": "refugee", "value": 8 }, { "type": "flag", "target": "steward_register", "value": true }, { "type": "endingScore", "target": "ending_feiming", "value": 1 }] },
+      "desc": "册上有名，人才算寨里的人。"
+    },
+    {
+      "id": "q_drill_train", "npc": "npc_drill", "name": "三月之约", "type": "chain", "index": 1,
+      "requires": { "affinity": 15 },
+      "steps": [
+        { "desc": "建成校场", "cond": { "type": "building", "target": "drill_ground", "min": 1 } },
+        { "desc": "乡勇达到 12 人", "cond": { "type": "unitsTotal", "min": 12 } },
+        { "desc": "打赢一次守城战", "cond": { "type": "counter", "target": "battlesWon", "min": 1 } }
+      ],
+      "reward": { "effects": [{ "type": "militiaPower", "value": 0.15 }, { "type": "trainSpeed", "value": 0.2 }, { "type": "affinity", "target": "npc_drill", "value": 12 }, { "type": "morale", "value": 5 }] },
+      "desc": "教头说三个月能守墙。他要你证明给他看。"
+    },
+    {
+      "id": "q_farmer_harvest", "npc": "npc_farmer", "name": "秋囤", "type": "chain", "index": 1,
+      "requires": { "affinity": 15 },
+      "steps": [
+        { "desc": "建成两块屯田", "cond": { "type": "building", "target": "farm", "min": 2 } },
+        { "desc": "粮仓储粮 300", "cond": { "type": "resource", "target": "grain", "min": 300 } }
+      ],
+      "reward": { "effects": [{ "type": "produceMul", "target": "grain", "value": 0.15 }, { "type": "affinity", "target": "npc_farmer", "value": 10 }, { "type": "flag", "target": "granary_full", "value": true }] },
+      "desc": "手里有粮，冬天才敢想明天。"
+    },
+    {
+      "id": "q_scholar_school", "npc": "npc_scholar", "name": "边塞书声", "type": "chain", "index": 1,
+      "requires": { "affinity": 20 },
+      "steps": [
+        { "desc": "在寨中办学", "cond": { "type": "flag", "target": "school_built", "value": true } },
+        { "desc": "人口达到 35", "cond": { "type": "population", "min": 35 } }
+      ],
+      "reward": { "effects": [{ "type": "techSpeed", "value": 0.2 }, { "type": "moralePerDay", "value": 0.6 }, { "type": "renown", "target": "ming", "value": 8 }, { "type": "endingScore", "target": "ending_feiming", "value": 2 }] },
+      "desc": "沈砚要在土墙之间，教出几个能记账、能读告示的孩子。"
+    },
+    {
+      "id": "q_scholar_memorial", "npc": "npc_scholar", "name": "一篇檄文", "type": "chain", "index": 2,
+      "requires": { "questDone": "q_scholar_school", "affinity": 40 },
+      "steps": [
+        { "desc": "写下告谕四方的檄文", "cond": { "type": "flag", "target": "manifesto_written", "value": true } },
+        { "desc": "声望达到 40", "cond": { "type": "renown", "min": 40 } }
+      ],
+      "reward": { "effects": [{ "type": "renown", "target": "refugee", "value": 15 }, { "type": "flag", "target": "manifesto_famous", "value": true }, { "type": "endingScore", "target": "ending_feiming", "value": 3 }, { "type": "endingScore", "target": "ending_geju", "value": 2 }] },
+      "desc": "笔比刀走得远。这篇文章会替你招人，也会替你招祸。"
+    },
+    {
+      "id": "q_centurion_warrant", "npc": "npc_centurion", "name": "一纸告身", "type": "chain", "index": 1,
+      "requires": { "affinity": 15 },
+      "steps": [
+        { "desc": "筑起夯土墙", "cond": { "type": "building", "target": "earth_wall", "min": 1 } },
+        { "desc": "与杜把总联衔", "cond": { "type": "flag", "target": "ming_warrant_signed", "value": true } }
+      ],
+      "reward": { "effects": [{ "type": "renown", "target": "ming", "value": 15 }, { "type": "flag", "target": "ming_recognized", "value": true }, { "type": "unit", "target": "militia_spear", "value": 3 }, { "type": "endingScore", "target": "ending_feiming", "value": 4 }] },
+      "desc": "名分这东西，在这年月比粮食还难得。"
+    },
+    {
+      "id": "q_centurion_mutual", "npc": "npc_centurion", "name": "守望相助", "type": "chain", "index": 2,
+      "requires": { "questDone": "q_centurion_warrant" },
+      "steps": [
+        { "desc": "击退一次后金攻城", "cond": { "type": "counter", "target": "jinBattlesWon", "min": 1 } },
+        { "desc": "寨墙达到石堡", "cond": { "type": "building", "target": "stone_fort", "min": 1 } }
+      ],
+      "reward": { "effects": [{ "type": "renown", "target": "ming", "value": 20 }, { "type": "flag", "target": "ming_stronghold", "value": true }, { "type": "endingScore", "target": "ending_feiming", "value": 5 }] },
+      "desc": "卫所残兵与你互为犄角。这是扶明唯一的实质。"
+    },
+    {
+      "id": "q_dealer_trade", "npc": "npc_horsedealer", "name": "马市之约", "type": "chain", "index": 1,
+      "requires": { "affinity": 15 },
+      "steps": [
+        { "desc": "建成马市货栈", "cond": { "type": "building", "target": "market", "min": 1 } },
+        { "desc": "完成三次交易", "cond": { "type": "counter", "target": "tradesDone", "min": 3 } }
+      ],
+      "reward": { "effects": [{ "type": "tradeRate", "value": 0.2 }, { "type": "resource", "target": "iron", "value": 15 }, { "type": "renown", "target": "merchant", "value": 10 }] },
+      "desc": "马三爷要一个能停车马的地方。"
+    },
+    {
+      "id": "q_dealer_sea", "npc": "npc_horsedealer", "name": "出海之路", "type": "chain", "index": 2,
+      "requires": { "questDone": "q_dealer_trade", "flag": "sea_route_known", "affinity": 40 },
+      "steps": [
+        { "desc": "积存粮食 400", "cond": { "type": "resource", "target": "grain", "min": 400 } },
+        { "desc": "人口达到 45", "cond": { "type": "population", "min": 45 } },
+        { "desc": "知晓海路", "cond": { "type": "flag", "target": "sea_route_known", "value": true } }
+      ],
+      "reward": { "effects": [{ "type": "flag", "target": "sea_prepared", "value": true }, { "type": "endingScore", "target": "ending_chuhai", "value": 5 }, { "type": "renown", "target": "merchant", "value": 12 }] },
+      "desc": "船、粮、人。三样齐了，才谈得上走。"
+    },
+    {
+      "id": "q_jinchief_parley", "npc": "npc_jinchief", "name": "寨外之约", "type": "chain", "index": 1,
+      "requires": { "flag": "jin_parley" },
+      "steps": [
+        { "desc": "与后金头领对话", "cond": { "type": "flag", "target": "jin_parley", "value": true } },
+        { "desc": "寨墙达到夯土墙以上", "cond": { "type": "building", "target": "earth_wall", "min": 1 } }
+      ],
+      "reward": { "effects": [{ "type": "flag", "target": "jin_truce", "value": true }, { "type": "time", "value": 48 }, { "type": "morale", "value": -3 }, { "type": "endingScore", "target": "ending_geju", "value": 3 }] },
+      "desc": "屈辱的两日，换两天修墙的时间。"
+    },
+    {
+      "id": "q_jinchief_blood", "npc": "npc_jinchief", "name": "血债", "type": "chain", "index": 2,
+      "requires": { "flag": "jin_blood_feud" },
+      "steps": [
+        { "desc": "斩杀后金头领", "cond": { "type": "flag", "target": "jinchief_dead", "value": true } },
+        { "desc": "守住随后的报复", "cond": { "type": "counter", "target": "jinBattlesWon", "min": 2 } }
+      ],
+      "reward": { "effects": [{ "type": "renown", "value": 15 }, { "type": "flag", "target": "jin_repped", "value": true }, { "type": "endingScore", "target": "ending_geju", "value": 4 }, { "type": "morale", "value": 8 }] },
+      "failEffects": [{ "type": "morale", "value": -8 }, { "type": "flag", "target": "jin_repped", "value": false }],
+      "desc": "杀了他，就要接住他身后的一切。"
+    }
+  ]
+}

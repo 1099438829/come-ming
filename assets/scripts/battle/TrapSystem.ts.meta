@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "d92ed03b-4173-4c2a-ac27-336b1f3440e2",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/battle/TrapSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

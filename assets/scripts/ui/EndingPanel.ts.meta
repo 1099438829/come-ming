@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "0bc077fc-3f87-4b1b-bc39-a00622ad6179",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/EndingPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

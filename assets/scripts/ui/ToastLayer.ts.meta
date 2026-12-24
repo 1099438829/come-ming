@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "7c0f5bdd-79bc-4734-b6e0-b40e3be8c01b",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/ToastLayer.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

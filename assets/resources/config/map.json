@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "comment": "破山寨地图：世界单位=米。寨墙围绕中心寨院，北侧为后门，南侧为正门。",
+  "world": {
+    "size": 96,
+    "cellSize": 1.6,
+    "chunkSize": 16,
+    "groundY": 0,
+    "seed": 1628,
+    "terrain": {
+      "outerHillHeight": 7.5,
+      "flatRadius": 26,
+      "noiseScale": 0.06,
+      "colorLow": [116, 96, 72],
+      "colorHigh": [166, 142, 108],
+      "roadColor": [148, 126, 96]
+    },
+    "palette": {
+      "loess": [176, 150, 116],
+      "loessDark": [138, 116, 88],
+      "loessLight": [198, 174, 138],
+      "tile": [96, 98, 104],
+      "tileDark": [72, 74, 80],
+      "timber": [110, 82, 58],
+      "timberLight": [148, 116, 82],
+      "stone": [142, 138, 130],
+      "iron": [92, 92, 96],
+      "thatch": [162, 140, 92],
+      "cloth": [128, 118, 100],
+      "clothBlue": [78, 92, 112],
+      "clothRed": [138, 74, 62],
+      "skin": [196, 158, 126],
+      "ash": [58, 54, 50],
+      "banner": [152, 62, 52]
+    },
+    "lighting": {
+      "sunColor": [255, 236, 205],
+      "sunIlluminance": 52000,
+      "sunEuler": [-52, -38, 0],
+      "ambientSky": [96, 108, 128],
+      "ambientGround": [110, 94, 74],
+      "fogColor": [178, 158, 128],
+      "fogDensity": 0.011,
+      "nightSunColor": [150, 164, 196],
+      "nightIlluminance": 12000
+    }
+  },
+  "camp": {
+    "center": [0, 0, 0],
+    "halfSize": 13,
+    "wallRadius": 13.5,
+    "gateAngleDeg": 90,
+    "slots": [
+      { "id": "s_chief", "pos": [0, 0, 3], "rot": 0, "size": [5, 4], "zone": "yard", "accept": ["civic"], "start": "chief_hut" },
+      { "id": "s_well", "pos": [-5.2, 0, 1.5], "rot": 0, "size": [2.4, 2.4], "zone": "yard", "accept": ["econ"], "start": "well" },
+      { "id": "s_farm_a", "pos": [-8.5, 0, 7.5], "rot": 0, "size": [6, 5], "zone": "field", "accept": ["farm"], "start": "farm" },
+      { "id": "s_farm_b", "pos": [8.5, 0, 7.5], "rot": 0, "size": [6, 5], "zone": "field", "accept": ["farm"], "start": null },
+      { "id": "s_farm_c", "pos": [-9, 0, -6.5], "rot": 0, "size": [6, 5], "zone": "field", "accept": ["farm"], "start": null },
+      { "id": "s_granary", "pos": [5.6, 0, 1.2], "rot": 0, "size": [3.4, 3], "zone": "yard", "accept": ["store"], "start": null },
+      { "id": "s_house_a", "pos": [-4.4, 0, -3.6], "rot": 0, "size": [3.6, 3.2], "zone": "yard", "accept": ["civic", "house"], "start": null },
+      { "id": "s_house_b", "pos": [4.2, 0, -3.8], "rot": 0, "size": [3.6, 3.2], "zone": "yard", "accept": ["civic", "house"], "start": null },
+      { "id": "s_hovel_a", "pos": [-1.2, 0, -6.4], "rot": 0, "size": [3, 2.6], "zone": "edge", "accept": ["house"], "start": "hovels" },
+      { "id": "s_smithy", "pos": [8.4, 0, -1.6], "rot": 0, "size": [3.6, 3.2], "zone": "yard", "accept": ["military", "econ"], "start": null },
+      { "id": "s_clinic", "pos": [-8.2, 0, -1.4], "rot": 0, "size": [3.2, 3], "zone": "yard", "accept": ["civic"], "start": null },
+      { "id": "s_drill", "pos": [0, 0, -1.6], "rot": 0, "size": [7, 6], "zone": "yard", "accept": ["military"], "start": null },
+      { "id": "s_lumber", "pos": [-10.6, 0, 2.4], "rot": 0, "size": [3.4, 3], "zone": "edge", "accept": ["econ"], "start": null },
+      { "id": "s_mine", "pos": [10.4, 0, 3.2], "rot": 0, "size": [3.4, 3], "zone": "edge", "accept": ["econ", "military"], "start": null },
+      { "id": "s_kiln", "pos": [10.2, 0, -5.4], "rot": 0, "size": [3.2, 3], "zone": "edge", "accept": ["military"], "start": null },
+      { "id": "s_workshop", "pos": [-10.4, 0, -3.2], "rot": 0, "size": [3.4, 3], "zone": "yard", "accept": ["military"], "start": null },
+      { "id": "s_market", "pos": [3, 0, 6.4], "rot": 0, "size": [3.6, 3], "zone": "edge", "accept": ["civic", "econ"], "start": null },
+      { "id": "s_refuge", "pos": [-3.4, 0, 6.2], "rot": 0, "size": [3.6, 3], "zone": "edge", "accept": ["civic", "house"], "start": null },
+      { "id": "s_extra_1", "pos": [6.4, 0, -7.4], "rot": 0, "size": [4, 3.4], "zone": "edge", "accept": ["civic", "econ", "military"], "start": null },
+      { "id": "s_extra_2", "pos": [-6.6, 0, -8.6], "rot": 0, "size": [4, 3.4], "zone": "edge", "accept": ["civic", "econ", "military"], "start": null }
+    ],
+    "wallSlots": [
+      { "id": "w_gate", "pos": [0, 0, 13.5], "rot": 0, "kind": "gate" },
+      { "id": "w_north", "pos": [0, 0, -13.5], "rot": 180, "kind": "wall" },
+      { "id": "w_east", "pos": [13.5, 0, 0], "rot": 90, "kind": "wall" },
+      { "id": "w_west", "pos": [-13.5, 0, 0], "rot": -90, "kind": "wall" },
+      { "id": "w_watch_ne", "pos": [11.5, 0, -11.5], "rot": 135, "kind": "tower" },
+      { "id": "w_watch_nw", "pos": [-11.5, 0, -11.5], "rot": -135, "kind": "tower" },
+      { "id": "w_watch_se", "pos": [11.5, 0, 11.5], "rot": 45, "kind": "tower" },
+      { "id": "w_watch_sw", "pos": [-11.5, 0, 11.5], "rot": -45, "kind": "tower" }
+    ],
+    "gatePos": [0, 0, 13.5],
+    "rallyPos": [0, 0, 9.5],
+    "centerPos": [0, 0, 0],
+    "spawnPoints": [
+      { "id": "sp_south", "pos": [2, 0, 30], "name": "南面官道" },
+      { "id": "sp_north", "pos": [-4, 0, -30], "name": "北面沟壑" },
+      { "id": "sp_east", "pos": [30, 0, 4], "name": "东山坡" },
+      { "id": "sp_west", "pos": [-30, 0, -2], "name": "西河滩" }
+    ],
+    "npcWanderRadius": 11,
+    "decorations": [
+      { "type": "flag", "pos": [0, 0, 5.4], "scale": 1.0 },
+      { "type": "brazier", "pos": [-2.6, 0, 11.2], "scale": 1.0 },
+      { "type": "brazier", "pos": [2.6, 0, 11.2], "scale": 1.0 },
+      { "type": "cart", "pos": [6.4, 0, 5.2], "scale": 1.0 },
+      { "type": "woodpile", "pos": [-6.4, 0, 3.6], "scale": 1.0 },
+      { "type": "rock", "pos": [-16, 0, 14], "scale": 1.4 },
+      { "type": "rock", "pos": [15, 0, -15], "scale": 1.8 },
+      { "type": "deadtree", "pos": [-15, 0, -13], "scale": 1.0 },
+      { "type": "deadtree", "pos": [16, 0, 12], "scale": 0.9 },
+      { "type": "shrub", "pos": [-13, 0, 15], "scale": 1.0 },
+      { "type": "shrub", "pos": [14, 0, 15], "scale": 1.1 },
+      { "type": "shrub", "pos": [13, 0, -13], "scale": 0.9 },
+      { "type": "grave", "pos": [-17, 0, -4], "scale": 1.0 },
+      { "type": "boundary_stele", "pos": [4, 0, 16], "scale": 1.0 }
+    ]
+  }
+}

@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "comment": "全局平衡参数。所有数值改动无需改代码，改表即可。",
+  "time": {
+    "secondsPerHour": 3.0,
+    "hoursPerDay": 12,
+    "dayStartHour": 6,
+    "daysPerSeason": 8,
+    "seasonsPerYear": 4,
+    "seasons": [
+      "春",
+      "夏",
+      "秋",
+      "冬"
+    ],
+    "seasonMods": {
+      "春": {
+        "farm": 1.15,
+        "consumption": 1.0,
+        "raid": 1.0,
+        "desc": "春耕，田亩出产略增"
+      },
+      "夏": {
+        "farm": 1.3,
+        "consumption": 0.95,
+        "raid": 1.05,
+        "desc": "夏长，水源充足"
+      },
+      "秋": {
+        "farm": 1.6,
+        "consumption": 1.0,
+        "raid": 1.25,
+        "desc": "秋收，亦是骑兵南下之时"
+      },
+      "冬": {
+        "farm": 0.25,
+        "consumption": 1.3,
+        "raid": 1.35,
+        "desc": "冬寒，禾稼尽绝，后金多掠"
+      }
+    },
+    "startYear": 1628,
+    "eraName": "崇祯",
+    "reignStart": 1,
+    "timeScales": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "maxDays": 240
+  },
+  "start": {
+    "day": 1,
+    "seasonIndex": 3,
+    "resources": {
+      "grain": 140,
+      "water": 110,
+      "wood": 90,
+      "iron": 28,
+      "herb": 14,
+      "pop": 18,
+      "morale": 62
+    },
+    "population": {
+      "able": 9,
+      "weak": 6,
+      "old": 3
+    },
+    "ammo": {
+      "rifle_ammo": 84,
+      "pistol_ammo": 36,
+      "shotgun_ammo": 20
+    },
+    "renown": 0,
+    "factions": {
+      "ming": 10,
+      "jin": -20,
+      "refugee": 15,
+      "merchant": 0
+    },
+    "noise": 0,
+    "buildings": [
+      "chief_hut",
+      "well",
+      "farm",
+      "hovels"
+    ],
+    "units": {
+      "militia_spear": 4,
+      "militia_archer": 2
+    },
+    "flags": {
+      "prologue_done": true,
+      "ammo_sealed": true
+    }
+  },
+  "consumption": {
+    "perPopPerDay": {
+      "grain": 0.24,
+      "water": 0.3
+    },
+    "garrisonPerSoldierPerDay": {
+      "grain": 0.34,
+      "water": 0.36
+    },
+    "rations": [
+      {
+        "id": "full",
+        "name": "足食",
+        "grainMul": 1.0,
+        "moralePerDay": 1.2,
+        "desc": "三餐足额，士气渐长"
+      },
+      {
+        "id": "half",
+        "name": "半粥",
+        "grainMul": 0.6,
+        "moralePerDay": -1.6,
+        "desc": "粥可照影，怨声渐起"
+      },
+      {
+        "id": "army",
+        "name": "先军后民",
+        "grainMul": 0.8,
+        "soldierMul": 1.15,
+        "moralePerDay": -0.4,
+        "desc": "乡勇先食，流民后炊"
+      }
+    ],
+    "defaultRation": "full"
+  },
+  "morale": {
+    "min": 0,
+    "max": 100,
+    "startOr": "start.resources.morale",
+    "thresholds": [
+      {
+        "id": "collapse",
+        "max": 15,
+        "desc": "人心溃散，逃亡不止",
+        "effects": {
+          "desertPerDay": 2,
+          "combatMul": 0.6
+        }
+      },
+      {
+        "id": "low",
+        "max": 32,
+        "desc": "士气低落",
+        "effects": {
+          "desertPerDay": 1,
+          "combatMul": 0.85
+        }
+      },
+      {
+        "id": "steady",
+        "max": 65,
+        "desc": "尚可支撑",
+        "effects": {
+          "desertPerDay": 0,
+          "combatMul": 1.0
+        }
+      },
+      {
+        "id": "high",
+        "max": 100,
+        "desc": "众志成城",
+        "effects": {
+          "desertPerDay": 0,
+          "combatMul": 1.2
+        }
+      }
+    ],
+    "starvePenaltyPerDay": 4.5,
+    "thirstPenaltyPerDay": 6.0,
+    "wallBonusPerTier": 3
+  },
+  "population": {
+    "ableRatioPerRefugee": 0.45,
+    "weakRatioPerRefugee": 0.38,
+    "oldRatioPerRefugee": 0.17,
+    "maxPopBase": 60,
+    "popPerHouse": 6,
+    "popPerHovel": 4,
+    "refugeeArrivalBaseChance": 0.42,
+    "refugeeMinGapDays": 2,
+    "desertCooldownDays": 3,
+    "trainCost": {
+      "grain": 6,
+      "iron": 1
+    },
+    "trainHours": 8,
+    "maxTrainPerDay": 4,
+    "roles": [
+      "farmer",
+      "laborer",
+      "soldier",
+      "smith_apprentice"
+    ]
+  },
+  "build": {
+    "maxBuilders": 6,
+    "speedPerBuilder": 1.0,
+    "minBuildSeconds": 6,
+    "repairCostRatio": 0.35,
+    "repairSeconds": 6,
+    "damageRepairThreshold": 0.98,
+    "demolishRefundRatio": 0.3,
+    "maxQueue": 4
+  },
+  "tech": {
+    "scholarsNeeded": 1,
+    "researchSpeedPerScholar": 1.0,
+    "eraCap": "ming_handicraft",
+    "eraCapName": "明代手工业上限",
+    "failRefundRatio": 0.5
+  },
+  "ammo": {
+    "nonRenewable": true,
+    "comment": "硬规则：现代弹药总量固定，只减不增。任何正向补给在代码中被拒绝。",
+    "noisePerShot": {
+      "rifle": 6,
+      "pistol": 3,
+      "shotgun": 8,
+      "cannon": 10
+    },
+    "noiseDecayPerHour": 0.9,
+    "noiseDecayPerDay": 8,
+    "noiseAlarmThreshold": 25,
+    "noiseReinforceThreshold": 60,
+    "noiseMax": 100,
+    "attractRadiusBonusPerNoise": 0.35,
+    "consequences": [
+      {
+        "id": "noise_alert",
+        "threshold": 25,
+        "desc": "枪声远扬，后金游骑必至",
+        "effects": [
+          {
+            "type": "renown",
+            "target": "jin",
+            "value": 6
+          },
+          {
+            "type": "flag",
+            "target": "gunshot_alerted",
+            "value": true
+          }
+        ]
+      },
+      {
+        "id": "noise_reinforce",
+        "threshold": 60,
+        "desc": "四野皆闻，敌军倍道而来",
+        "effects": [
+          {
+            "type": "battle",
+            "target": "reinforce",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  "battle": {
+    "warningHours": 4,
+    "maxConcurrentEnemies": 40,
+    "unitThinkInterval": 0.25,
+    "projectileSpeed": 26,
+    "arrowGravity": 9.8,
+    "wallHeightBonus": 1.35,
+    "gateHpBase": 260,
+    "campHpBase": 420,
+    "defeatMoralePenalty": 22,
+    "victoryMoraleBonus": 9,
+    "recoverWoundedRatio": 0.4,
+    "captivesRatio": 0.25,
+    "loot": {
+      "grain": [
+        4,
+        14
+      ],
+      "iron": [
+        1,
+        5
+      ],
+      "wood": [
+        2,
+        8
+      ],
+      "herb": [
+        0,
+        3
+      ]
+    },
+    "autoResolvePowerFactor": 1.0,
+    "retreatLoseRatio": 0.3,
+    "firstRaidDay": 6,
+    "raidIntervalDays": [
+      4,
+      7
+    ],
+    "escalationPerRaid": 0.18,
+    "maxEscalation": 3.2,
+    "scalingByDay": 0.035
+  },
+  "renown": {
+    "min": -100,
+    "max": 100,
+    "levels": [
+      {
+        "id": "notorious",
+        "max": -30,
+        "name": "臭名",
+        "desc": "四邻避之不及"
+      },
+      {
+        "id": "unknown",
+        "max": 15,
+        "name": "无名",
+        "desc": "边塞一寨耳"
+      },
+      {
+        "id": "known",
+        "max": 45,
+        "name": "知名",
+        "desc": "流民闻风而来"
+      },
+      {
+        "id": "famous",
+        "max": 75,
+        "name": "威震",
+        "desc": "后金亦忌惮三分"
+      },
+      {
+        "id": "legend",
+        "max": 100,
+        "name": "边塞柱石",
+        "desc": "天下皆知有破山寨"
+      }
+    ]
+  },
+  "save": {
+    "version": 1,
+    "slots": 3,
+    "autosaveEveryDays": 1,
+    "storageKey": "chixieruming.save",
+    "settingsKey": "chixieruming.settings",
+    "exportPrefix": "CMM1:"
+  },
+  "ending": {
+    "earliestDay": 18,
+    "checkEveryDays": 1,
+    "collapsePopulation": 3,
+    "collapseCampHpRatio": 0
+  },
+  "performance": {
+    "targetFrameRate": 30,
+    "autoQuality": true,
+    "qualityLevels": [
+      {
+        "id": "low",
+        "pixelRatio": 0.75,
+        "viewDistance": 55,
+        "shadow": false,
+        "maxAgents": 22,
+        "lodBias": 1.6,
+        "particleRatio": 0.3
+      },
+      {
+        "id": "mid",
+        "pixelRatio": 1.0,
+        "viewDistance": 78,
+        "shadow": true,
+        "maxAgents": 32,
+        "lodBias": 1.0,
+        "particleRatio": 0.7
+      },
+      {
+        "id": "high",
+        "pixelRatio": 1.25,
+        "viewDistance": 100,
+        "shadow": true,
+        "maxAgents": 44,
+        "lodBias": 0.7,
+        "particleRatio": 1.0
+      }
+    ],
+    "lowFpsThreshold": 24,
+    "highFpsThreshold": 50,
+    "chunkSize": 16,
+    "chunkLoadPerFrame": 1
+  },
+  "camera": {
+    "pitchDeg": 50,
+    "yawDeg": 0,
+    "minYawDeg": -32,
+    "maxYawDeg": 32,
+    "minDist": 14,
+    "maxDist": 34,
+    "defaultDist": 22,
+    "panBounds": 22,
+    "rotateSpeed": 0.22,
+    "zoomSpeed": 0.012,
+    "panSpeed": 0.028,
+    "pitchRange": [
+      42,
+      62
+    ]
+  }
+}
