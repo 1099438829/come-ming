@@ -24,3 +24,8 @@ yarn.lock
 
 # 预览构建产物（由 npm run preview:build 生成，不入库）
 preview/dist/
+
+# TypeScript 编译产物：Cocos Creator 自行编译 .ts，assets 下不应存在 .js
+# （残留的 .js 会与 .ts 重复注册同名类，导致运行期报错）
+assets/**/*.js
+assets/**/*.js.map
