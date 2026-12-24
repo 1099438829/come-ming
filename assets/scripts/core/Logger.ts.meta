@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "bfe86690-a8e8-4371-b240-d8dde02f0049",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/Logger.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

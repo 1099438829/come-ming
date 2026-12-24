@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "8b8aa560-9baa-4806-b177-39dc16f40fb5",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/ProceduralMeshFactory.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

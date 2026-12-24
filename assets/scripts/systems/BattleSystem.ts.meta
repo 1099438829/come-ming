@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "99681e87-45fb-4dca-96cc-5f10ab72d526",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/BattleSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

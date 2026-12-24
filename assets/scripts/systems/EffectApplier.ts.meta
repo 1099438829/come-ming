@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "a17da593-7f4d-4927-b0e7-649b1391c185",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/EffectApplier.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

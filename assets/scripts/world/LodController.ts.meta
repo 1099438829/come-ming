@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "a2e2a8db-c761-4cc3-9dcf-768ae9ffcff6",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/LodController.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

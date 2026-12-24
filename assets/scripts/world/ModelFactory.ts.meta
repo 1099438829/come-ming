@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "f4293931-5c4f-45e7-b4ec-94f48e08a1b9",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/ModelFactory.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

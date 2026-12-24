@@ -1,1 +1,195 @@
-# come-ming
+# 持械入明
+
+竖屏 3D 边塞生存 SLG。崇祯元年冬，五人现代特战小队携少量枪械穿越至北边一座破败卫所。
+收流民 → 屯田囤粮 → 修寨筑堡 → 训练乡勇 → 改良本土军械 → 事件抉择 → 守城战斗。
+
+- 引擎：Cocos Creator **3.8.8**，TypeScript
+- 平台：H5（`web-mobile`）/ 微信小游戏（`wechatgame`），竖屏 750×1334
+- 美术：3D 写实比例、明代北方边塞建筑形制、PBR 低模、苍凉黄土色调
+- 运行依赖：**零美术资源**——模型在运行时程序化生成，UI 全部由 Graphics + Label 绘制，包体极小
+
+---
+
+## 一、快速开始
+
+```bash
+npm install            # 安装类型定义与 tsc（仅开发期，不参与构建）
+npm run gen:project    # 生成确定性 .meta 与 assets/scenes/Main.scene
+npm run check          # tsc 类型检查 + 配置表一致性校验
+```
+
+然后用 Cocos Creator 3.8.8 打开本目录，打开场景 `assets/scenes/Main.scene`，点击预览。
+
+> 场景缺失也可直接运行：`boot/AutoBoot.ts` 是 importAsPlugin 插件脚本，
+> 检测到场景里没有 `GameBootstrap` 时会在运行时自动搭建相机、世界根与画布。
+
+---
+
+## 二、目录结构（场景 / 脚本 / 配置 / 资源）
+
+```
+assets/
+├── scenes/
+│   └── Main.scene                 # 主场景（gen:project 生成，勿手改）
+│       ├ MainCamera(Camera)       # 竖屏斜俯视，运行时挂 CameraRig + SelectionController
+│       ├ Canvas(UITransform+Canvas+Widget)
+│       │   └ UICamera(Camera)     # UI_2D 层专用相机
+│       ├ World                    # 3D 世界容器，运行时由 WorldManager 填充
+│       └ GameRoot(GameBootstrap)  # 唯一入口，持有 worldRoot / mainCamera / uiCanvas 引用
+│
+├── scripts/
+│   ├── core/                      # 基础设施
+│   │   ├── GameBootstrap.ts       # ★ 总引导：装配系统 → 建世界 → 起 UI → 每帧驱动
+│   │   ├── GameContext.ts         # 显式服务容器（配置/状态/系统/总线/RNG/文案）
+│   │   ├── EventBus.ts GameEvents.ts   # 全局事件总线与事件名常量
+│   │   ├── GameState.ts StateFactory.ts# 存档数据结构与新局工厂
+│   │   ├── ConfigLoader.ts        # 加载 18 张外置 JSON 并建立索引
+│   │   ├── SaveSystem.ts          # localStorage 多槽位存档 / 自动存档 / 设置
+│   │   ├── Random.ts ObjectPool.ts Logger.ts Platform.ts PerfManager.ts
+│   │
+│   ├── data/
+│   │   └── ConfigTypes.ts         # ★ 全部配置表的 TS 类型（改表先改这里）
+│   │
+│   ├── systems/                   # 玩法系统（无引擎依赖的纯逻辑）
+│   │   ├── TimeSystem.ts          # 时辰/日/季节/年号，时间倍速
+│   │   ├── ResourceSystem.ts      # 粮食·水源·木料·铁矿·草药·人口·士气
+│   │   ├── PopulationSystem.ts    # 流民收留、丁壮、逃亡、口粮配给
+│   │   ├── BuildingSystem.ts      # 篱笆→夯土墙→石堡 建筑链与营造队列
+│   │   ├── TechSystem.ts          # 防御/农事/军械/民政四支科技树（上限＝明代手工业）
+│   │   ├── MilitarySystem.ts      # 乡勇编练、战力、箭矢与土炮
+│   │   ├── AmmoSystem.ts          # ★ 全局弹药计数（不可再生，只在此处扣减）
+│   │   ├── RenownSystem.ts        # 声望与明/金/流民/商旅四方势力
+│   │   ├── ModifierSystem.ts      # 修饰器：建筑/科技/NPC 加成统一生效点
+│   │   ├── ConditionEvaluator.ts  # ★ 统一条件解释器（all/any/not + 十余种原子条件）
+│   │   ├── EffectApplier.ts       # ★ 统一效果解释器（硬规则：拒绝任何正向弹药补给）
+│   │   ├── EventSystem.ts         # 随机事件抽取、冷却、权重、分支
+│   │   ├── QuestSystem.ts         # 任务链、进度、失败、奖励
+│   │   ├── EndingSystem.ts        # 扶明 / 割据 / 出海 / 覆灭 四结局判定
+│   │   └── BattleSystem.ts        # 袭扰调度、波次、寨门与内寨耐久
+│   │
+│   ├── nav/                       # 自建导航（Creator 3.8.8 无内置 NavMesh API）
+│   │   ├── GridBuilder.ts NavMeshBuilder.ts   # 栅格 → 凸多边形导航面
+│   │   ├── PathFinder.ts          # A* + 漏斗算法
+│   │   ├── NavMeshAgent.ts NavMeshObstacle.ts # 代理与动态障碍（建筑落成即重新烘焙）
+│   │   └── NavMeshService.ts      # 烘焙调度、分块重建
+│   │
+│   ├── world/                     # 3D 表现层
+│   │   ├── WorldManager.ts        # ★ 建世界：地形/寨墙/建筑/光照/选择/画质
+│   │   ├── TerrainBuilder.ts      # 黄土沟壑地形 + 地面射线
+│   │   ├── CampLayout.ts          # 由 map.json 推导槽位、墙段、出生点、集结位
+│   │   ├── ModelFactory.ts        # 优先加载 resources/models/<id> 预制，缺失则程序化低模
+│   │   ├── ProceduralMeshFactory.ts MaterialLibrary.ts   # 程序化网格与 PBR 材质（黄土色调）
+│   │   ├── CameraRig.ts           # 单指拖动旋转、双指缩放、双击复位
+│   │   ├── ChunkLoader.ts         # 分批加载与视距剔除（包体与性能控制）
+│   │   ├── DayNightSky.ts         # 昼夜与四季光照、雾色
+│   │   └── SelectionController.ts # 点击拾取建筑 / NPC / 地面
+│   │
+│   ├── npc/                       # NPC 系统
+│   │   ├── NpcSystem.ts NpcFactory.ts NpcAgent.ts
+│   │   ├── NpcStateMachine.ts NpcStates.ts   # 空闲/工作/巡逻/警戒/逃跑/战斗/休息/远行
+│   │   ├── NpcSchedule.ts         # 按作息表在导航面上移动
+│   │   ├── DialogueRunner.ts      # 对话树推进
+│   │   └── WanderSpawner.ts       # 流民、货郎、溃卒、僧侣等流动 NPC
+│   │
+│   ├── battle/                    # 即时战斗
+│   │   ├── BattleManager.ts       # ★ 战斗总控：布阵、指挥、结算
+│   │   ├── UnitAgent.ts UnitFactory.ts        # 乡勇 / 敌军 / 小队单位
+│   │   ├── CombatResolver.ts ProjectileSystem.ts   # 伤害结算与箭矢弹道
+│   │   ├── TrapSystem.ts          # 壕沟、拒马、陷坑
+│   │   ├── FirearmSystem.ts       # ★ 火器：唯一消耗弹药处，枪声吸引敌军
+│   │   └── TacticsSystem.ts       # 坚守/齐射/火障/逆袭/开火/退守
+│   │
+│   ├── ui/                        # 全部界面（Graphics + Label 绘制，无图片资源）
+│   │   ├── UIRoot.ts UITheme.ts UIFactory.ts UIPanel.ts ToastLayer.ts
+│   │   ├── HUDPanel.ts BattleHUD.ts MainMenuPanel.ts LoadingPanel.ts
+│   │   ├── BuildPanel.ts TechPanel.ts PopulationPanel.ts MilitaryPanel.ts
+│   │   ├── NpcPanel.ts SquadPanel.ts LogPanel.ts SettingsPanel.ts SavePanel.ts
+│   │   └── EventDialog.ts DialogueDialog.ts EndingPanel.ts GameOverPanel.ts ConfirmDialog.ts
+│   │
+│   ├── audio/
+│   │   ├── AudioSynth.ts          # WebAudio 合成（无音频文件依赖）
+│   │   └── AudioManager.ts        # 事件→音效绑定，昼夜/战斗/结局音乐
+│   │
+│   └── boot/
+│       └── AutoBoot.ts            # importAsPlugin 兜底引导
+│
+└── resources/
+    ├── config/                    # ★ 全部玩法数据，外置 JSON，改表即改玩法
+    │   ├── balance.json           # 时间/开局/消耗/士气/人口/营造/科技/弹药/战斗/存档/结局/性能
+    │   ├── resources.json         # 7 种资源与 4 方势力
+    │   ├── buildings.json         # 23 种建筑（墙链 palisade→earth_wall→stone_fort）
+    │   ├── techs.json             # 16 项科技，eraCap = ming_handicraft（明代手工业）
+    │   ├── units.json             # 长枪/刀牌/弓/弩/土炮/新募乡勇
+    │   ├── squad.json             # 5 名队员、枪械、弹药池（84/36/20）、6 种战术
+    │   ├── enemies.json waves.json# 后金与流寇 9 类敌军、9 种袭扰波次
+    │   ├── npcs.json              # 9 名固定 NPC + 5 类流动 NPC + 6 套作息
+    │   ├── dialogues.json         # 55 个对话节点
+    │   ├── quests.json            # 14 条任务链
+    │   ├── events.json            # 33 个随机事件（含分支与后果）
+    │   ├── endings.json           # 四结局条件、优先级、评分
+    │   ├── names.json             # 姓名库
+    │   ├── locale.zh.json         # 全部界面文案（代码中不硬编码中文）
+    │   ├── models.json            # 模型登记：有预制用预制，无则程序化低模
+    │   ├── map.json               # 世界尺度、20 个建筑槽位、8 段墙位、4 个出兵点、光照配色
+    │   └── audio.json             # 33 个合成音效 + 5 段音乐 + 事件绑定
+    │
+    ├── models/                    # 可选：放入与 models.json 同名的 .prefab 即自动替换程序化模型
+    └── textures/                  # 可选：黄土/灰瓦/夯土贴图（已按平台配置压缩）
+```
+
+---
+
+## 三、硬性规则（已在代码与配置校验中强制）
+
+| 规则 | 实现位置 |
+|---|---|
+| 崇祯初年北方边塞、卫所破败、后金袭扰、流民四起 | `map.json` 地形与配色、`waves.json`、`events.json` |
+| 五人现代特战小队 | `squad.json` `squad.length === 5`（校验器强制） |
+| 弹药总量固定、不可再生、打完永久作废 | `AmmoSystem` 唯一扣减点；`EffectApplier` 拒绝任何正向 ammo 效果；校验器检查 `nonRenewable === true` 且无正值补给 |
+| 枪是底牌不是手段 | 枪声 `addNoise` → 吸引敌军并提高袭扰强度；火器默认不自动开火，需玩家授权 |
+| 科技上限 ≤ 明代手工业 | `balance.tech.eraCap = ming_handicraft`，越级科技必须标记 `isEraLimit`（校验器强制） |
+| 弓弩陷阱优先、热武器有代价 | `TacticsSystem` 中 `firearm` 战术消耗弹药 + 噪声 + 士气代价 |
+| 竖屏斜俯视、触控、轻微旋转缩放 | `CameraRig`、`designResolution 750×1334`、微信 `orientation: portrait`（校验器强制） |
+| 存档含全部进度/资源/NPC 状态/弹药数 | `SaveSystem` + `GameStateData` |
+
+---
+
+## 四、扩展方式
+
+- **改数值**：直接改 `assets/resources/config/*.json`，无需动代码。
+- **加事件**：在 `events.json` 追加一项，用 `conditions` / `choices[].effects` 表达逻辑；
+  条件与效果类型见 `systems/ConditionEvaluator.ts` 与 `systems/EffectApplier.ts`，
+  两者都支持 `all` / `any` / `not` 组合，条件可写简写式 `{ "all": [...] }`。
+- **加 NPC**：`npcs.json` 定义属性、作息、任务、死亡连锁；模型缺省时用程序化低模。
+- **加模型**：把 `.prefab` 放进 `assets/resources/models/` 并在 `models.json` 登记同名 id，
+  `ModelFactory` 会优先使用它，找不到就退回程序化低模。
+- **换语言**：复制 `locale.zh.json` 为 `locale.<lang>.json`，代码只引用 key。
+
+改完执行 `npm run check`，配置表的交叉引用、文案完整性、硬性规则会被一并校验。
+
+---
+
+## 五、性能与包体
+
+- 三档画质（`balance.performance.qualityLevels`）：像素比、视距、阴影、同屏代理数、LOD 偏置、粒子比例
+- `PerfManager` 采样平均帧率自动升降档；`Platform.applyRenderScale` 限制物理像素画布尺寸
+- `ChunkLoader` 分块加载与视距剔除；建筑落成后仅重建局部导航面
+- 纹理压缩配置见 `settings/v2/packages/builder.json` 的 `textureCompressConfig`
+  （微信 `etc_rgb` / `etc_rgba`，H5 `webp`），模型低模化、无骨骼动画与蒙皮贴图
+- 工程不含任何图片 / 模型 / 音频文件，源码即全部资源
+
+---
+
+## 六、操作
+
+| 操作 | 效果 |
+|---|---|
+| 单指拖动 | 旋转视角（可在设置中关闭） |
+| 双指捏合 | 缩放 |
+| 双击 | 复位视角 |
+| 点按建筑 / NPC / 地面 | 选择 |
+| 空格 | 暂停 / 继续（桌面） |
+| 1 / 2 / 3 | 时间倍速 ×1 / ×2 / ×4（桌面） |
+
+底部八格：营造 · 科技 · 人口 · 军械 · 人物 · 小队 · 日志 · 存档。
+顶栏常驻**全局弹药计数**，弹药一栏永不隐藏。

@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "56e49158-7561-491d-baaa-e1c73093dd77",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/LogPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "fb4186fa-9386-4ece-be61-89766ad2b40e",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/GameBootstrap.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

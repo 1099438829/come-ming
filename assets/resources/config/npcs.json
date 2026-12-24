@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "comment": "NPC 表：寨内功能 NPC + 剧情关键 NPC + 随机流动 NPC。含好感度、任务链、行为 AI 日程与死亡连锁。",
+  "affinityLevels": [
+    { "id": "hostile", "min": -100, "max": -20, "name": "敌视" },
+    { "id": "cold", "min": -19, "max": 9, "name": "冷淡" },
+    { "id": "neutral", "min": 10, "max": 39, "name": "寻常" },
+    { "id": "warm", "min": 40, "max": 69, "name": "亲近" },
+    { "id": "devoted", "min": 70, "max": 100, "name": "生死相托" }
+  ],
+  "schedulePresets": {
+    "artisan": [
+      { "hour": 6, "state": "work", "at": "home" },
+      { "hour": 11, "state": "idle", "at": "yard" },
+      { "hour": 12, "state": "work", "at": "home" },
+      { "hour": 18, "state": "idle", "at": "yard" },
+      { "hour": 21, "state": "idle", "at": "home" }
+    ],
+    "scholar": [
+      { "hour": 7, "state": "work", "at": "home" },
+      { "hour": 12, "state": "idle", "at": "yard" },
+      { "hour": 14, "state": "work", "at": "home" },
+      { "hour": 19, "state": "patrol", "at": "yard" },
+      { "hour": 21, "state": "idle", "at": "home" }
+    ],
+    "guard": [
+      { "hour": 6, "state": "patrol", "at": "wall" },
+      { "hour": 10, "state": "work", "at": "drill_ground" },
+      { "hour": 14, "state": "patrol", "at": "wall" },
+      { "hour": 19, "state": "patrol", "at": "gate" },
+      { "hour": 22, "state": "idle", "at": "home" }
+    ],
+    "farmer": [
+      { "hour": 6, "state": "work", "at": "farm" },
+      { "hour": 12, "state": "idle", "at": "yard" },
+      { "hour": 13, "state": "work", "at": "farm" },
+      { "hour": 18, "state": "idle", "at": "yard" }
+    ],
+    "healer": [
+      { "hour": 6, "state": "work", "at": "clinic" },
+      { "hour": 12, "state": "idle", "at": "yard" },
+      { "hour": 13, "state": "work", "at": "clinic" },
+      { "hour": 20, "state": "idle", "at": "home" }
+    ],
+    "wanderer": [
+      { "hour": 6, "state": "idle", "at": "gate" },
+      { "hour": 9, "state": "patrol", "at": "yard" },
+      { "hour": 13, "state": "idle", "at": "yard" },
+      { "hour": 17, "state": "patrol", "at": "gate" }
+    ]
+  },
+  "npcs": [
+    {
+      "id": "npc_smith", "name": "铁牛", "role": "铁匠", "type": "functional", "job": "smith",
+      "homeBuilding": "smithy", "model": "npc_smith", "gender": "m", "age": 42,
+      "portrait": [150, 118, 92], "schedule": "artisan",
+      "stats": { "craft": 86, "combat": 42, "medicine": 5, "farming": 30, "learning": 24, "charm": 38 },
+      "initialAffinity": 18, "presence": "start", "startBuilding": "chief_hut",
+      "dialogue": "dlg_smith_root", "quests": ["q_smith_iron", "q_smith_cannon"],
+      "bonuses": [{ "type": "craftSpeed", "value": 0.25 }, { "type": "armsCraft", "value": 1 }],
+      "deathChain": [
+        { "type": "flag", "target": "smith_dead", "value": true },
+        { "type": "morale", "value": -8 },
+        { "type": "craftSpeed", "value": -0.35 },
+        { "type": "log", "target": "log_smith_dead" },
+        { "type": "endingScore", "target": "ending_feiming", "value": -2 }
+      ],
+      "deathDesc": "铁牛一死，炉火难续，军械改良自此停摆。",
+      "desc": "卫所军户出身，打过刀，也打过犁。左手少了半截小指。"
+    },
+    {
+      "id": "npc_healer", "name": "孙婆子", "role": "医婆", "type": "functional", "job": "healer",
+      "homeBuilding": "clinic", "model": "npc_healer", "gender": "f", "age": 58,
+      "portrait": [162, 146, 132], "schedule": "healer",
+      "stats": { "craft": 30, "combat": 8, "medicine": 88, "farming": 40, "learning": 46, "charm": 52 },
+      "initialAffinity": 22, "presence": "start", "startBuilding": "chief_hut",
+      "dialogue": "dlg_healer_root", "quests": ["q_healer_herb"],
+      "bonuses": [{ "type": "healRate", "value": 2.5 }, { "type": "sicknessReduce", "value": 0.25 }],
+      "deathChain": [
+        { "type": "flag", "target": "healer_dead", "value": true },
+        { "type": "morale", "value": -10 },
+        { "type": "healRate", "value": -2.5 },
+        { "type": "log", "target": "log_healer_dead" },
+        { "type": "populationLoss", "value": 2 }
+      ],
+      "deathDesc": "医婆没了，伤兵只能硬扛，疫病一起就是一片。",
+      "desc": "丈夫儿子都死在辽阳。她背着药箱走了八百里，到这里停下。"
+    },
+    {
+      "id": "npc_steward", "name": "老石", "role": "里正", "type": "functional", "job": "steward",
+      "homeBuilding": "chief_hut", "model": "npc_steward", "gender": "m", "age": 55,
+      "portrait": [166, 150, 124], "schedule": "scholar",
+      "stats": { "craft": 40, "combat": 20, "medicine": 15, "farming": 62, "learning": 66, "charm": 70 },
+      "initialAffinity": 30, "presence": "start", "startBuilding": "chief_hut",
+      "dialogue": "dlg_steward_root", "quests": ["q_steward_register"],
+      "bonuses": [{ "type": "corruptionReduce", "value": 0.3 }, { "type": "refugeeChance", "value": 0.08 }, { "type": "moralePerDay", "value": 0.4 }],
+      "deathChain": [
+        { "type": "flag", "target": "steward_dead", "value": true },
+        { "type": "morale", "value": -6 },
+        { "type": "refugeeChance", "value": -0.12 },
+        { "type": "log", "target": "log_steward_dead" }
+      ],
+      "deathDesc": "里正一死，簿册散乱，流民来投无人安置。",
+      "desc": "本朝里正，识得字，认得清人心，也认得清局势。"
+    },
+    {
+      "id": "npc_drill", "name": "周猛", "role": "教头", "type": "functional", "job": "drillmaster",
+      "homeBuilding": "drill_ground", "model": "npc_drill", "gender": "m", "age": 36,
+      "portrait": [142, 112, 96], "schedule": "guard",
+      "stats": { "craft": 25, "combat": 84, "medicine": 10, "farming": 30, "learning": 34, "charm": 44 },
+      "initialAffinity": 15, "presence": "start", "startBuilding": "chief_hut",
+      "dialogue": "dlg_drill_root", "quests": ["q_drill_train"],
+      "bonuses": [{ "type": "trainSpeed", "value": 0.3 }, { "type": "militiaPower", "value": 0.18 }],
+      "deathChain": [
+        { "type": "flag", "target": "drill_dead", "value": true },
+        { "type": "morale", "value": -9 },
+        { "type": "militiaPower", "value": -0.2 },
+        { "type": "log", "target": "log_drill_dead" },
+        { "type": "endingScore", "target": "ending_geju", "value": -1 }
+      ],
+      "deathDesc": "教头阵亡，乡勇无人统带，战时各自为战。",
+      "desc": "宣府边军的夜不收，全军覆没时他不在场，这件事他从不说。"
+    },
+    {
+      "id": "npc_farmer", "name": "李二一家", "role": "农户", "type": "functional", "job": "farmer",
+      "homeBuilding": "farm", "model": "npc_farmer", "gender": "m", "age": 33,
+      "portrait": [156, 138, 110], "schedule": "farmer",
+      "stats": { "craft": 35, "combat": 18, "medicine": 12, "farming": 82, "learning": 18, "charm": 46 },
+      "initialAffinity": 25, "presence": "start", "startBuilding": "chief_hut",
+      "dialogue": "dlg_farmer_root", "quests": ["q_farmer_harvest"],
+      "bonuses": [{ "type": "produceMul", "target": "grain", "value": 0.15 }, { "type": "storageLossReduce", "value": 0.2 }],
+      "deathChain": [
+        { "type": "flag", "target": "farmer_dead", "value": true },
+        { "type": "morale", "value": -5 },
+        { "type": "produceMul", "target": "grain", "value": -0.15 },
+        { "type": "log", "target": "log_farmer_dead" }
+      ],
+      "deathDesc": "最会种地的一家人没了，田亩出产大减。",
+      "desc": "带着婆娘和两个娃，从汾州一路要饭过来。"
+    },
+
+    {
+      "id": "npc_scholar", "name": "沈砚", "role": "秀才", "type": "story", "job": "scholar",
+      "homeBuilding": "chief_hut", "model": "npc_scholar", "gender": "m", "age": 29,
+      "portrait": [178, 168, 150], "schedule": "scholar",
+      "stats": { "craft": 20, "combat": 6, "medicine": 20, "farming": 22, "learning": 92, "charm": 74 },
+      "initialAffinity": 10, "presence": "conditional",
+      "arrival": { "dayMin": 3, "chance": 0.45, "condition": { "type": "renown", "min": -10 } },
+      "dialogue": "dlg_scholar_root", "quests": ["q_scholar_school", "q_scholar_memorial"],
+      "bonuses": [{ "type": "techSpeed", "value": 0.25 }, { "type": "moralePerDay", "value": 0.3 }],
+      "deathChain": [
+        { "type": "flag", "target": "scholar_dead", "value": true },
+        { "type": "morale", "value": -7 },
+        { "type": "techSpeed", "value": -0.25 },
+        { "type": "endingScore", "target": "ending_feiming", "value": -3 },
+        { "type": "endingScore", "target": "ending_chuhai", "value": -1 },
+        { "type": "log", "target": "log_scholar_dead" }
+      ],
+      "deathDesc": "秀才死于寨中，边塞再无笔墨肯为你说话。",
+      "storyFlags": ["scholar_present", "school_built"],
+      "desc": "秀才功名，屡试不第，却写得一手好檄文。他要的是大明还能不能救。"
+    },
+    {
+      "id": "npc_centurion", "name": "杜把总", "role": "卫所百户", "type": "story", "job": "centurion",
+      "homeBuilding": "chief_hut", "model": "npc_centurion", "gender": "m", "age": 47,
+      "portrait": [128, 118, 118], "schedule": "guard",
+      "stats": { "craft": 30, "combat": 72, "medicine": 10, "farming": 44, "learning": 40, "charm": 50 },
+      "initialAffinity": 0, "presence": "conditional",
+      "arrival": { "dayMin": 8, "chance": 0.4, "condition": { "type": "building", "target": "earth_wall", "min": 1 } },
+      "dialogue": "dlg_centurion_root", "quests": ["q_centurion_warrant", "q_centurion_mutual"],
+      "bonuses": [{ "type": "militiaPower", "value": 0.12 }, { "type": "renown", "target": "ming", "value": 0.4, "per": "day" }],
+      "deathChain": [
+        { "type": "flag", "target": "centurion_dead", "value": true },
+        { "type": "renown", "target": "ming", "value": -18 },
+        { "type": "endingScore", "target": "ending_feiming", "value": -4 },
+        { "type": "flag", "target": "ming_trust_broken", "value": true },
+        { "type": "log", "target": "log_centurion_dead" }
+      ],
+      "deathDesc": "朝廷命官死在你寨里，扶明之路就此断绝。",
+      "storyFlags": ["ming_warrant", "ming_trust_broken"],
+      "desc": "破烂卫所里最后一个还在点卯的官。他带着一纸告身和三十个饿兵。"
+    },
+    {
+      "id": "npc_horsedealer", "name": "马三爷", "role": "马商", "type": "story", "job": "merchant",
+      "homeBuilding": "market", "model": "npc_horsedealer", "gender": "m", "age": 39,
+      "portrait": [170, 140, 96], "schedule": "wanderer",
+      "stats": { "craft": 34, "combat": 40, "medicine": 12, "farming": 26, "learning": 52, "charm": 86 },
+      "initialAffinity": 5, "presence": "conditional",
+      "arrival": { "dayMin": 4, "chance": 0.5, "condition": { "type": "flag", "target": "market_built", "value": true, "or": { "type": "renown", "min": 5 } } },
+      "dialogue": "dlg_horsedealer_root", "quests": ["q_dealer_trade", "q_dealer_sea"],
+      "bonuses": [{ "type": "tradeRate", "value": 0.25 }, { "type": "renown", "target": "merchant", "value": 0.5, "per": "day" }],
+      "deathChain": [
+        { "type": "flag", "target": "dealer_dead", "value": true },
+        { "type": "tradeRate", "value": -0.4 },
+        { "type": "endingScore", "target": "ending_chuhai", "value": -4 },
+        { "type": "renown", "target": "merchant", "value": -20 },
+        { "type": "log", "target": "log_dealer_dead" }
+      ],
+      "deathDesc": "马商死在寨中，商路断绝，出海之议再无人接。",
+      "storyFlags": ["trade_route_open", "sea_route_known"],
+      "desc": "口外口内两头跑的人。他卖马，也卖消息，还卖一条出海的路子。"
+    },
+    {
+      "id": "npc_jinchief", "name": "额尔赫", "role": "后金头领", "type": "story", "job": "jinchief",
+      "homeBuilding": null, "model": "npc_jinchief", "gender": "m", "age": 44,
+      "portrait": [110, 96, 88], "schedule": "guard",
+      "stats": { "craft": 20, "combat": 92, "medicine": 8, "farming": 30, "learning": 38, "charm": 66 },
+      "initialAffinity": -40, "presence": "eventual",
+      "arrival": { "dayMin": 14, "chance": 1.0, "condition": { "type": "renown", "min": 25 } },
+      "dialogue": "dlg_jinchief_root", "quests": ["q_jinchief_parley", "q_jinchief_blood"],
+      "bonuses": [],
+      "deathChain": [
+        { "type": "flag", "target": "jinchief_dead", "value": true },
+        { "type": "renown", "target": "jin", "value": -25 },
+        { "type": "endingScore", "target": "ending_geju", "value": 2 },
+        { "type": "battle", "target": "wave_chief", "value": 1 },
+        { "type": "log", "target": "log_jinchief_dead" }
+      ],
+      "deathDesc": "你杀了后金的牛录额真。他们会回来的，带着更多的人。",
+      "storyFlags": ["jin_parley", "jin_blood_feud"],
+      "hostile": true,
+      "desc": "会说汉话的牛录额真。他想招降你，或者拆了你的寨。"
+    }
+  ],
+  "wanderers": [
+    {
+      "id": "wander_refugee_family", "namePool": "refugee", "role": "流民", "type": "wanderer", "model": "npc_refugee",
+      "portrait": [158, 142, 120], "schedule": "wanderer", "initialAffinity": 10,
+      "arrival": { "chance": 0.5, "dayMin": 2, "gapDays": 2 },
+      "stayHours": 12, "recruitable": true, "recruitCost": { "grain": 8 }, "recruitPop": 3,
+      "dialogue": "dlg_wander_refugee",
+      "desc": "扶老携幼，自南边来。收与不收，都是抉择。"
+    },
+    {
+      "id": "wander_peddler", "namePool": "merchant", "role": "行商", "type": "wanderer", "model": "npc_peddler",
+      "portrait": [176, 152, 104], "schedule": "wanderer", "initialAffinity": 0,
+      "arrival": { "chance": 0.3, "dayMin": 3, "gapDays": 4 },
+      "stayHours": 10, "recruitable": false, "trade": true,
+      "dialogue": "dlg_wander_peddler",
+      "desc": "挑着担子的行商。盐、铁、针线，也收你的草药。"
+    },
+    {
+      "id": "wander_deserter", "namePool": "soldier", "role": "溃卒", "type": "wanderer", "model": "npc_deserter",
+      "portrait": [124, 116, 106], "schedule": "wanderer", "initialAffinity": -5,
+      "arrival": { "chance": 0.28, "dayMin": 5, "gapDays": 5 },
+      "stayHours": 8, "recruitable": true, "recruitCost": { "grain": 12, "iron": 2 }, "recruitUnit": "militia_blade", "recruitPop": 1,
+      "risk": 0.25, "riskDesc": "可能是逃兵，也可能是探子。",
+      "dialogue": "dlg_wander_deserter",
+      "desc": "溃散的边军。能打，也可能夜里开门。"
+    },
+    {
+      "id": "wander_scout", "namePool": "jin", "role": "后金探子", "type": "wanderer", "model": "enemy_scout",
+      "portrait": [110, 100, 96], "schedule": "wanderer", "initialAffinity": -50,
+      "arrival": { "chance": 0.22, "dayMin": 7, "gapDays": 6, "condition": { "type": "renown", "min": 5 } },
+      "stayHours": 6, "recruitable": false, "hostile": true,
+      "dialogue": "dlg_wander_scout",
+      "desc": "装作流民的探子。识破与不识破，是两条因果。"
+    },
+    {
+      "id": "wander_monk", "namePool": "monk", "role": "游方僧", "type": "wanderer", "model": "npc_monk",
+      "portrait": [172, 160, 138], "schedule": "wanderer", "initialAffinity": 5,
+      "arrival": { "chance": 0.16, "dayMin": 6, "gapDays": 7 },
+      "stayHours": 14, "recruitable": false, "blessing": true,
+      "dialogue": "dlg_wander_monk",
+      "desc": "云游至此，能安人心，也能带来远处的消息。"
+    }
+  ],
+  "behavior": {
+    "alertOnEnemyRadius": 9,
+    "fleeMoraleThreshold": 20,
+    "fightCourage": 45,
+    "workRadius": 2.2,
+    "patrolRadius": 4.5,
+    "idleWanderRadius": 3.0,
+    "thinkInterval": 0.6,
+    "scaredHours": 6
+  }
+}

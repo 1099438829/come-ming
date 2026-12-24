@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "comment": "随机剧情事件表。conditions 决定可触发，weight 为抽取权重，choices 影响资源/声望/好感/结局。",
+  "events": [
+    {
+      "id": "ev_refugee_crowd", "title": "寨门外的黑压压一片", "category": "refugee", "weight": 10, "cooldownDays": 4,
+      "conditions": { "all": [{ "type": "day", "min": 2 }, { "type": "resource", "target": "grain", "min": 10 }] },
+      "text": "清早开门，外面坐着四十多人。老的少的，都不说话，只是看着你。",
+      "choices": [
+        { "text": "全收下，开仓施粥。", "cond": { "type": "resource", "target": "grain", "min": 24 }, "effects": [{ "type": "resource", "target": "grain", "value": -24 }, { "type": "recruit", "value": 8 }, { "type": "morale", "value": 4 }, { "type": "renown", "target": "refugee", "value": 10 }, { "type": "flag", "target": "opened_granary", "value": true }], "result": "锅支起来那天，寨里第一次有了哭声以外的声音。" },
+        { "text": "只收壮丁与带孩子的妇人。", "cond": { "type": "resource", "target": "grain", "min": 12 }, "effects": [{ "type": "resource", "target": "grain", "value": -12 }, { "type": "recruit", "value": 4 }, { "type": "morale", "value": -2 }, { "type": "renown", "target": "refugee", "value": 3 }], "result": "被挑剩下的那些人在门外坐到天黑，然后走了。" },
+        { "text": "关门。寨里自己人还不够吃。", "effects": [{ "type": "morale", "value": -5 }, { "type": "renown", "target": "refugee", "value": -8 }, { "type": "flag", "target": "closed_on_refugees", "value": true }], "result": "这一天寨里没人说话。" }
+      ]
+    },
+    {
+      "id": "ev_sickness", "title": "发热", "category": "health", "weight": 8, "cooldownDays": 6,
+      "conditions": { "all": [{ "type": "population", "min": 14 }, { "type": "not", "cond": { "type": "building", "target": "clinic", "min": 1 } }] },
+      "text": "一夜之间，七个人起了热。医婆说，是水的事，也是挤的事。",
+      "choices": [
+        { "text": "烧水、隔离、用草药。", "cond": { "type": "resource", "target": "herb", "min": 6 }, "effects": [{ "type": "resource", "target": "herb", "value": -6 }, { "type": "morale", "value": 2 }, { "type": "populationLoss", "value": 0 }], "result": "三日后热退了。孙婆子三天没合眼。" },
+        { "text": "让苏半夏用带来的药。", "cond": { "type": "ammo", "min": 0 }, "effects": [{ "type": "flag", "target": "modern_medicine_used", "value": true }, { "type": "morale", "value": 4 }, { "type": "populationLoss", "value": 0 }, { "type": "affinity", "target": "npc_healer", "value": 3 }], "result": "西药下去，热当日就退。寨里人看你的眼神变了。" },
+        { "text": "听天由命。", "effects": [{ "type": "populationLoss", "value": 3 }, { "type": "morale", "value": -6 }, { "type": "flag", "target": "sickness_unchecked", "value": true }], "result": "寨角新起了三个小土包。" }
+      ]
+    },
+    {
+      "id": "ev_merchant_caravan", "title": "口外的驼铃", "category": "trade", "weight": 9, "cooldownDays": 5,
+      "conditions": { "all": [{ "type": "day", "min": 3 }] },
+      "text": "一支商队停在寨外，领头的说可以用盐和铁换粮，也可以换点'别的'。",
+      "choices": [
+        { "text": "换铁。", "cond": { "type": "resource", "target": "grain", "min": 25 }, "effects": [{ "type": "resource", "target": "grain", "value": -25 }, { "type": "resource", "target": "iron", "value": 12 }, { "type": "renown", "target": "merchant", "value": 4 }, { "type": "counter", "target": "tradesDone", "value": 1 }], "result": "铁装进棚子的时候，铁牛眼睛都亮了。" },
+        { "text": "换木材与盐。", "cond": { "type": "resource", "target": "grain", "min": 15 }, "effects": [{ "type": "resource", "target": "grain", "value": -15 }, { "type": "resource", "target": "wood", "value": 26 }, { "type": "morale", "value": 3 }, { "type": "counter", "target": "tradesDone", "value": 1 }], "result": "盐是稀罕物。当夜的粥有了味道。" },
+        { "text": "换马。", "cond": { "type": "resource", "target": "iron", "min": 10 }, "effects": [{ "type": "resource", "target": "iron", "value": -10 }, { "type": "flag", "target": "horses_bought", "value": true }, { "type": "unit", "target": "militia_spear", "value": 2 }, { "type": "endingScore", "target": "ending_geju", "value": 1 }], "result": "两匹瘦马。周猛说，有马就能探出三十里。" },
+        { "text": "不换，让他们走。", "effects": [{ "type": "renown", "target": "merchant", "value": -3 }], "result": "驼铃远去了。" }
+      ]
+    },
+    {
+      "id": "ev_ammo_question", "title": "最后一箱子弹", "category": "squad", "weight": 7, "cooldownDays": 8, "once": true,
+      "conditions": { "all": [{ "type": "day", "min": 5 }] },
+      "text": "赵凿把弹药箱摊在桌上，一粒一粒数。数完，所有人都不说话了。",
+      "choices": [
+        { "text": "立规矩：非生死关头，不许开枪。", "effects": [{ "type": "flag", "target": "ammo_discipline", "value": true }, { "type": "morale", "value": 2 }, { "type": "endingScore", "target": "ending_feiming", "value": 1 }], "result": "从这天起，枪是最后一道命令。" },
+        { "text": "教会铁牛他们造土炮，取代枪。", "effects": [{ "type": "flag", "target": "native_arms_first", "value": true }, { "type": "techProgress", "target": "cannon_tech", "value": 0.35 }, { "type": "affinity", "target": "npc_smith", "value": 5 }], "result": "赵凿把一张炮膛图画在了墙上，画了擦，擦了画。" },
+        { "text": "枪就是我们唯一的优势，该用就用。", "effects": [{ "type": "flag", "target": "ammo_freely", "value": true }, { "type": "morale", "value": 3 }, { "type": "renown", "target": "jin", "value": 5 }], "result": "你知道这话迟早要还。" }
+      ]
+    },
+    {
+      "id": "ev_ming_envoy", "title": "县里的差人", "category": "ming", "weight": 7, "cooldownDays": 9,
+      "conditions": { "all": [{ "type": "day", "min": 6 }, { "type": "renown", "min": 10 }] },
+      "text": "一个穿着褪色青衣的差人进了寨，带着县衙的票：要粮、要丁、要一个'说法'。",
+      "choices": [
+        { "text": "给粮二十石，换一张'义寨'的匾。", "cond": { "type": "resource", "target": "grain", "min": 20 }, "effects": [{ "type": "resource", "target": "grain", "value": -20 }, { "type": "renown", "target": "ming", "value": 12 }, { "type": "flag", "target": "ming_yizhai", "value": true }, { "type": "endingScore", "target": "ending_feiming", "value": 3 }], "result": "匾很旧，字很新。挂在寨门上那天，老石看了很久。" },
+        { "text": "虚与委蛇，送他走。", "cond": { "type": "resource", "target": "grain", "min": 6 }, "effects": [{ "type": "resource", "target": "grain", "value": -6 }, { "type": "renown", "target": "ming", "value": 3 }], "result": "差人满意地走了，说下月还来。" },
+        { "text": "闭门不见。", "effects": [{ "type": "renown", "target": "ming", "value": -12 }, { "type": "flag", "target": "ming_snubbed", "value": true }, { "type": "endingScore", "target": "ending_geju", "value": 2 }], "result": "差人在门外骂了半刻钟。" }
+      ]
+    },
+    {
+      "id": "ev_jin_rider", "title": "墙外一骑", "category": "jin", "weight": 9, "cooldownDays": 4,
+      "conditions": { "all": [{ "type": "day", "min": 4 }] },
+      "text": "一个后金骑兵在寨外射进一箭，箭上绑着一块羊皮：『降，不死。』",
+      "choices": [
+        { "text": "射回去。", "cond": { "type": "building", "target": "earth_wall", "min": 1 }, "effects": [{ "type": "morale", "value": 4 }, { "type": "renown", "target": "jin", "value": -6 }, { "type": "flag", "target": "jin_defied", "value": true }], "result": "那一箭射在他马前三步。他拾起来，看了很久。" },
+        { "text": "用步枪给他一个警告。", "cond": { "type": "ammo", "min": 1 }, "effects": [{ "type": "ammo", "target": "rifle_ammo", "value": -1 }, { "type": "noise", "value": 6 }, { "type": "morale", "value": 6 }, { "type": "renown", "target": "jin", "value": -4 }], "result": "枪声在黄土沟里滚出去很远。他走了。你也知道，这一枪有代价。", "hint": "步枪弹 -1" },
+        { "text": "不回应。", "effects": [{ "type": "morale", "value": -3 }, { "type": "renown", "target": "jin", "value": 3 }], "result": "羊皮在寨门上挂了一天，风把它吹走了。" }
+      ]
+    },
+    {
+      "id": "ev_fire", "title": "夜里的火光", "category": "disaster", "weight": 5, "cooldownDays": 10,
+      "conditions": { "all": [{ "type": "day", "min": 5 }] },
+      "text": "三更天，流民棚那头起了火。风从北来，火往粮仓去。",
+      "choices": [
+        { "text": "拆棚断火路。", "cond": { "type": "population", "min": 12 }, "effects": [{ "type": "damageBuilding", "target": "hovels", "value": 60 }, { "type": "resource", "target": "wood", "value": -12 }, { "type": "morale", "value": 2 }], "result": "火灭了。几家人的东西没了，人都在。" },
+        { "text": "全力保粮仓。", "effects": [{ "type": "resource", "target": "grain", "value": -40 }, { "type": "damageBuilding", "target": "granary", "value": 25 }, { "type": "morale", "value": -4 }], "result": "粮保住了三成。" },
+        { "text": "所有人上，全力扑救。", "cond": { "type": "morale", "min": 45 }, "effects": [{ "type": "morale", "value": 3 }, { "type": "damageBuilding", "target": "hovels", "value": 30 }], "result": "一条水龙从井边排到棚前。天亮时，寨里的人都在笑，满脸黑灰。" }
+      ]
+    },
+    {
+      "id": "ev_harvest", "title": "秋熟", "category": "agri", "weight": 10, "cooldownDays": 7,
+      "conditions": { "all": [{ "type": "season", "in": ["秋"] }, { "type": "building", "target": "farm", "min": 1 }] },
+      "text": "穗子沉了。李二说，这是他这辈子见过最好的一片庄稼。",
+      "choices": [
+        { "text": "全部入仓。", "effects": [{ "type": "resource", "target": "grain", "value": 90 }, { "type": "morale", "value": 5 }], "result": "仓满那天，全寨加了一顿稠的。" },
+        { "text": "留一部分做种，其余入仓。", "effects": [{ "type": "resource", "target": "grain", "value": 65 }, { "type": "flag", "target": "seed_kept", "value": true }, { "type": "produceMul", "target": "grain", "value": 0.08 }, { "type": "morale", "value": 3 }], "result": "李二把种子揣在怀里睡了一夜。" },
+        { "text": "拿出三成，过路的流民也分一口。", "effects": [{ "type": "resource", "target": "grain", "value": 55 }, { "type": "recruit", "value": 5 }, { "type": "renown", "target": "refugee", "value": 12 }, { "type": "morale", "value": 2 }], "result": "施粥的消息传出去，来的人比粥多。" }
+      ]
+    },
+    {
+      "id": "ev_winter_cold", "title": "冻", "category": "disaster", "weight": 9, "cooldownDays": 6,
+      "conditions": { "all": [{ "type": "season", "in": ["冬"] }] },
+      "text": "雪下了三天。柴不够，衣不够，粮仓里的粮冻成了块。",
+      "choices": [
+        { "text": "开仓加粥，日夜不停火。", "cond": { "type": "resource", "target": "grain", "min": 30 }, "effects": [{ "type": "resource", "target": "grain", "value": -30 }, { "type": "resource", "target": "wood", "value": -15 }, { "type": "morale", "value": 4 }], "result": "灶火三天没熄。孩子在灶边睡着了。" },
+        { "text": "砍寨外的树。", "effects": [{ "type": "resource", "target": "wood", "value": 25 }, { "type": "morale", "value": -2 }, { "type": "flag", "target": "trees_felled", "value": true }], "result": "寨外的树少了，明年开春就少一层挡风的。" },
+        { "text": "忍着。", "effects": [{ "type": "populationLoss", "value": 2 }, { "type": "morale", "value": -7 }], "result": "清早发现两个老人没醒。" }
+      ]
+    },
+    {
+      "id": "ev_deserter_band", "title": "溃卒来投", "category": "military", "weight": 7, "cooldownDays": 6,
+      "conditions": { "all": [{ "type": "day", "min": 5 }] },
+      "text": "七个溃卒，带着三把腰刀和一面破旗，说愿意卖命，只要给口饭。",
+      "choices": [
+        { "text": "收下，编入乡勇。", "cond": { "type": "resource", "target": "grain", "min": 20 }, "effects": [{ "type": "resource", "target": "grain", "value": -20 }, { "type": "unit", "target": "militia_blade", "value": 4 }, { "type": "recruit", "value": 7 }, { "type": "flag", "target": "deserters_enlisted", "value": true }], "result": "周猛看着他们列队，半天说了句：还算站得直。" },
+        { "text": "收下人，刀留下。", "cond": { "type": "resource", "target": "grain", "min": 12 }, "effects": [{ "type": "resource", "target": "grain", "value": -12 }, { "type": "recruit", "value": 5 }, { "type": "resource", "target": "iron", "value": 3 }], "result": "他们交了刀，眼神暗了一下。" },
+        { "text": "不收。来历不明。", "effects": [{ "type": "morale", "value": -2 }, { "type": "flag", "target": "deserters_refused", "value": true }], "result": "三天后，他们投了西边的一伙马匪。" }
+      ]
+    },
+    {
+      "id": "ev_spy", "title": "寨里有生面孔", "category": "jin", "weight": 6, "cooldownDays": 8,
+      "conditions": { "all": [{ "type": "day", "min": 8 }] },
+      "text": "老石说，新来的三个人里，有一个夜里总在量寨墙的高度。",
+      "choices": [
+        { "text": "拿下审问。", "effects": [{ "type": "flag", "target": "spy_caught", "value": true }, { "type": "renown", "target": "jin", "value": -3 }, { "type": "morale", "value": 3 }], "result": "他招了。后金十日后要来，从北面沟里。" },
+        { "text": "将计就计，给他看假城墙。", "effects": [{ "type": "flag", "target": "spy_deceived", "value": true }, { "type": "warningHours", "value": 4 }], "result": "他带走了假的消息。真的那一面，你连夜加高了三尺。" },
+        { "text": "不过是多心。", "effects": [{ "type": "flag", "target": "spy_ignored", "value": true }, { "type": "warningHours", "value": -2 }, { "type": "morale", "value": -2 }], "result": "五天后，北面的墙段被精准地攻破了。" }
+      ]
+    },
+    {
+      "id": "ev_gunshot_aftermath", "title": "枪声之后", "category": "squad", "weight": 9, "cooldownDays": 3,
+      "conditions": { "all": [{ "type": "flag", "target": "gunshot_alerted", "value": true }] },
+      "text": "昨天开了枪。今天，三十里外的寨子都派人来问：你们那是什么雷？",
+      "choices": [
+        { "text": "说是天雷，不可问。", "effects": [{ "type": "morale", "value": 2 }, { "type": "renown", "value": 4 }, { "type": "flag", "target": "gun_myth", "value": true }], "result": "神乎其神的传言，也是一种城墙。" },
+        { "text": "如实相告，并让他们看。", "effects": [{ "type": "renown", "value": 6 }, { "type": "renown", "target": "jin", "value": 6 }, { "type": "flag", "target": "gun_known_wide", "value": true }], "result": "瞒不住的事，不如自己说。可后金也知道了。" },
+        { "text": "（开枪的人，罚俸三日）", "effects": [{ "type": "flag", "target": "gun_discipline", "value": true }, { "type": "morale", "value": -1 }], "result": "纪律比士气更难维持，但更值钱。" }
+      ]
+    },
+    {
+      "id": "ev_squad_argument", "title": "小队里的分歧", "category": "squad", "weight": 6, "cooldownDays": 9, "once": false,
+      "conditions": { "all": [{ "type": "day", "min": 7 }] },
+      "text": "夜里，陆见微和铁头吵了起来。一个说弹药要留到最后的关头，一个说留到那时候人早死光了。",
+      "choices": [
+        { "text": "支持陆见微：弹药是最后的底牌。", "effects": [{ "type": "flag", "target": "ammo_conserve_official", "value": true }, { "type": "morale", "value": 1 }], "result": "铁头把枪擦了一遍，没再说话。" },
+        { "text": "支持铁头：活着才有以后。", "effects": [{ "type": "flag", "target": "ammo_use_official", "value": true }, { "type": "morale", "value": 2 }, { "type": "endingScore", "target": "ending_fumie", "value": 1 }], "result": "陆见微把狙击镜擦得很亮。" },
+        { "text": "都不许吵。服从命令。", "effects": [{ "type": "morale", "value": -2 }, { "type": "flag", "target": "squad_discipline", "value": true }], "result": "命令能压住争吵，压不住心里的账。" }
+      ]
+    },
+    {
+      "id": "ev_smith_breakthrough", "title": "一炉好钢", "category": "craft", "weight": 6, "cooldownDays": 8,
+      "conditions": { "all": [{ "type": "building", "target": "smithy", "min": 1 }, { "type": "npc", "target": "npc_smith", "state": "alive" }] },
+      "text": "铁牛扒开炉灰，抽出一把刀。刀身泛着一点青。他说，这是他十年里打得最好的一把。",
+      "choices": [
+        { "text": "让他把法子教给别人。", "effects": [{ "type": "craftSpeed", "value": 0.15 }, { "type": "affinity", "target": "npc_smith", "value": 8 }, { "type": "unit", "target": "militia_blade", "value": 2 }], "result": "三个学徒看了七天，勉强打出了八成相似的刀。" },
+        { "text": "把刀留给冲锋的人。", "effects": [{ "type": "militiaPower", "value": 0.08 }, { "type": "morale", "value": 4 }, { "type": "affinity", "target": "npc_smith", "value": 3 }], "result": "那把刀后来砍卷了刃，也没人肯扔。" }
+      ]
+    },
+    {
+      "id": "ev_children", "title": "寨里的孩子", "category": "civic", "weight": 6, "cooldownDays": 8,
+      "conditions": { "all": [{ "type": "population", "min": 20 }] },
+      "text": "七个孩子在寨墙上排成一排，学着火光晃动旗子。他们说，这是在'守寨'。",
+      "choices": [
+        { "text": "让沈砚教他们识字。", "cond": { "type": "npc", "target": "npc_scholar", "state": "alive" }, "effects": [{ "type": "resource", "target": "grain", "value": -10 }, { "type": "morale", "value": 6 }, { "type": "flag", "target": "children_schooling", "value": true }, { "type": "endingScore", "target": "ending_feiming", "value": 1 }], "result": "读书声从寨墙里传出去，过路的人都停下听。" },
+        { "text": "让周猛教他们列队。", "effects": [{ "type": "unit", "target": "militia_raw", "value": 3 }, { "type": "morale", "value": 1 }, { "type": "flag", "target": "children_drilled", "value": true }], "result": "他们站得笔直，像一排小枪杆。" },
+        { "text": "让他们玩吧。", "effects": [{ "type": "morale", "value": 3 }], "result": "寨墙上又响起了笑声。这声音比箭楼有用。" }
+      ]
+    },
+    {
+      "id": "ev_well_poison", "title": "井水有问题", "category": "disaster", "weight": 5, "cooldownDays": 10,
+      "conditions": { "all": [{ "type": "day", "min": 6 }] },
+      "text": "清早打水，水有苦味。有人在井里投了东西——或者，只是有人想这么以为。",
+      "choices": [
+        { "text": "淘井、验水、追查。", "cond": { "type": "resource", "target": "herb", "min": 4 }, "effects": [{ "type": "resource", "target": "herb", "value": -4 }, { "type": "resource", "target": "water", "value": -30 }, { "type": "flag", "target": "well_cleared", "value": true }, { "type": "morale", "value": 1 }], "result": "井底捞出一只死羊。是人扔的。" },
+        { "text": "封井，改取河水。", "effects": [{ "type": "produceMul", "target": "water", "value": -0.25 }, { "type": "morale", "value": -3 }], "result": "河水要人挑，来回二里地。" },
+        { "text": "照常饮用。", "effects": [{ "type": "populationLoss", "value": 3 }, { "type": "morale", "value": -6 }, { "type": "flag", "target": "well_poisoned_hit", "value": true }], "result": "当天夜里，十几个人上吐下泻。" }
+      ]
+    },
+    {
+      "id": "ev_ming_call", "title": "勤王之诏", "category": "ming", "weight": 5, "cooldownDays": 20, "once": true,
+      "conditions": { "all": [{ "type": "day", "min": 16 }, { "type": "flag", "target": "ming_recognized", "value": true }] },
+      "text": "一封抄来的诏书传到寨里：边镇各堡，抽丁赴援。杜把总看着你，不说话。",
+      "choices": [
+        { "text": "出丁二十，赴援。", "cond": { "type": "unitsTotal", "min": 14 }, "effects": [{ "type": "unit", "target": "militia_spear", "value": -4 }, { "type": "populationLoss", "value": 6 }, { "type": "renown", "target": "ming", "value": 25 }, { "type": "flag", "target": "ming_answered_call", "value": true }, { "type": "endingScore", "target": "ending_feiming", "value": 5 }], "result": "走的那天，寨里人送到门口。回来七个。" },
+        { "text": "称疾不出，闭门自守。", "effects": [{ "type": "renown", "target": "ming", "value": -10 }, { "type": "flag", "target": "ming_call_refused", "value": true }, { "type": "endingScore", "target": "ending_geju", "value": 3 }], "result": "杜把总把那封诏书烧了，谁也没看见他的脸。" },
+        { "text": "送粮不送人。", "cond": { "type": "resource", "target": "grain", "min": 60 }, "effects": [{ "type": "resource", "target": "grain", "value": -60 }, { "type": "renown", "target": "ming", "value": 8 }], "result": "粮车走了。人留下了。" }
+      ]
+    },
+    {
+      "id": "ev_jin_parley", "title": "寨外来了个会说汉话的", "category": "jin", "weight": 6, "cooldownDays": 12, "once": true,
+      "conditions": { "all": [{ "type": "day", "min": 14 }, { "type": "renown", "min": 20 }] },
+      "text": "额尔赫带着三十骑停在寨外。他说他不攻城，他来看看'修墙的人'。",
+      "choices": [
+        { "text": "开门，见他。", "effects": [{ "type": "flag", "target": "jin_parley", "value": true }, { "type": "dialogue", "target": "dlg_jinchief_root", "value": 1 }], "result": "有些话，隔着墙说不出口。" },
+        { "text": "墙上见，门不开。", "effects": [{ "type": "flag", "target": "jin_parley", "value": true }, { "type": "morale", "value": 3 }, { "type": "renown", "target": "jin", "value": -3 }], "result": "他在墙下站了半个时辰，把寨墙看得很细。" },
+        { "text": "放箭。", "cond": { "type": "ammo", "min": 0 }, "effects": [{ "type": "flag", "target": "jin_blood_feud", "value": true }, { "type": "renown", "target": "jin", "value": -12 }, { "type": "battle", "target": "wave_cavalry", "value": 1 }], "result": "箭射出去了。有些事，从此没有回头路。" }
+      ]
+    },
+    {
+      "id": "ev_sea_rumor", "title": "海来的消息", "category": "story", "weight": 5, "cooldownDays": 12,
+      "conditions": { "all": [{ "type": "day", "min": 12 }] },
+      "text": "马三爷喝多了，说天津卫外海有船，能载人往南走，越过这片烂透的土地。",
+      "choices": [
+        { "text": "细问路线。", "cond": { "type": "resource", "target": "grain", "min": 10 }, "effects": [{ "type": "resource", "target": "grain", "value": -10 }, { "type": "flag", "target": "sea_route_known", "value": true }, { "type": "endingScore", "target": "ending_chuhai", "value": 3 }], "result": "他在地上画了一条弯弯曲曲的线，从寨子一直画到海边。" },
+        { "text": "不去。这里就是我们的地方。", "effects": [{ "type": "morale", "value": 4 }, { "type": "flag", "target": "sea_refused", "value": true }, { "type": "endingScore", "target": "ending_geju", "value": 1 }, { "type": "endingScore", "target": "ending_feiming", "value": 1 }], "result": "马三爷把酒碗放下，说了句'好'。" },
+        { "text": "记下，不作声。", "effects": [{ "type": "flag", "target": "sea_noted", "value": true }], "result": "你把这件事压在了心底最下面。" }
+      ]
+    },
+    {
+      "id": "ev_stranger_gun", "title": "有人认出了枪", "category": "story", "weight": 4, "cooldownDays": 15, "once": true,
+      "conditions": { "all": [{ "type": "flag", "target": "gun_known_wide", "value": true }] },
+      "text": "一个游方老卒看了你的枪很久，忽然说：'这不该是这个世上的东西。'",
+      "choices": [
+        { "text": "承认，并问他怎么看出来的。", "effects": [{ "type": "flag", "target": "truth_half_told", "value": true }, { "type": "renown", "value": 5 }], "result": "他说他年轻时见过一个从海里漂来的人，带着同样的眼睛。" },
+        { "text": "否认。", "effects": [{ "type": "flag", "target": "truth_denied", "value": true }, { "type": "morale", "value": -1 }], "result": "他笑了笑，没再问。" },
+        { "text": "（给他粮，让他别说出去）", "cond": { "type": "resource", "target": "grain", "min": 15 }, "effects": [{ "type": "resource", "target": "grain", "value": -15 }, { "type": "flag", "target": "truth_bought", "value": true }], "result": "他接过粮，说了句'放心'。你不知道该不该信。" }
+      ]
+    },
+    {
+      "id": "ev_siege_prep", "title": "探马回报", "category": "military", "weight": 8, "cooldownDays": 5,
+      "conditions": { "all": [{ "type": "day", "min": 5 }] },
+      "text": "探马回寨：北面沟里有马粪，还是热的。人数不少。",
+      "choices": [
+        { "text": "全员上墙，日夜轮值。", "effects": [{ "type": "morale", "value": -3 }, { "type": "defense", "value": 6, "hours": 24 }, { "type": "warningHours", "value": 4 }], "result": "三夜之后，人熬得眼睛发红，但墙段齐整。" },
+        { "text": "加筑工事。", "cond": { "type": "resource", "target": "wood", "min": 20 }, "effects": [{ "type": "resource", "target": "wood", "value": -20 }, { "type": "defense", "value": 12, "hours": 48 }, { "type": "morale", "value": 2 }], "result": "拒马和壕沟在三天内成了一圈。" },
+        { "text": "（派狙击手去摸掉他们的斥候）", "cond": { "type": "ammo", "min": 1 }, "effects": [{ "type": "ammo", "target": "rifle_ammo", "value": -2 }, { "type": "noise", "value": 8 }, { "type": "warningHours", "value": 6 }, { "type": "morale", "value": 3 }], "result": "两声枪响，北面安静了两天。", "hint": "步枪弹 -2" },
+        { "text": "不管。", "effects": [{ "type": "warningHours", "value": -3 }, { "type": "morale", "value": -2 }], "result": "那一夜，没人脱衣睡。" }
+      ]
+    },
+    {
+      "id": "ev_festival", "title": "社日", "category": "civic", "weight": 5, "cooldownDays": 14,
+      "conditions": { "all": [{ "type": "morale", "min": 40 }, { "type": "resource", "target": "grain", "min": 40 }] },
+      "text": "老石说，按旧例该祭土神。寨里人偷偷在盼这个。",
+      "choices": [
+        { "text": "办。杀羊，分饼。", "cond": { "type": "resource", "target": "grain", "min": 40 }, "effects": [{ "type": "resource", "target": "grain", "value": -40 }, { "type": "morale", "value": 12 }, { "type": "renown", "value": 5 }], "result": "那晚寨里有歌声。跑调，但很久没人跑过调了。" },
+        { "text": "简单祭一祭。", "cond": { "type": "resource", "target": "grain", "min": 10 }, "effects": [{ "type": "resource", "target": "grain", "value": -10 }, { "type": "morale", "value": 5 }], "result": "三炷香，一碗粥。" },
+        { "text": "这时候办什么社日。", "effects": [{ "type": "morale", "value": -4 }], "result": "老石没说什么，把香收了起来。" }
+      ]
+    },
+    {
+      "id": "ev_woman_childbirth", "title": "寨里添丁", "category": "civic", "weight": 4, "cooldownDays": 12,
+      "conditions": { "all": [{ "type": "population", "min": 18 }, { "type": "npc", "target": "npc_healer", "state": "alive" }] },
+      "text": "半夜，孙婆子被人叫走。天亮时她回来，怀里抱着一团。",
+      "choices": [
+        { "text": "全寨庆贺，赐粮。", "cond": { "type": "resource", "target": "grain", "min": 12 }, "effects": [{ "type": "resource", "target": "grain", "value": -12 }, { "type": "morale", "value": 8 }, { "type": "renown", "target": "refugee", "value": 5 }, { "type": "flag", "target": "child_born", "value": true }], "result": "哭声很响。这是寨里第一次有这样的哭声。" },
+        { "text": "记上册子。", "effects": [{ "type": "morale", "value": 3 }, { "type": "flag", "target": "child_registered", "value": true }], "result": "老石在册子上写下：某年某月，寨中生一子。" }
+      ]
+    },
+    {
+      "id": "ev_plague_rumor", "title": "疫的传言", "category": "health", "weight": 5, "cooldownDays": 12,
+      "conditions": { "all": [{ "type": "day", "min": 10 }] },
+      "text": "过路的人说，南边大疫，死人埋在道边，没人埋得起。",
+      "choices": [
+        { "text": "封寨七日，不许出入。", "effects": [{ "type": "refugeeChance", "value": -0.2, "days": 7 }, { "type": "morale", "value": -2 }, { "type": "flag", "target": "quarantine_7d", "value": true }], "result": "门关了七天。门外的人骂，门内的人怕。" },
+        { "text": "设隔离棚，来者先住十日。", "cond": { "type": "resource", "target": "wood", "min": 15 }, "effects": [{ "type": "resource", "target": "wood", "value": -15 }, { "type": "sicknessReduce", "value": 0.2 }, { "type": "renown", "target": "refugee", "value": 6 }], "result": "隔离棚立在寨外三十步。有人骂你狠，也有人因此活了。" },
+        { "text": "照常。", "effects": [{ "type": "sicknessChance", "value": 0.2, "days": 10 }], "result": "你赌了一把。" }
+      ]
+    },
+    {
+      "id": "ev_ammo_scavenge", "title": "一颗没打响的子弹", "category": "squad", "weight": 3, "cooldownDays": 30, "once": true,
+      "conditions": { "all": [{ "type": "counter", "target": "battlesWon", "min": 2 }] },
+      "text": "打扫战场时，赵凿从泥土里抠出一发步枪弹——是他们自己那天打出去、卡了壳的。它完好无损。",
+      "choices": [
+        { "text": "（收好）", "effects": [{ "type": "flag", "target": "one_bullet_returned", "value": true }, { "type": "morale", "value": 4 }], "result": "它回到了弹匣里。这是唯一一颗回来的。此后再不会有。", "ammoRefund": { "target": "rifle_ammo", "value": 1 } },
+        { "text": "把它钉在聚义堂的柱子上。", "effects": [{ "type": "flag", "target": "one_bullet_nailed", "value": true }, { "type": "morale", "value": 6 }, { "type": "renown", "value": 3 }], "result": "每个出寨的人都会看它一眼。" }
+      ],
+      "comment": "唯一的弹药回收例外：这发子弹本就属于开局总量，是被打出后卡壳未击发，故总量不变。"
+    },
+    {
+      "id": "ev_last_grain", "title": "仓底", "category": "disaster", "weight": 9, "cooldownDays": 5,
+      "conditions": { "all": [{ "type": "resource", "target": "grain", "max": 25 }] },
+      "text": "粮仓扫到底了。李二把最后一点糠也刮了出来。",
+      "choices": [
+        { "text": "减半口粮。", "effects": [{ "type": "ration", "target": "half", "value": 1 }, { "type": "morale", "value": -4 }], "result": "粥能照见人影。" },
+        { "text": "出寨搜粮。", "effects": [{ "type": "resource", "target": "grain", "value": 30 }, { "type": "morale", "value": -2 }, { "type": "flag", "target": "foraged_stolen_grain", "value": true }], "result": "从一处空村的地窖里挖出的。那家人不知去了哪里。" },
+        { "text": "向马商借粮。", "cond": { "type": "flag", "target": "trade_route_open", "value": true }, "effects": [{ "type": "resource", "target": "grain", "value": 50 }, { "type": "debt", "value": 60 }], "result": "他借了。债记在册子上，也记在人情上。" }
+      ]
+    },
+    {
+      "id": "ev_morale_speech", "title": "墙上的话", "category": "civic", "weight": 6, "cooldownDays": 7,
+      "conditions": { "all": [{ "type": "morale", "max": 45 }] },
+      "text": "夜里，有人在墙上用炭写了两个字：『走吗』。第二天早上，字被擦掉了，可人人都看见了。",
+      "choices": [
+        { "text": "召集全寨，把话说透。", "effects": [{ "type": "morale", "value": 7 }, { "type": "flag", "target": "speech_given", "value": true }], "result": "你说了很久。没人鼓掌，可第二天上墙的人多了。" },
+        { "text": "加发口粮。", "cond": { "type": "resource", "target": "grain", "min": 20 }, "effects": [{ "type": "resource", "target": "grain", "value": -20 }, { "type": "morale", "value": 6 }], "result": "稠粥比言语管用。" },
+        { "text": "追查写字的人。", "effects": [{ "type": "morale", "value": -6 }, { "type": "flag", "target": "wall_writer_hunted", "value": true }], "result": "没查出来。可从此墙上再没有字了。" }
+      ]
+    },
+    {
+      "id": "ev_wall_collapse", "title": "墙塌了一段", "category": "disaster", "weight": 5, "cooldownDays": 9,
+      "conditions": { "all": [{ "type": "day", "min": 8 }, { "type": "building", "target": "earth_wall", "min": 1 }] },
+      "text": "雨后，北墙塌了六尺。夯土泡水，就是这样。",
+      "choices": [
+        { "text": "立刻修，用木料撑住。", "cond": { "type": "resource", "target": "wood", "min": 18 }, "effects": [{ "type": "resource", "target": "wood", "value": -18 }, { "type": "morale", "value": 2 }], "result": "三天后墙补上了，比原来厚。" },
+        { "text": "趁此改砌石基。", "cond": { "type": "resource", "target": "wood", "min": 30 }, "effects": [{ "type": "resource", "target": "wood", "value": -30 }, { "type": "resource", "target": "iron", "value": -6 }, { "type": "defense", "value": 8 }, { "type": "morale", "value": 3 }], "result": "石脚一砌，这段墙再没塌过。" },
+        { "text": "先放着。", "effects": [{ "type": "defense", "value": -8, "hours": 72 }, { "type": "morale", "value": -4 }], "result": "那六尺的缺口，像一张嘴。" }
+      ]
+    },
+    {
+      "id": "ev_jin_defector", "title": "逃来的人", "category": "jin", "weight": 4, "cooldownDays": 12,
+      "conditions": { "all": [{ "type": "day", "min": 12 }] },
+      "text": "一个后金包衣逃到寨外，说愿意替他们做事，只求不收回去。",
+      "choices": [
+        { "text": "收留。", "effects": [{ "type": "recruit", "value": 1 }, { "type": "flag", "target": "jin_defector_taken", "value": true }, { "type": "renown", "target": "jin", "value": -6 }, { "type": "warningHours", "value": 2 }], "result": "他知道后金的营地怎么扎、什么时候换哨。" },
+        { "text": "送回给后金，示好。", "effects": [{ "type": "renown", "target": "jin", "value": 8 }, { "type": "morale", "value": -5 }, { "type": "flag", "target": "defector_returned", "value": true }], "result": "他被带走时一直回头看你。" },
+        { "text": "不收，也不送。", "effects": [{ "type": "morale", "value": -2 }], "result": "他在寨外徘徊了两天，不见了。" }
+      ]
+    },
+    {
+      "id": "ev_found_iron", "title": "山沟里的石头", "category": "craft", "weight": 5, "cooldownDays": 12,
+      "conditions": { "all": [{ "type": "day", "min": 6 }] },
+      "text": "李二的娃在沟里捡了几块黑石头，铁牛一看就跳起来：是矿。",
+      "choices": [
+        { "text": "立刻开矿。", "cond": { "type": "resource", "target": "wood", "min": 20 }, "effects": [{ "type": "resource", "target": "wood", "value": -20 }, { "type": "produceMul", "target": "iron", "value": 0.3 }, { "type": "flag", "target": "iron_vein_found", "value": true }], "result": "矿脉不厚，但够打三年刀。" },
+        { "text": "先记下，等安稳了再开。", "effects": [{ "type": "flag", "target": "iron_vein_noted", "value": true }], "result": "你在地图上点了一个点。" }
+      ]
+    },
+    {
+      "id": "ev_night_watch_talk", "title": "夜话", "category": "squad", "weight": 6, "cooldownDays": 10,
+      "conditions": { "all": [{ "type": "day", "min": 9 }] },
+      "text": "上半夜，陈峥和苏半夏坐在垛口。她问：'我们还能回去吗？'",
+      "choices": [
+        { "text": "回不去了。这里就是。", "effects": [{ "type": "morale", "value": 3 }, { "type": "flag", "target": "squad_accepted", "value": true }, { "type": "endingScore", "target": "ending_geju", "value": 1 }], "result": "她很久才说了一个'嗯'。" },
+        { "text": "不知道。但先把这寨子守住。", "effects": [{ "type": "morale", "value": 2 }, { "type": "flag", "target": "squad_determined", "value": true }], "result": "天亮时，他们还在说弹药和陷阱。" },
+        { "text": "（沉默）", "effects": [{ "type": "morale", "value": -1 }], "result": "风把话音吹散了。" }
+      ]
+    },
+    {
+      "id": "ev_fire_for_victory", "title": "这一枪开不开", "category": "battle", "weight": 8, "cooldownDays": 2,
+      "conditions": { "all": [{ "type": "flag", "target": "battle_active", "value": true }, { "type": "ammo", "min": 3 }] },
+      "text": "敌军在壕沟外集结，弓弩压不住了。赵凿看着你，手按在扳机上。",
+      "choices": [
+        { "text": "开枪。", "cond": { "type": "ammo", "min": 3 }, "effects": [{ "type": "ammo", "target": "rifle_ammo", "value": -6 }, { "type": "noise", "value": 20 }, { "type": "battleDamage", "value": 60 }, { "type": "morale", "value": 6 }, { "type": "renown", "target": "jin", "value": 8 }], "result": "一排人倒下了。剩下的退了。枪声传出三十里。", "hint": "步枪弹 -6，枪声 +20，击退此波" },
+        { "text": "再撑一轮，用土炮。", "cond": { "type": "units", "target": "cannon_crew", "min": 1 }, "effects": [{ "type": "battleDamage", "value": 35 }, { "type": "noise", "value": 10 }], "result": "土炮响了，烟很大，铁砂打了一片。" },
+        { "text": "不开。用弓箭和陷阱。", "effects": [{ "type": "morale", "value": 2 }, { "type": "flag", "target": "held_fire", "value": true }], "result": "你把枪按了下去。这一轮，用人命填。" }
+      ]
+    },
+    {
+      "id": "ev_surrender_offer", "title": "招降", "category": "jin", "weight": 4, "cooldownDays": 15, "once": true,
+      "conditions": { "all": [{ "type": "renown", "min": 30 }, { "type": "day", "min": 15 }] },
+      "text": "后金送来一面旗和一封信：献寨，授官，全寨不死。",
+      "choices": [
+        { "text": "烧旗，斩使。", "effects": [{ "type": "renown", "target": "jin", "value": -25 }, { "type": "morale", "value": 8 }, { "type": "flag", "target": "envoy_executed", "value": true }, { "type": "endingScore", "target": "ending_geju", "value": 3 }, { "type": "battle", "target": "wave_chief", "value": 1, "delayHours": 36 }], "result": "使者的头挂在寨门上。三日后，黑旗出现在北面。" },
+        { "text": "虚受，拖延。", "effects": [{ "type": "flag", "target": "fake_surrender", "value": true }, { "type": "time", "value": 48 }, { "type": "morale", "value": -4 }], "result": "你跪接了那面旗。当夜，你把它垫在了弹药箱底下。" },
+        { "text": "认真考虑。", "effects": [{ "type": "flag", "target": "considered_surrender", "value": true }, { "type": "morale", "value": -6 }, { "type": "endingScore", "target": "ending_fumie", "value": 3 }], "result": "你想了一夜。天亮时，你还没有答案。" }
+      ]
+    }
+  ]
+}

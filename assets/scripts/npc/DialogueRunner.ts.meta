@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "76903135-091a-43e1-966f-7806454a1bee",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/npc/DialogueRunner.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

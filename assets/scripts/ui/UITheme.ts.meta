@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "12bad5ba-8fef-486d-9139-d1de91f197da",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/UITheme.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

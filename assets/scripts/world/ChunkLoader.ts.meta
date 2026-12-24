@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "624ea0cf-ea9b-432b-81c5-bedaea9800c8",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/ChunkLoader.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

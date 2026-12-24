@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "a9b94883-5187-4361-bf7d-20da0e4fd72b",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/SquadPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

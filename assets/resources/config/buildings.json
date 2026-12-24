@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "comment": "建筑表。城防主线：篱笆→夯土墙→石堡；军械主线：农具→弓弩→土炮→拒马壕沟（科技表）。",
+  "categories": [
+    { "id": "wall", "name": "城防", "order": 1 },
+    { "id": "econ", "name": "生计", "order": 2 },
+    { "id": "military", "name": "军备", "order": 3 },
+    { "id": "civic", "name": "民政", "order": 4 }
+  ],
+  "buildings": [
+    {
+      "id": "chief_hut", "name": "聚义堂", "cat": "civic", "unique": true, "tier": 1, "hp": 320,
+      "model": "chief_hut", "scale": 1.0, "height": 3.4, "workerSlots": 0,
+      "cost": { "wood": 0 }, "buildSeconds": 0, "requires": {}, "tech": null,
+      "effects": [
+        { "type": "capacity", "target": "pop", "value": 8 },
+        { "type": "morale", "value": 3 },
+        { "type": "renown", "target": "refugee", "value": 2 }
+      ],
+      "desc": "小队立寨之本。夯土为墙，灰瓦覆顶，堂前可议大事。"
+    },
+    {
+      "id": "palisade", "name": "篱笆", "cat": "wall", "unique": true, "tier": 1, "chain": "wall", "chainLevel": 1, "hp": 260,
+      "model": "palisade", "scale": 1.0, "height": 2.2, "workerSlots": 2, "wallValue": 12,
+      "cost": { "wood": 45 }, "buildSeconds": 26, "requires": {}, "tech": null,
+      "effects": [
+        { "type": "defense", "value": 12 },
+        { "type": "morale", "value": 1 }
+      ],
+      "desc": "削木为栅，聊备野兽小匪，挡不住后金骑兵。",
+      "next": "earth_wall"
+    },
+    {
+      "id": "earth_wall", "name": "夯土墙", "cat": "wall", "unique": true, "tier": 2, "chain": "wall", "chainLevel": 2, "hp": 620,
+      "model": "earth_wall", "scale": 1.0, "height": 3.6, "workerSlots": 4, "wallValue": 34,
+      "cost": { "wood": 70, "grain": 30 }, "buildSeconds": 52, "requires": { "building": "palisade" }, "tech": "rammed_wall",
+      "effects": [
+        { "type": "defense", "value": 34 },
+        { "type": "capacity", "target": "pop", "value": 6 },
+        { "type": "morale", "value": 4 },
+        { "type": "wallTier", "value": 2 }
+      ],
+      "desc": "版筑夯土，一层层夯实，是北地寨堡的正经墙子。",
+      "next": "stone_fort"
+    },
+    {
+      "id": "stone_fort", "name": "石堡", "cat": "wall", "unique": true, "tier": 3, "chain": "wall", "chainLevel": 3, "hp": 1200,
+      "model": "stone_fort", "scale": 1.0, "height": 5.2, "workerSlots": 6, "wallValue": 70,
+      "cost": { "wood": 120, "iron": 40, "grain": 60 }, "buildSeconds": 96,
+      "requires": { "building": "earth_wall" }, "tech": "stone_masonry",
+      "effects": [
+        { "type": "defense", "value": 70 },
+        { "type": "capacity", "target": "pop", "value": 12 },
+        { "type": "morale", "value": 8 },
+        { "type": "renown", "target": "ming", "value": 8 },
+        { "type": "wallTier", "value": 3 }
+      ],
+      "desc": "条石包砌，垛口俱全。边塞之地，此堡一立，流民相望而归。"
+    },
+    {
+      "id": "gate", "name": "寨门", "cat": "wall", "unique": true, "tier": 2, "hp": 420,
+      "model": "gate", "scale": 1.0, "height": 4.0, "workerSlots": 3,
+      "cost": { "wood": 60, "iron": 8 }, "buildSeconds": 40, "requires": { "building": "palisade" }, "tech": null,
+      "effects": [
+        { "type": "defense", "value": 10 },
+        { "type": "gateHp", "value": 260 }
+      ],
+      "desc": "门板包铁，门后可下闸。寨之咽喉，失则全寨受敌。"
+    },
+    {
+      "id": "watchtower", "name": "敌台哨楼", "cat": "wall", "unique": false, "maxCount": 4, "tier": 2, "hp": 300,
+      "model": "watchtower", "scale": 1.0, "height": 7.2, "workerSlots": 2,
+      "cost": { "wood": 55, "iron": 6 }, "buildSeconds": 38, "requires": {}, "tech": "signal_tower",
+      "effects": [
+        { "type": "defense", "value": 8 },
+        { "type": "warningHours", "value": 3 },
+        { "type": "rangeBonus", "value": 2.5 }
+      ],
+      "desc": "高了才能望见尘头。哨楼在，敌未至而寨先知。"
+    },
+    {
+      "id": "ditch", "name": "壕沟", "cat": "wall", "unique": false, "maxCount": 6, "tier": 2, "hp": 180,
+      "model": "ditch", "scale": 1.0, "height": 0.6, "workerSlots": 3,
+      "cost": { "wood": 20 }, "buildSeconds": 20, "requires": {}, "tech": "ditch_tech",
+      "effects": [
+        { "type": "trap", "target": "ditch", "value": 1 },
+        { "type": "defense", "value": 4 }
+      ],
+      "desc": "环寨掘壕，陷马阻步。掘的是土，保的是命。"
+    },
+    {
+      "id": "cheval", "name": "拒马", "cat": "military", "unique": false, "maxCount": 8, "tier": 2, "hp": 140,
+      "model": "cheval", "scale": 1.0, "height": 1.4, "workerSlots": 1,
+      "cost": { "wood": 26, "iron": 4 }, "buildSeconds": 14, "requires": {}, "tech": "cheval_tech",
+      "effects": [
+        { "type": "trap", "target": "cheval", "value": 1 },
+        { "type": "defense", "value": 5 }
+      ],
+      "desc": "削尖木头交叉钉牢，骑兵冲到跟前也得慢下来。"
+    },
+    {
+      "id": "trap_pit", "name": "陷坑", "cat": "military", "unique": false, "maxCount": 8, "tier": 1, "hp": 60,
+      "model": "trap_pit", "scale": 1.0, "height": 0.4, "workerSlots": 1,
+      "cost": { "wood": 8 }, "buildSeconds": 8, "requires": {}, "tech": "farm_tool",
+      "effects": [
+        { "type": "trap", "target": "pit", "value": 1 },
+        { "type": "defense", "value": 2 }
+      ],
+      "desc": "覆土掩其上，尖桩立其中。农人也会造的东西。"
+    },
+    {
+      "id": "farm", "name": "屯田", "cat": "econ", "unique": false, "maxCount": 3, "tier": 1, "hp": 120,
+      "model": "farm", "scale": 1.0, "height": 0.5, "workerSlots": 3, "jobs": "farmer",
+      "cost": { "wood": 24 }, "buildSeconds": 22, "requires": {}, "tech": "farm_tool",
+      "effects": [
+        { "type": "produce", "target": "grain", "value": 7.5, "per": "day", "seasonScale": "farm" },
+        { "type": "jobs", "target": "farmer", "value": 3 }
+      ],
+      "desc": "开荒下种。春种秋收，冬月则歇，全靠仓里存粮吊命。"
+    },
+    {
+      "id": "well", "name": "水井", "cat": "econ", "unique": false, "maxCount": 2, "tier": 1, "hp": 200,
+      "model": "well", "scale": 1.0, "height": 1.6, "workerSlots": 1,
+      "cost": { "wood": 18 }, "buildSeconds": 16, "requires": {}, "tech": null,
+      "effects": [
+        { "type": "produce", "target": "water", "value": 9, "per": "day" }
+      ],
+      "desc": "辘轳一转，全寨活命。投毒、断水，是围城第一件事。"
+    },
+    {
+      "id": "lumber_camp", "name": "木坊", "cat": "econ", "unique": false, "maxCount": 2, "tier": 1, "hp": 160,
+      "model": "lumber_camp", "scale": 1.0, "height": 2.6, "workerSlots": 3, "jobs": "laborer",
+      "cost": { "wood": 20 }, "buildSeconds": 18, "requires": {}, "tech": null,
+      "effects": [
+        { "type": "produce", "target": "wood", "value": 5.5, "per": "day" },
+        { "type": "jobs", "target": "laborer", "value": 3 }
+      ],
+      "desc": "北面沟里有几株老榆，砍一日少一日。"
+    },
+    {
+      "id": "iron_mine", "name": "铁冶坊", "cat": "econ", "unique": false, "maxCount": 2, "tier": 2, "hp": 200,
+      "model": "iron_mine", "scale": 1.0, "height": 3.0, "workerSlots": 3, "jobs": "smith_apprentice",
+      "cost": { "wood": 40, "grain": 15 }, "buildSeconds": 34, "requires": {}, "tech": "smelting",
+      "effects": [
+        { "type": "produce", "target": "iron", "value": 2.6, "per": "day" },
+        { "type": "jobs", "target": "smith_apprentice", "value": 3 }
+      ],
+      "desc": "土法炼铁，炉温不够，出的铁又脆又少，但终归是铁。"
+    },
+    {
+      "id": "granary", "name": "粮仓", "cat": "econ", "unique": false, "maxCount": 2, "tier": 1, "hp": 240,
+      "model": "granary", "scale": 1.0, "height": 3.6, "workerSlots": 1,
+      "cost": { "wood": 42 }, "buildSeconds": 28, "requires": {}, "tech": "farm_tool",
+      "effects": [
+        { "type": "capacity", "target": "grain", "value": 320 },
+        { "type": "capacity", "target": "water", "value": 120 },
+        { "type": "storageLossReduce", "value": 0.5 }
+      ],
+      "desc": "土墼筑仓，底下垫木防潮。粮在，寨在。"
+    },
+    {
+      "id": "house", "name": "灰瓦民居", "cat": "civic", "unique": false, "maxCount": 6, "tier": 2, "hp": 200,
+      "model": "house", "scale": 1.0, "height": 3.2, "workerSlots": 1,
+      "cost": { "wood": 36 }, "buildSeconds": 24, "requires": {}, "tech": null,
+      "effects": [
+        { "type": "capacity", "target": "pop", "value": 6 },
+        { "type": "morale", "value": 2 }
+      ],
+      "desc": "夯土墙、灰瓦硬山顶、木格窗。住进瓦房，人才肯把这里当家。"
+    },
+    {
+      "id": "hovels", "name": "流民棚", "cat": "civic", "unique": false, "maxCount": 4, "tier": 1, "hp": 90,
+      "model": "hovels", "scale": 1.0, "height": 2.0, "workerSlots": 0,
+      "cost": { "wood": 14 }, "buildSeconds": 10, "requires": {}, "tech": null,
+      "effects": [
+        { "type": "capacity", "target": "pop", "value": 4 },
+        { "type": "morale", "value": -1 }
+      ],
+      "desc": "茅草覆顶，聊蔽风雪。流民初来，只能先住这个。"
+    },
+    {
+      "id": "refuge_camp", "name": "招流所", "cat": "civic", "unique": true, "maxCount": 1, "tier": 2, "hp": 180,
+      "model": "refuge_camp", "scale": 1.0, "height": 2.8, "workerSlots": 2,
+      "cost": { "wood": 40, "grain": 25 }, "buildSeconds": 30, "requires": {}, "tech": "granary_tech",
+      "effects": [
+        { "type": "refugeeChance", "value": 0.18 },
+        { "type": "refugeeSize", "value": 3 },
+        { "type": "capacity", "target": "pop", "value": 6 },
+        { "type": "renown", "target": "refugee", "value": 4 }
+      ],
+      "desc": "设灶施粥，立簿造册。流民闻粥香而至。"
+    },
+    {
+      "id": "clinic", "name": "医馆", "cat": "civic", "unique": true, "maxCount": 1, "tier": 2, "hp": 180,
+      "model": "clinic", "scale": 1.0, "height": 3.0, "workerSlots": 1,
+      "cost": { "wood": 34, "herb": 6 }, "buildSeconds": 26, "requires": {}, "tech": "herbal",
+      "effects": [
+        { "type": "healRate", "value": 3.0 },
+        { "type": "sicknessReduce", "value": 0.35 },
+        { "type": "morale", "value": 3 }
+      ],
+      "desc": "医婆坐堂，草药外敷内服。伤兵能回营，士气就垮不了。"
+    },
+    {
+      "id": "smithy", "name": "铁匠铺", "cat": "military", "unique": true, "maxCount": 1, "tier": 2, "hp": 220,
+      "model": "smithy", "scale": 1.0, "height": 3.2, "workerSlots": 2, "jobs": "smith_apprentice",
+      "cost": { "wood": 40, "iron": 12 }, "buildSeconds": 34, "requires": {}, "tech": "smelting",
+      "effects": [
+        { "type": "armsCraft", "value": 1 },
+        { "type": "produce", "target": "iron", "value": 0.8, "per": "day" },
+        { "type": "jobs", "target": "smith_apprentice", "value": 2 }
+      ],
+      "desc": "风箱一拉，炉火通红。弓箭、枪头、土炮，皆从此出。"
+    },
+    {
+      "id": "workshop", "name": "军械作坊", "cat": "military", "unique": true, "maxCount": 1, "tier": 3, "hp": 240,
+      "model": "workshop", "scale": 1.0, "height": 3.4, "workerSlots": 3, "jobs": "smith_apprentice",
+      "cost": { "wood": 60, "iron": 26, "grain": 20 }, "buildSeconds": 48, "requires": { "building": "smithy" }, "tech": "bow_crossbow",
+      "effects": [
+        { "type": "armsCraft", "value": 2 },
+        { "type": "unitUnlock", "target": "militia_crossbow", "value": 1 },
+        { "type": "morale", "value": 2 }
+      ],
+      "desc": "弩机、箭杆、火药桶，各有专工。明代手工业能做到的，到此为止。"
+    },
+    {
+      "id": "drill_ground", "name": "校场", "cat": "military", "unique": true, "maxCount": 1, "tier": 2, "hp": 200,
+      "model": "drill_ground", "scale": 1.0, "height": 0.6, "workerSlots": 2,
+      "cost": { "wood": 30, "grain": 20 }, "buildSeconds": 26, "requires": {}, "tech": "drill_tech",
+      "effects": [
+        { "type": "trainSpeed", "value": 0.4 },
+        { "type": "trainCap", "value": 4 },
+        { "type": "morale", "value": 2 },
+        { "type": "unitUnlock", "target": "militia_spear", "value": 1 },
+        { "type": "unitUnlock", "target": "militia_blade", "value": 1 }
+      ],
+      "desc": "教头带队，日日操练。乡勇不练，只是拿着枪的农户。"
+    },
+    {
+      "id": "kiln", "name": "土炮窑", "cat": "military", "unique": true, "maxCount": 1, "tier": 3, "hp": 220,
+      "model": "kiln", "scale": 1.0, "height": 3.6, "workerSlots": 2,
+      "cost": { "wood": 50, "iron": 30, "grain": 25 }, "buildSeconds": 56, "requires": { "building": "smithy" }, "tech": "cannon_tech",
+      "effects": [
+        { "type": "unitUnlock", "target": "cannon_crew", "value": 1 },
+        { "type": "trap", "target": "cannon", "value": 1 },
+        { "type": "defense", "value": 14 },
+        { "type": "noisePerBattle", "value": 12 }
+      ],
+      "desc": "泥模铸炮，内膛粗糙，装药多了就炸。这是明代的极限，不可再进。"
+    },
+    {
+      "id": "market", "name": "马市货栈", "cat": "civic", "unique": true, "maxCount": 1, "tier": 2, "hp": 180,
+      "model": "market", "scale": 1.0, "height": 3.0, "workerSlots": 2,
+      "cost": { "wood": 46, "grain": 20 }, "buildSeconds": 32, "requires": {}, "tech": null,
+      "effects": [
+        { "type": "tradeUnlock", "value": 1 },
+        { "type": "produce", "target": "iron", "value": 0.6, "per": "day" },
+        { "type": "renown", "target": "merchant", "value": 3 }
+      ],
+      "desc": "马商往来，盐铁布茶。边塞的命脉，一半在马背上。"
+    }
+  ]
+}

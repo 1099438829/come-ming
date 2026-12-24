@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "8f5b83e8-386f-4696-bf0e-564d68a8fc70",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/WorldManager.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

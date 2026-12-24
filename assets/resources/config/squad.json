@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "comment": "穿越五人特战小队与现代枪械。硬规则：弹药总量固定、不可再生、打完永久作废；开枪吸引敌军且有代价。",
+  "squad": [
+    {
+      "id": "sq_leader", "name": "陈峥", "codename": "指挥", "role": "leader", "model": "op_leader",
+      "hp": 140, "atk": 22, "def": 8, "range": 13, "attackInterval": 0.5, "speed": 3.1,
+      "weapon": "rifle", "ammoType": "rifle_ammo", "portrait": [176, 150, 116],
+      "perk": "command", "perkDesc": "在场时全军命中 +8%",
+      "desc": "小队指挥。冷静、寡言， decision 永远留一发给自己。"
+    },
+    {
+      "id": "sq_sniper", "name": "陆见微", "codename": "狙击", "role": "sniper", "model": "op_sniper",
+      "hp": 100, "atk": 68, "def": 3, "range": 24, "attackInterval": 2.6, "speed": 2.6, "ranged": true, "pierce": 0.6,
+      "weapon": "rifle", "ammoType": "rifle_ammo", "portrait": [150, 140, 126],
+      "perk": "snipe", "perkDesc": "优先射杀敌首，可斩首溃军",
+      "desc": "狙击手。弹药有限，每一发都要换回一条命。"
+    },
+    {
+      "id": "sq_gunner", "name": "铁头", "codename": "机枪", "role": "gunner", "model": "op_gunner",
+      "hp": 130, "atk": 14, "def": 5, "range": 15, "attackInterval": 0.22, "speed": 2.4, "ranged": true, "suppress": 0.35,
+      "weapon": "rifle", "ammoType": "rifle_ammo", "portrait": [138, 126, 110],
+      "perk": "suppress", "perkDesc": "压制射击，使敌减速并降低命中",
+      "desc": "机枪手。一个人的火力顶一队乡勇，也顶一队的弹药消耗。"
+    },
+    {
+      "id": "sq_medic", "name": "苏半夏", "codename": "卫生", "role": "medic", "model": "op_medic",
+      "hp": 110, "atk": 12, "def": 4, "range": 9, "attackInterval": 0.9, "speed": 3.0, "ranged": true,
+      "weapon": "pistol", "ammoType": "pistol_ammo", "portrait": [186, 160, 138],
+      "perk": "heal", "perkDesc": "战斗与日常均可救治伤员，降低死亡",
+      "desc": "卫生员。医婆的草药，加上她的消毒观念，是寨子不溃的底线。"
+    },
+    {
+      "id": "sq_breacher", "name": "赵凿", "codename": "爆破", "role": "breacher", "model": "op_breacher",
+      "hp": 135, "atk": 30, "def": 7, "range": 8, "attackInterval": 1.1, "speed": 2.9, "ranged": true, "splash": 1.8,
+      "weapon": "shotgun", "ammoType": "shotgun_ammo", "portrait": [160, 132, 106],
+      "perk": "breach", "perkDesc": "近距霰弹可一击溃敌，亦可快速修复/爆破工事",
+      "desc": "爆破手。霰弹与炸药，是最后一道门。"
+    }
+  ],
+  "weapons": [
+    {
+      "id": "rifle", "name": "自动步枪", "ammoType": "rifle_ammo", "damage": 30, "range": 16, "interval": 0.28,
+      "noise": 6, "armorPierce": 0.55, "suppliesAmmo": false,
+      "desc": "7.62 口径，一个弹匣三十发。此后千年，再也造不出一颗子弹。"
+    },
+    {
+      "id": "pistol", "name": "手枪", "ammoType": "pistol_ammo", "damage": 18, "range": 10, "interval": 0.45,
+      "noise": 3, "armorPierce": 0.3, "suppliesAmmo": false,
+      "desc": "最后的贴身的家伙。"
+    },
+    {
+      "id": "shotgun", "name": "霰弹枪", "ammoType": "shotgun_ammo", "damage": 52, "range": 7, "interval": 0.9,
+      "noise": 8, "armorPierce": 0.2, "suppliesAmmo": false, "splash": 1.6,
+      "desc": "近距离的雷霆。响声最大，传得最远。"
+    }
+  ],
+  "ammoPools": [
+    { "id": "rifle_ammo", "name": "步枪弹", "start": 84, "color": [226, 190, 108], "icon": "ammo_rifle" },
+    { "id": "pistol_ammo", "name": "手枪弹", "start": 36, "color": [200, 176, 132], "icon": "ammo_pistol" },
+    { "id": "shotgun_ammo", "name": "霰弹", "start": 20, "color": [206, 142, 96], "icon": "ammo_shotgun" }
+  ],
+  "rules": {
+    "autoFireDefault": false,
+    "ammoNonRenewable": true,
+    "meleeWhenEmpty": true,
+    "emptyWeaponName": "枪托与匕首",
+    "volleyAmmoPerShot": 1,
+    "panicMoraleBonus": 6,
+    "panicMoraleCooldownHours": 6,
+    "attractRadiusPerNoise": 0.4,
+    "desc": "枪是底牌。开一枪，敌人多一分；打完，就只剩冷兵器。"
+  },
+  "tactics": [
+    { "id": "hold", "name": "据守", "desc": "依托寨墙与陷阱，弓弩优先，节省弹药。", "amuseCost": 0, "modifiers": { "ranged": 1.15, "melee": 1.0 } },
+    { "id": "volley", "name": "齐射", "desc": "弓弩手齐射一轮，对密集敌军伤害显著提升。", "cooldownSec": 16, "arrowCost": 6, "modifiers": { "ranged": 1.45 } },
+    { "id": "trap_fire", "name": "点火", "desc": "点燃壕沟火油与柴草，范围烧敌，需木料。", "cooldownSec": 24, "cost": { "wood": 6 }, "modifiers": { "trap": 1.6 } },
+    { "id": "sally", "name": "出寨逆袭", "desc": "开门冲击敌阵，士气大涨，伤亡亦大。", "cooldownSec": 30, "modifiers": { "melee": 1.35, "damageTaken": 1.25 } },
+    { "id": "firearm", "name": "热兵器射击", "desc": "下令开枪。剧痛、高效、且不可逆。", "cooldownSec": 3, "warnNoise": true },
+    { "id": "retreat", "name": "退守内寨", "desc": "放弃外墙，退守聚义堂，保存实力。", "cooldownSec": 45, "modifiers": { "damageTaken": 0.8, "defense": 0.75 } }
+  ]
+}

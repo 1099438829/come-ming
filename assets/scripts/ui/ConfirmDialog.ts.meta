@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "69ff3af5-e81b-4ee1-887d-72b38e2b5ad0",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/ConfirmDialog.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

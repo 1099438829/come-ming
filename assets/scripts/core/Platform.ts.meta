@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "a2fcdb87-8204-49da-a9b9-d27169d01f81",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/Platform.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

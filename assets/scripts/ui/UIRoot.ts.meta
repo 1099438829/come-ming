@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "60d52f91-ac79-48a5-937a-089ecf813e20",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/UIRoot.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

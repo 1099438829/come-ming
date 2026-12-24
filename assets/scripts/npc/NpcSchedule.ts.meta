@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "f00c2a4e-4cba-4549-9022-27fa2df05d1d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/npc/NpcSchedule.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

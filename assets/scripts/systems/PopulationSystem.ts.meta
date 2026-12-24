@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "613bef2b-3a0f-40f6-87f4-5568cf945983",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/PopulationSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

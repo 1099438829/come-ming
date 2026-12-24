@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "comment": "乡勇与守城单位表。科技上限为明代手工业，故火器仅到土炮（cannon_crew）为止。",
+  "units": [
+    {
+      "id": "militia_spear", "name": "长枪乡勇", "kind": "militia", "model": "unit_spear",
+      "hp": 70, "atk": 9, "def": 3, "range": 2.2, "attackInterval": 1.5, "speed": 2.4,
+      "trainCost": { "grain": 6, "iron": 1 }, "trainHours": 6, "requiresBuilding": "drill_ground", "requiresTech": "drill_tech",
+      "counters": ["cav"], "weakTo": ["archer"], "wallBonus": 1.15, "upkeep": { "grain": 0.34, "water": 0.36 },
+      "desc": "一根木杆缚上枪头。结阵于墙下，骑兵不敢直冲。"
+    },
+    {
+      "id": "militia_blade", "name": "刀盾乡勇", "kind": "militia", "model": "unit_blade",
+      "hp": 88, "atk": 11, "def": 6, "range": 1.8, "attackInterval": 1.3, "speed": 2.6,
+      "trainCost": { "grain": 7, "iron": 2 }, "trainHours": 8, "requiresBuilding": "drill_ground", "requiresTech": "drill_tech",
+      "counters": ["inf"], "weakTo": ["archer", "cav"], "wallBonus": 1.0, "upkeep": { "grain": 0.34, "water": 0.36 },
+      "desc": "藤牌挡箭，腰刀近身。堵缺口靠他们。"
+    },
+    {
+      "id": "militia_archer", "name": "弓手", "kind": "militia", "model": "unit_archer",
+      "hp": 52, "atk": 12, "def": 1, "range": 12, "attackInterval": 2.1, "speed": 2.3, "ranged": true,
+      "projectile": "arrow", "ammoPerBattle": 18,
+      "trainCost": { "grain": 6, "wood": 6, "iron": 1 }, "trainHours": 8, "requiresBuilding": "workshop", "requiresTech": "bow_crossbow",
+      "counters": ["inf"], "weakTo": ["cav"], "wallBonus": 1.4, "upkeep": { "grain": 0.34, "water": 0.36 },
+      "desc": "桑木弓，重箭。立于寨墙之上，三轮齐射可溃一队步卒。"
+    },
+    {
+      "id": "militia_crossbow", "name": "弩手", "kind": "militia", "model": "unit_crossbow",
+      "hp": 56, "atk": 19, "def": 2, "range": 14, "attackInterval": 3.0, "speed": 2.1, "ranged": true, "pierce": 0.4,
+      "projectile": "bolt", "ammoPerBattle": 14,
+      "trainCost": { "grain": 8, "wood": 8, "iron": 3 }, "trainHours": 11, "requiresBuilding": "workshop", "requiresTech": "bow_crossbow",
+      "counters": ["cav", "heavy"], "weakTo": ["inf"], "wallBonus": 1.45, "upkeep": { "grain": 0.34, "water": 0.36 },
+      "desc": "弩机一发，贯穿棉甲。上弦慢，故须在垛口之后。"
+    },
+    {
+      "id": "cannon_crew", "name": "土炮组", "kind": "militia", "model": "unit_cannon",
+      "hp": 60, "atk": 46, "def": 2, "range": 17, "attackInterval": 6.5, "speed": 1.6, "ranged": true, "splash": 2.6,
+      "projectile": "shell", "ammoPerBattle": 8, "noise": 10,
+      "trainCost": { "grain": 12, "iron": 14, "wood": 10 }, "trainHours": 16, "requiresBuilding": "kiln", "requiresTech": "cannon_tech",
+      "counters": ["heavy", "cav"], "weakTo": ["inf"], "wallBonus": 1.3, "upkeep": { "grain": 0.5, "water": 0.5 },
+      "desc": "泥模土炮，一炮散弹。声如雷，也能招来更多敌人——但至少不费穿越弹药。"
+    },
+    {
+      "id": "militia_raw", "name": "持械流民", "kind": "levy", "model": "unit_raw",
+      "hp": 42, "atk": 5, "def": 0, "range": 1.8, "attackInterval": 1.8, "speed": 2.2,
+      "trainCost": { "grain": 2 }, "trainHours": 1, "requiresBuilding": null, "requiresTech": null,
+      "counters": [], "weakTo": ["cav", "inf", "archer"], "wallBonus": 0.8, "upkeep": { "grain": 0.3, "water": 0.3 },
+      "desc": "刚发下木棍的农户。不到万不得已，别让他们上墙。"
+    }
+  ]
+}

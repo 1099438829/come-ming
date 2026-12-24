@@ -1,0 +1,23 @@
+# Cocos Creator 3.x 生成目录
+library/
+temp/
+local/
+build/
+profiles/*
+!profiles/v2/
+!profiles/v2/packages/
+!profiles/v2/packages/builder.json
+native/
+.creator/
+archive/
+
+# 依赖与缓存
+node_modules/
+package-lock.json
+yarn.lock
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+*.log

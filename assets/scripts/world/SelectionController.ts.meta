@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "38b35472-1992-4f5e-8150-cb675f89f000",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/SelectionController.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

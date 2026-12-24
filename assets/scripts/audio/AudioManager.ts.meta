@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "b2a3c303-d383-4101-8b0a-6b2c666cef93",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/audio/AudioManager.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "6058db6b-e59c-4f63-8677-748071a20d09",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/BuildPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

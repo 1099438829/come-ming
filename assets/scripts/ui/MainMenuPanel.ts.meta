@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "919354e4-f1b2-4e1a-8af4-3b86c4767dab",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/MainMenuPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

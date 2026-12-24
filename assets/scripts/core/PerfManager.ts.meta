@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "ee86c7c8-0ca0-4b8b-9eab-c531d6cda756",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/PerfManager.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

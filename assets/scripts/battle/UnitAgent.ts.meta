@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "8e4c476f-f9e5-49c9-b459-f207a29daebb",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/battle/UnitAgent.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

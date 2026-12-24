@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "b4cb8a76-80e8-45a8-a2ef-52a6e2f7872f",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/CampLayout.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

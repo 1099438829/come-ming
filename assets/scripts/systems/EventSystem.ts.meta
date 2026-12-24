@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "04476e7a-2e29-446a-83a2-f4b239c4ba98",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/EventSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

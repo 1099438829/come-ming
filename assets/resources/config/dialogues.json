@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "comment": "对话树。speaker: npc_id / player / narrator。choices 支持 cond（条件）与 effects（效果），next 指向下一节点。",
+  "dialogues": [
+    {
+      "id": "dlg_smith_root", "speaker": "npc_smith",
+      "text": "（铁牛把风箱一推，炉火腾地亮起来）\"寨墙的垛口还差三十个铁钉。有铁，我今晚就能打完。\"",
+      "choices": [
+        { "text": "先把乡勇的枪头补齐。", "cond": { "type": "resource", "target": "iron", "min": 4 }, "effects": [{ "type": "resource", "target": "iron", "value": -4 }, { "type": "affinity", "target": "npc_smith", "value": 4 }, { "type": "flag", "target": "smith_work_arms", "value": true }], "next": "dlg_smith_arms", "hint": "铁矿 -4" },
+        { "text": "我想看看你的炉子，和我带来的东西。", "cond": { "type": "affinity", "target": "npc_smith", "min": 25 }, "effects": [{ "type": "affinity", "target": "npc_smith", "value": 3 }, { "type": "flag", "target": "smith_seen_gun", "value": true }, { "type": "techProgress", "target": "smelting", "value": 0.3 }], "next": "dlg_smith_gun", "hint": "好感 ≥25" },
+        { "text": "（把带来的刺刀递给他看）", "cond": { "type": "flag", "target": "smith_seen_gun", "value": true }, "effects": [{ "type": "affinity", "target": "npc_smith", "value": 6 }, { "type": "craftSpeed", "value": 0.1 }], "next": "dlg_smith_blade", "hint": "已给他看过枪" },
+        { "text": "歇着吧，铁省着点用。", "effects": [{ "type": "affinity", "target": "npc_smith", "value": -2 }], "next": null }
+      ]
+    },
+    { "id": "dlg_smith_arms", "speaker": "npc_smith", "text": "\"成。枪头三十枚，明日送到校场。\"（他看了你一眼）\"你这些人，握枪的手法不像农户。\"", "next": null },
+    { "id": "dlg_smith_gun", "speaker": "npc_smith", "text": "（他盯着步枪看了很久，伸手又缩回去）\"这铁……不是这块土里出的。我打了一辈子铁，认不得。\"（低声）\"这东西，救得了这寨子，也毁得了这寨子。\"", "effects": [{ "type": "morale", "value": -1 }], "next": null },
+    { "id": "dlg_smith_blade", "speaker": "npc_smith", "text": "\"好钢。\"（他用指甲弹了一下刀身，听了很久）\"我打不出这样的钢，但我能照着它的样子，打出这片土能有的最好的刀。\"", "next": null },
+
+    {
+      "id": "dlg_healer_root", "speaker": "npc_healer",
+      "text": "（孙婆子在晒草药，手指捻着叶子）\"伤号又添了两个。水要烧开再喝，这话我说了三个月，总有人不听。\"",
+      "choices": [
+        { "text": "我会立下规矩：饮水必须煮沸。", "effects": [{ "type": "affinity", "target": "npc_healer", "value": 5 }, { "type": "flag", "target": "boil_water_rule", "value": true }, { "type": "sicknessReduce", "value": 0.1 }], "next": "dlg_healer_boil" },
+        { "text": "药材还缺什么？", "effects": [{ "type": "flag", "target": "herb_asked", "value": true }], "next": "dlg_healer_herb" },
+        { "text": "（让她看看小队带的急救包）", "cond": { "type": "resource", "target": "herb", "min": 3 }, "effects": [{ "type": "resource", "target": "herb", "value": -3 }, { "type": "affinity", "target": "npc_healer", "value": 6 }, { "type": "healRate", "value": 1.5 }], "next": "dlg_healer_kit", "hint": "草药 -3" },
+        { "text": "保重身体。", "effects": [{ "type": "affinity", "target": "npc_healer", "value": 1 }], "next": null }
+      ]
+    },
+    { "id": "dlg_healer_boil", "speaker": "npc_healer", "text": "\"你这个人，说话是作数的。\"（她点点头）\"我那儿子当年也是这么说话的。\"", "next": null },
+    { "id": "dlg_healer_herb", "speaker": "npc_healer", "text": "\"缺黄连，缺柴胡。山坡上还有，可挖药得有人护着——后金的游骑就在沟那头。\"", "choices": [{ "text": "我派人护着你去。", "cond": { "type": "population", "min": 8 }, "effects": [{ "type": "resource", "target": "herb", "value": 8 }, { "type": "affinity", "target": "npc_healer", "value": 3 }, { "type": "time", "value": 4 }], "next": null, "hint": "耗时 4 时辰" }, { "text": "再等等。", "next": null }] },
+    { "id": "dlg_healer_kit", "speaker": "npc_healer", "text": "（她把纱布翻来覆去地看）\"这么细，这么白……\"（忽然抬头）\"你们到底是什么人？\"", "choices": [{ "text": "很远地方来的人。", "effects": [{ "type": "affinity", "target": "npc_healer", "value": 2 }], "next": null }, { "text": "（沉默）", "effects": [{ "type": "affinity", "target": "npc_healer", "value": -1 }], "next": null }] },
+
+    {
+      "id": "dlg_steward_root", "speaker": "npc_steward",
+      "text": "（老石摊开一本薄薄的册子）\"寨中丁口十八，壮丁九。粮还能吃二十天——若不再来人的话。\"",
+      "choices": [
+        { "text": "来人也要收。", "effects": [{ "type": "affinity", "target": "npc_steward", "value": 4 }, { "type": "flag", "target": "open_gate_policy", "value": true }, { "type": "renown", "target": "refugee", "value": 3 }], "next": "dlg_steward_open" },
+        { "text": "先顾住寨里的人。", "effects": [{ "type": "affinity", "target": "npc_steward", "value": -3 }, { "type": "flag", "target": "closed_gate_policy", "value": true }, { "type": "morale", "value": 2 }], "next": "dlg_steward_close" },
+        { "text": "官府那边，还能指望吗？", "effects": [{ "type": "flag", "target": "asked_ming", "value": true }], "next": "dlg_steward_ming" },
+        { "text": "册子给我看看。", "cond": { "type": "flag", "target": "steward_register", "value": true }, "effects": [{ "type": "renown", "value": 2 }], "next": "dlg_steward_register" }
+      ]
+    },
+    { "id": "dlg_steward_open", "speaker": "npc_steward", "text": "\"……你这是把寨子的命，押在人心上。\"（他提笔在册子上添了一行）\"我记下了。日后粮尽，这句话是你说的。\"", "next": null },
+    { "id": "dlg_steward_close", "speaker": "npc_steward", "text": "\"也是条路。\"（他笔尖顿了顿）\"只是门外那些眼睛，往后夜里会常来梦里。\"", "next": null },
+    { "id": "dlg_steward_ming", "speaker": "npc_steward", "text": "\"崇祯元年，朝廷自己也饿着。\"（他合上册子）\"指望不上。可名分这东西，有时候比粮食管用——流民听见'王师'两个字，腿就肯往你这里迈。\"", "next": null },
+    { "id": "dlg_steward_register", "speaker": "npc_steward", "text": "（册子上一笔一画：某，某县人，年几何，何业，何时入寨）\"名声记在纸上，人才知道自己是个人，不是流民。\"", "next": null },
+
+    {
+      "id": "dlg_drill_root", "speaker": "npc_drill",
+      "text": "（周猛把一根白蜡杆往地上一顿）\"这些人，握锄头的手。给我三个月，能守墙；给我三年，能出寨。\"",
+      "choices": [
+        { "text": "先教他们守墙。", "effects": [{ "type": "affinity", "target": "npc_drill", "value": 4 }, { "type": "militiaPower", "value": 0.05 }, { "type": "flag", "target": "drill_wall_focus", "value": true }], "next": "dlg_drill_wall" },
+        { "text": "枪响的时候，你怎么看？", "cond": { "type": "flag", "target": "gunshot_alerted", "value": true }, "effects": [{ "type": "flag", "target": "drill_saw_gun", "value": true }], "next": "dlg_drill_gun" },
+        { "text": "（请他喝酒）", "cond": { "type": "resource", "target": "grain", "min": 4 }, "effects": [{ "type": "resource", "target": "grain", "value": -4 }, { "type": "affinity", "target": "npc_drill", "value": 8 }, { "type": "flag", "target": "drill_night_talk", "value": true }], "next": "dlg_drill_night", "hint": "粮食 -4" },
+        { "text": "继续练。", "effects": [{ "type": "affinity", "target": "npc_drill", "value": 1 }], "next": null }
+      ]
+    },
+    { "id": "dlg_drill_wall", "speaker": "npc_drill", "text": "\"守墙三件事：站得住、听得令、放得下箭。\"（他咧嘴一笑）\"第三件最难。箭放完，人就慌。\"", "next": null },
+    { "id": "dlg_drill_gun", "speaker": "npc_drill", "text": "\"我当兵十四年，没见过这样的动静。\"（他压低声音）\"一响，人就倒。可你脸色不好看——这响声，是要还的。\"", "next": null },
+    { "id": "dlg_drill_night", "speaker": "npc_drill", "text": "（酒过三巡）\"宣府那年，我那一队人守一个墩台。后金来了三百。我们十七个。\"（他看着火）\"我活下来，是因为我那天被派出去求援。\"", "choices": [{ "text": "那不是你的错。", "effects": [{ "type": "affinity", "target": "npc_drill", "value": 6 }, { "type": "morale", "value": 2 }], "next": null }, { "text": "（沉默，给他满上）", "effects": [{ "type": "affinity", "target": "npc_drill", "value": 3 }], "next": null }] },
+
+    {
+      "id": "dlg_farmer_root", "speaker": "npc_farmer",
+      "text": "（李二蹲在田埂上搓土）\"这地，薄。可只要有水、有肥、有三个月没人来抢，就能打粮。\"",
+      "choices": [
+        { "text": "水的事我来想办法。", "cond": { "type": "resource", "target": "wood", "min": 15 }, "effects": [{ "type": "resource", "target": "wood", "value": -15 }, { "type": "produceMul", "target": "grain", "value": 0.1 }, { "type": "affinity", "target": "npc_farmer", "value": 6 }], "next": "dlg_farmer_water", "hint": "木料 -15，修渠" },
+        { "text": "冬月怎么办？", "effects": [{ "type": "flag", "target": "asked_winter", "value": true }], "next": "dlg_farmer_winter" },
+        { "text": "你家里人还好？", "effects": [{ "type": "affinity", "target": "npc_farmer", "value": 3 }, { "type": "morale", "value": 1 }], "next": "dlg_farmer_family" }
+      ]
+    },
+    { "id": "dlg_farmer_water", "speaker": "npc_farmer", "text": "\"渠一通，这片地就是活的。\"（他抓了把土给你看）\"土是黄的，可捏得出油。\"", "next": null },
+    { "id": "dlg_farmer_winter", "speaker": "npc_farmer", "text": "\"冬天地上不长东西。要么秋里多存，要么……\"（他咽了口唾沫）\"要么就得有人少吃。\"", "next": null },
+    { "id": "dlg_farmer_family", "speaker": "npc_farmer", "text": "\"娃他娘夜里总哭。可白天她比谁都能干。\"（他低头笑了一下）\"有个寨墙，她夜里就能睡着了。\"", "next": null },
+
+    {
+      "id": "dlg_scholar_root", "speaker": "npc_scholar",
+      "text": "（沈砚在墙上用炭笔写字，写的是'大明崇祯元年'）\"我一路从保定走过来。沿途的寨子，十不存一。你这里……不一样。\"",
+      "choices": [
+        { "text": "哪里不一样？", "effects": [{ "type": "affinity", "target": "npc_scholar", "value": 2 }], "next": "dlg_scholar_diff" },
+        { "text": "我想在寨里办学。", "cond": { "type": "resource", "target": "grain", "min": 30 }, "effects": [{ "type": "resource", "target": "grain", "value": -30 }, { "type": "flag", "target": "school_built", "value": true }, { "type": "affinity", "target": "npc_scholar", "value": 10 }, { "type": "renown", "target": "ming", "value": 6 }], "next": "dlg_scholar_school", "hint": "粮食 -30，社学落成" },
+        { "text": "你替我写一篇檄文，告谕四方流民。", "cond": { "type": "affinity", "target": "npc_scholar", "min": 30 }, "effects": [{ "type": "renown", "target": "refugee", "value": 8 }, { "type": "flag", "target": "manifesto_written", "value": true }], "next": "dlg_scholar_manifesto", "hint": "好感 ≥30" },
+        { "text": "乱世读书何用？", "effects": [{ "type": "affinity", "target": "npc_scholar", "value": -6 }], "next": "dlg_scholar_useless" }
+      ]
+    },
+    { "id": "dlg_scholar_diff", "speaker": "npc_scholar", "text": "\"这里的人眼睛里有事做。\"（他把炭笔放下）\"别处的眼睛是空的。眼睛一空，人就散了。\"", "next": null },
+    { "id": "dlg_scholar_school", "speaker": "npc_scholar", "text": "（他怔了很久，忽然长揖到地）\"边塞有书声，则人心不死。沈砚……多谢。\"", "next": null },
+    { "id": "dlg_scholar_manifesto", "speaker": "npc_scholar", "text": "（他写了整整一夜）\"……凡我百姓，入寨者授田，守塞者给粮。''（念完，他抬头）\"这话，你作数吗？\"", "choices": [{ "text": "作数。", "effects": [{ "type": "flag", "target": "manifesto_promise", "value": true }, { "type": "morale", "value": 4 }], "next": null }, { "text": "先活着再说。", "effects": [{ "type": "flag", "target": "manifesto_promise", "value": false }], "next": null }] },
+    { "id": "dlg_scholar_useless", "speaker": "npc_scholar", "text": "\"……\"（他把炭笔折断）\"若无人记得这里发生过什么，那这些人就真的白死了。\"", "next": null },
+
+    {
+      "id": "dlg_centurion_root", "speaker": "npc_centurion",
+      "text": "（杜把总的官袍打了三个补丁，可补得方正）\"破山寨？无案可查，无册可稽。你们是何处军户？\"",
+      "choices": [
+        { "text": "我们是流民，自守乡土。", "effects": [{ "type": "affinity", "target": "npc_centurion", "value": 3 }, { "type": "renown", "target": "ming", "value": 3 }], "next": "dlg_centurion_people" },
+        { "text": "（给他看小队的装备）我们来自很远的地方。", "cond": { "type": "affinity", "target": "npc_centurion", "min": 20 }, "effects": [{ "type": "affinity", "target": "npc_centurion", "value": 5 }, { "type": "flag", "target": "centurion_knows_truth", "value": true }], "next": "dlg_centurion_truth", "hint": "好感 ≥20" },
+        { "text": "若我受朝廷札付，你待如何？", "cond": { "type": "building", "target": "earth_wall", "min": 1 }, "effects": [{ "type": "flag", "target": "ming_warrant", "value": true }, { "type": "affinity", "target": "npc_centurion", "value": 8 }, { "type": "renown", "target": "ming", "value": 10 }], "next": "dlg_centurion_warrant", "hint": "已筑夯土墙" },
+        { "text": "卫所还在吗？", "effects": [{ "type": "flag", "target": "asked_garrison", "value": true }], "next": "dlg_centurion_garrison" }
+      ]
+    },
+    { "id": "dlg_centurion_people", "speaker": "npc_centurion", "text": "\"流民自守……\"（他冷笑一声，又收住）\"这年头，自守的流民比吃饷的兵靠得住。\"", "next": null },
+    { "id": "dlg_centurion_truth", "speaker": "npc_centurion", "text": "（他沉默了很久）\"我不懂你说的地方。可你练兵的样子，是行伍的样子。\"（起身，整了整补丁袍）\"我可以不问。\"", "next": null },
+    { "id": "dlg_centurion_warrant", "speaker": "npc_centurion", "text": "（他从怀里掏出一纸发黄的告身）\"百户所印，我一直带着。你要，我与你联衔——从此你这寨子，是大明的寨。\"", "choices": [{ "text": "（接）", "effects": [{ "type": "flag", "target": "ming_warrant_signed", "value": true }, { "type": "endingScore", "target": "ending_feiming", "value": 3 }], "next": null }, { "text": "容我想想。", "next": null }] },
+    { "id": "dlg_centurion_garrison", "speaker": "npc_centurion", "text": "\"二十八个墩台，剩三个。兵额一千一百，实到四十六。\"（他平静得可怕）\"粮册上，他们还都在。\"", "next": null },
+
+    {
+      "id": "dlg_horsedealer_root", "speaker": "npc_horsedealer",
+      "text": "（马三爷搓着手，呵出白气）\"掌柜的，你这寨子墙修得不错。有墙，就有生意。\"",
+      "choices": [
+        { "text": "我想换铁。", "cond": { "type": "resource", "target": "grain", "min": 20 }, "effects": [{ "type": "resource", "target": "grain", "value": -20 }, { "type": "resource", "target": "iron", "value": 8 }, { "type": "affinity", "target": "npc_horsedealer", "value": 4 }], "next": "dlg_dealer_iron", "hint": "粮食 -20 → 铁矿 +8" },
+        { "text": "关外的消息，说说。", "effects": [{ "type": "flag", "target": "trade_route_open", "value": true }, { "type": "renown", "target": "merchant", "value": 3 }], "next": "dlg_dealer_news" },
+        { "text": "听说你有出海的路子？", "cond": { "type": "affinity", "target": "npc_horsedealer", "min": 25 }, "effects": [{ "type": "flag", "target": "sea_route_known", "value": true }, { "type": "endingScore", "target": "ending_chuhai", "value": 2 }], "next": "dlg_dealer_sea", "hint": "好感 ≥25" },
+        { "text": "后金那边什么价？", "effects": [{ "type": "affinity", "target": "npc_horsedealer", "value": -2 }, { "type": "flag", "target": "asked_jin_price", "value": true }], "next": "dlg_dealer_jin" }
+      ]
+    },
+    { "id": "dlg_dealer_iron", "speaker": "npc_horsedealer", "text": "\"铁是禁物，掉脑袋的买卖。\"（他笑）\"可掉脑袋的买卖，才有赚头。\"", "next": null },
+    { "id": "dlg_dealer_news", "speaker": "npc_horsedealer", "text": "\"辽东那边，今年收成不好。收成不好就要下来抢。\"（他收了笑）\"你墙修得越高，他们来得越快。\"", "next": null },
+    { "id": "dlg_dealer_sea", "speaker": "npc_horsedealer", "text": "\"天津卫往南，海上有船。\"（声音压得极低）\"这中原要是真烂透了，出海也是条路。只是——要很多人愿意跟你走。\"", "next": null },
+    { "id": "dlg_dealer_jin", "speaker": "npc_horsedealer", "text": "\"他们的价，是刀。\"（他盯着你）\"掌柜的，你要是打算两边卖，我劝你别。边塞这地方，墙头草死得最快。\"", "next": null },
+
+    {
+      "id": "dlg_jinchief_root", "speaker": "npc_jinchief",
+      "text": "（额尔赫勒马在寨门外十步，汉话带着辽东方言）\"修墙的人，听着。这片地，八月之后就是我的。\"",
+      "choices": [
+        { "text": "那就八月见。", "effects": [{ "type": "flag", "target": "jin_blood_feud", "value": true }, { "type": "renown", "target": "jin", "value": -10 }, { "type": "morale", "value": 3 }, { "type": "endingScore", "target": "ending_geju", "value": 2 }], "next": "dlg_jinchief_defy" },
+        { "text": "你要什么？", "effects": [{ "type": "flag", "target": "jin_parley", "value": true }], "next": "dlg_jinchief_terms" },
+        { "text": "（下令开枪示警）", "cond": { "type": "ammo", "min": 1 }, "effects": [{ "type": "ammo", "target": "rifle_ammo", "value": -1 }, { "type": "noise", "value": 12 }, { "type": "flag", "target": "jin_seen_gunfire", "value": true }, { "type": "renown", "target": "jin", "value": -6 }], "next": "dlg_jinchief_gun", "hint": "步枪弹 -1，枪声 +12" },
+        { "text": "（沉默地看着他）", "effects": [{ "type": "renown", "target": "jin", "value": 2 }], "next": null }
+      ]
+    },
+    { "id": "dlg_jinchief_defy", "speaker": "npc_jinchief", "text": "（他笑了）\"好。八月我来。到时候墙要是还在，我给你一个全尸。\"", "next": null },
+    { "id": "dlg_jinchief_terms", "speaker": "npc_jinchief", "text": "\"粮五百石，铁一百斤，人三十丁。给了，我绕你三年。\"（他补了一句）\"第三年我还是来。\"", "choices": [{ "text": "（拒绝）", "effects": [{ "type": "flag", "target": "jin_tribute_refused", "value": true }, { "type": "morale", "value": 4 }, { "type": "renown", "target": "jin", "value": -8 }], "next": null }, { "text": "（虚与委蛇，拖延时间）", "effects": [{ "type": "flag", "target": "jin_tribute_delayed", "value": true }, { "type": "resource", "target": "grain", "value": -60 }, { "type": "time", "value": 24 }], "next": null, "hint": "粮食 -60，换两日喘息" }] },
+    { "id": "dlg_jinchief_gun", "speaker": "npc_jinchief", "text": "（马惊了，他人却纹丝不动，死死盯着你手里的东西）\"……这是什么雷？\"（调转马头）\"下次我带盾车来。\"", "next": null },
+
+    {
+      "id": "dlg_wander_refugee", "speaker": "wanderer",
+      "text": "（一家四口停在寨门外，男人怀里抱着个孩子）\"老爷……给口热的吧。我们能干活，真的能。\"",
+      "choices": [
+        { "text": "开门，进来。", "cond": { "type": "resource", "target": "grain", "min": 8 }, "effects": [{ "type": "recruit", "value": 3 }, { "type": "resource", "target": "grain", "value": -8 }, { "type": "morale", "value": 2 }, { "type": "renown", "target": "refugee", "value": 4 }], "next": "dlg_wander_refugee_in", "hint": "粮食 -8，人口 +3" },
+        { "text": "只给孩子一碗。", "cond": { "type": "resource", "target": "grain", "min": 3 }, "effects": [{ "type": "resource", "target": "grain", "value": -3 }, { "type": "morale", "value": 1 }, { "type": "renown", "target": "refugee", "value": 2 }], "next": "dlg_wander_refugee_half", "hint": "粮食 -3" },
+        { "text": "（关门）", "effects": [{ "type": "morale", "value": -3 }, { "type": "flag", "target": "refugee_turned_away", "value": true }], "next": "dlg_wander_refugee_out" }
+      ]
+    },
+    { "id": "dlg_wander_refugee_in", "speaker": "wanderer", "text": "（男人跪下磕头，被你拉住）\"给您当牛做马。\"", "next": null },
+    { "id": "dlg_wander_refugee_half", "speaker": "wanderer", "text": "（女人把粥吹凉了喂孩子，自己一口没喝）\"谢谢……谢谢。\"", "next": null },
+    { "id": "dlg_wander_refugee_out", "speaker": "wanderer", "text": "（门板合上前，你看见那男人把孩子抱得更紧了些。）当夜，寨墙外有哭声，天亮就没了。", "next": null },
+
+    {
+      "id": "dlg_wander_peddler", "speaker": "wanderer",
+      "text": "（行商放下担子，掀开布）\"盐、针、火石。爷，有草药没有？我出好价。\"",
+      "choices": [
+        { "text": "用草药换铁。", "cond": { "type": "resource", "target": "herb", "min": 6 }, "effects": [{ "type": "resource", "target": "herb", "value": -6 }, { "type": "resource", "target": "iron", "value": 5 }], "next": null, "hint": "草药 -6 → 铁矿 +5" },
+        { "text": "用粮食换木料。", "cond": { "type": "resource", "target": "grain", "min": 15 }, "effects": [{ "type": "resource", "target": "grain", "value": -15 }, { "type": "resource", "target": "wood", "value": 20 }], "next": null, "hint": "粮食 -15 → 木料 +20" },
+        { "text": "关外情形如何？", "effects": [{ "type": "flag", "target": "heard_news", "value": true }], "next": "dlg_wander_peddler_news" },
+        { "text": "不需要。", "next": null }
+      ]
+    },
+    { "id": "dlg_wander_peddler_news", "speaker": "wanderer", "text": "\"遵化那边破了。\"（他压低声音）\"京里在调兵。这仗，还得打十几年。\"", "next": null },
+
+    {
+      "id": "dlg_wander_deserter", "speaker": "wanderer",
+      "text": "（一个衣衫破烂的汉子站在门外，手里拎着一把断刀）\"原是宣府的。队伍散了，我没地方去。\"",
+      "choices": [
+        { "text": "留下，编入乡勇。", "cond": { "type": "resource", "target": "grain", "min": 12 }, "effects": [{ "type": "resource", "target": "grain", "value": -12 }, { "type": "unit", "target": "militia_blade", "value": 1 }, { "type": "recruit", "value": 1 }, { "type": "flag", "target": "deserter_taken", "value": true }], "next": null, "hint": "粮食 -12，刀盾乡勇 +1" },
+        { "text": "只留一晚，给顿饭。", "cond": { "type": "resource", "target": "grain", "min": 3 }, "effects": [{ "type": "resource", "target": "grain", "value": -3 }, { "type": "renown", "target": "refugee", "value": 1 }], "next": null },
+        { "text": "（赶走）", "effects": [{ "type": "flag", "target": "deserter_driven", "value": true }], "next": null }
+      ]
+    },
+    {
+      "id": "dlg_wander_scout", "speaker": "wanderer",
+      "text": "（那人说是逃荒的，可鞋是新的，手上有茧——是握刀的茧）\"行行好，给口水喝。\"",
+      "choices": [
+        { "text": "（拿下他）", "effects": [{ "type": "flag", "target": "scout_caught", "value": true }, { "type": "renown", "target": "jin", "value": -4 }, { "type": "morale", "value": 2 }, { "type": "resource", "target": "iron", "value": 2 }], "next": "dlg_wander_scout_caught" },
+        { "text": "给他水，放他走。", "effects": [{ "type": "flag", "target": "scout_released", "value": true }, { "type": "renown", "target": "refugee", "value": 1 }], "next": "dlg_wander_scout_release" },
+        { "text": "（暗中跟着他）", "effects": [{ "type": "flag", "target": "scout_followed", "value": true }, { "type": "warningHours", "value": 3 }], "next": "dlg_wander_scout_follow" }
+      ]
+    },
+    { "id": "dlg_wander_scout_caught", "speaker": "wanderer", "text": "（他咬破嘴里的毒囊前，赵凿卸了他的下巴。从他怀里摸出一张画着寨墙的粗纸。）", "next": null },
+    { "id": "dlg_wander_scout_release", "speaker": "wanderer", "text": "（他喝了水，道了谢，走了。三日后，后金游骑出现在了西河滩。）", "next": null },
+    { "id": "dlg_wander_scout_follow", "speaker": "wanderer", "text": "（他走出二里，从沟里牵出一匹马。你的人看清了马身上的记号——你提前知道了他们从哪个方向来。）", "next": null },
+
+    {
+      "id": "dlg_wander_monk", "speaker": "wanderer",
+      "text": "（游方僧在寨门下合十）\"施主，此寨杀气与生气并存，贫僧从未见过。\"",
+      "choices": [
+        { "text": "请法师为亡者念一卷经。", "cond": { "type": "resource", "target": "grain", "min": 5 }, "effects": [{ "type": "resource", "target": "grain", "value": -5 }, { "type": "morale", "value": 6 }, { "type": "flag", "target": "monk_prayer", "value": true }], "next": null, "hint": "粮食 -5，士气 +6" },
+        { "text": "远处情形如何？", "effects": [{ "type": "flag", "target": "monk_news", "value": true }, { "type": "renown", "value": 2 }], "next": "dlg_wander_monk_news" },
+        { "text": "寨中不便，法师请便。", "effects": [{ "type": "morale", "value": -1 }], "next": null }
+      ]
+    },
+    { "id": "dlg_wander_monk_news", "speaker": "wanderer", "text": "\"陕西大旱，人相食。东虏年年入塞。\"（他看着你）\"施主若能在此守住一方，便是大功德。\"", "next": null },
+
+    {
+      "id": "dlg_narrator_ammo", "speaker": "narrator",
+      "text": "子弹在弹匣里，一发就是一发。打完这世上最后一颗子弹的时候，这支枪就只是一根铁棍。",
+      "choices": [{ "text": "（记住）", "next": null }]
+    },
+    {
+      "id": "dlg_narrator_dawn", "speaker": "narrator",
+      "text": "天亮了。边塞的风从北面来，带着土腥味和一点马粪味。寨墙上的人换了一班。",
+      "choices": [{ "text": "（开始这一天）", "next": null }]
+    }
+  ]
+}

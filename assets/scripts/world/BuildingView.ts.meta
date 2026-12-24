@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "dc86774b-99b3-4be1-8958-44854e0593e0",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/BuildingView.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "come-ming",
+  "uuid": "7f3c1a90-4d2b-4e88-9a51-6c0d5b2e8f11",
+  "version": "1.0.0",
+  "description": "持械入明 —— 竖屏 3D 边塞生存 SLG（Cocos Creator 3.8 / TypeScript，H5 & 微信小游戏）",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "type": "3d",
+  "main": "",
+  "dependencies": {},
+  "devDependencies": {
+    "@cocos/creator-types": "^3.8.8",
+    "typescript": "~5.4.5"
+  },
+  "scripts": {
+    "gen:project": "node tools/gen-project.mjs",
+    "validate:config": "node tools/validate-config.mjs",
+    "check": "tsc -p tsconfig.typecheck.json && node tools/validate-config.mjs",
+    "check:types": "tsc -p tsconfig.typecheck.json"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "8512dc1b-59b9-424c-86b5-4daec8ae1f66",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/GameOverPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

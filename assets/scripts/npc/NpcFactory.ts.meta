@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "bacb4977-a891-4f5f-8c52-f573f5909855",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/npc/NpcFactory.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

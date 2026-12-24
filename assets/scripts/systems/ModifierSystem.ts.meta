@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "d33041de-0577-4c37-b91a-3213d3bfc17d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/ModifierSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

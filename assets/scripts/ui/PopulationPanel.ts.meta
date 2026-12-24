@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "4d96765f-dcd1-4df4-b161-f6da3b59a35c",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/PopulationPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

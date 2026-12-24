@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "ce3d4744-0bad-41ac-b88a-486b7a5a0e2d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/systems/EndingSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

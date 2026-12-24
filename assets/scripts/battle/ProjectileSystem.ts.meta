@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "7ccaa40f-cf0f-482f-80a8-82388e900bc2",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/battle/ProjectileSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

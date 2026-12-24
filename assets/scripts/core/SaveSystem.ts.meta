@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "4406e2dd-3289-4a82-86c3-9e62aded24ca",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/SaveSystem.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

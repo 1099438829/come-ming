@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "1319bee2-ac3b-4e71-b883-89425616d43a",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/core/GameContext.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

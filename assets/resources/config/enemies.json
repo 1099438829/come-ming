@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "comment": "敌军与威胁单位表。后金（后金游骑、步甲）为主，另有马匪、乱兵、溃卒。",
+  "enemies": [
+    {
+      "id": "jin_scout", "name": "后金斥候", "side": "jin", "model": "enemy_scout",
+      "hp": 48, "atk": 8, "def": 1, "range": 2.0, "attackInterval": 1.4, "speed": 3.6,
+      "kind": "cav", "loot": { "grain": [1, 3] }, "renown": 1,
+      "desc": "三两成群，窥探寨墙虚实。杀之则大队必至。"
+    },
+    {
+      "id": "jin_infantry", "name": "后金步甲", "side": "jin", "model": "enemy_infantry",
+      "hp": 105, "atk": 15, "def": 6, "range": 2.0, "attackInterval": 1.5, "speed": 2.5,
+      "kind": "inf", "armor": 0.35, "loot": { "grain": [2, 5], "iron": [1, 2] }, "renown": 2,
+      "desc": "棉甲重刀，悍不畏死。弓弩三轮方透。"
+    },
+    {
+      "id": "jin_cavalry", "name": "后金马甲", "side": "jin", "model": "enemy_cavalry",
+      "hp": 130, "atk": 22, "def": 5, "range": 2.4, "attackInterval": 1.3, "speed": 4.4,
+      "kind": "cav", "chargeBonus": 1.6, "weakTo": ["cheval", "ditch"], "loot": { "grain": [3, 6], "iron": [1, 3] }, "renown": 3,
+      "desc": "边塞之梦魇。拒马壕沟不齐，便是屠戮。"
+    },
+    {
+      "id": "jin_archer", "name": "后金弓箭手", "side": "jin", "model": "enemy_archer",
+      "hp": 62, "atk": 13, "def": 2, "range": 11, "attackInterval": 2.2, "speed": 2.8, "ranged": true,
+      "kind": "archer", "projectile": "arrow", "loot": { "grain": [1, 4], "wood": [1, 3] }, "renown": 2,
+      "desc": "角弓重箭，仰射入寨。对射时我据墙，尚占便宜。"
+    },
+    {
+      "id": "jin_shield", "name": "盾车兵", "side": "jin", "model": "enemy_shield",
+      "hp": 170, "atk": 10, "def": 14, "range": 2.2, "attackInterval": 1.8, "speed": 1.6,
+      "kind": "heavy", "arrowResist": 0.7, "weakTo": ["cannon", "fire"], "loot": { "wood": [3, 6], "iron": [1, 3] }, "renown": 4,
+      "desc": "推盾车而进，箭矢难伤。唯土炮与火可破。"
+    },
+    {
+      "id": "jin_chief", "name": "后金头领", "side": "jin", "model": "enemy_chief",
+      "hp": 320, "atk": 30, "def": 8, "range": 2.6, "attackInterval": 1.2, "speed": 3.2,
+      "kind": "heavy", "aura": { "atk": 0.2, "morale": 0.25 }, "loot": { "iron": [3, 8], "grain": [6, 14] }, "renown": 12,
+      "desc": "牛录额真。斩之则一股溃散，然此后报复必烈。"
+    },
+    {
+      "id": "bandit", "name": "马匪", "side": "bandit", "model": "enemy_bandit",
+      "hp": 66, "atk": 11, "def": 2, "range": 2.0, "attackInterval": 1.4, "speed": 3.2,
+      "kind": "inf", "loot": { "grain": [2, 6], "wood": [1, 4], "herb": [0, 2] }, "renown": 1,
+      "desc": "乱世落草之辈，欺软怕硬。"
+    },
+    {
+      "id": "deserter", "name": "溃卒乱兵", "side": "bandit", "model": "enemy_deserter",
+      "hp": 74, "atk": 12, "def": 3, "range": 2.0, "attackInterval": 1.5, "speed": 2.8,
+      "kind": "inf", "loot": { "grain": [2, 5], "iron": [0, 2] }, "renown": 1,
+      "desc": "卫所逃出来的兵，比马匪更懂行伍。"
+    },
+    {
+      "id": "mob", "name": "流民乱众", "side": "mob", "model": "enemy_mob",
+      "hp": 34, "atk": 5, "def": 0, "range": 1.6, "attackInterval": 1.7, "speed": 2.9,
+      "kind": "inf", "loot": { "grain": [1, 3] }, "renown": 0,
+      "desc": "饿极了的人。若开仓施粥，他们本是寨里的人。"
+    }
+  ]
+}

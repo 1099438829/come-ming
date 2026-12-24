@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "7732e674-35fe-4990-9815-f104882c769e",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/data/ConfigTypes.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

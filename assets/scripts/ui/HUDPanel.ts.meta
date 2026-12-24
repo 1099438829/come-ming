@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "f8ff0e98-ce60-4450-9d8c-620564933c5d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/ui/HUDPanel.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

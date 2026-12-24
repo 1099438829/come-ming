@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "e4c4b459-0a24-49b0-b5a9-3e6ad717ca6b",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/world/TerrainBuilder.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

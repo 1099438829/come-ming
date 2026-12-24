@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "comment": "科技树。上限锁死在明代手工业水平（eraCap = ming_handicraft），表中 era 字段高于上限者不可研发。",
+  "eraCap": "ming_handicraft",
+  "eras": [
+    { "id": "ming_handicraft", "level": 1, "name": "明代手工业", "desc": "手摇车床、土法炼铁、泥模铸炮——此世之极。" },
+    { "id": "industrial", "level": 2, "name": "工业时代（不可及）", "desc": "穿越者脑中所有，此世断无可能复现。" }
+  ],
+  "branches": [
+    { "id": "defense", "name": "城防", "order": 1, "desc": "篱笆→夯土墙→石堡" },
+    { "id": "agri", "name": "农事", "order": 2, "desc": "农具→屯田→仓储" },
+    { "id": "arms", "name": "军械", "order": 3, "desc": "农具→弓弩→土炮→拒马壕沟" },
+    { "id": "civic", "name": "民政", "order": 4, "desc": "医理、教化、商旅" }
+  ],
+  "techs": [
+    {
+      "id": "farm_tool", "name": "改良农具", "branch": "agri", "tier": 1, "era": "ming_handicraft",
+      "cost": { "wood": 30, "iron": 4 }, "seconds": 40, "requires": [],
+      "effects": [
+        { "type": "produceMul", "target": "grain", "value": 0.2 },
+        { "type": "unlockBuilding", "target": "trap_pit", "value": 1 },
+        { "type": "unlockBuilding", "target": "granary", "value": 1 }
+      ],
+      "desc": "换铁犁、深翻土地。农具亦是军械之始——同一炉火，先铸犁铧，后铸箭镞。"
+    },
+    {
+      "id": "irrigation", "name": "井渠灌溉", "branch": "agri", "tier": 2, "era": "ming_handicraft",
+      "cost": { "wood": 45, "iron": 8 }, "seconds": 55, "requires": ["farm_tool"],
+      "effects": [
+        { "type": "produceMul", "target": "grain", "value": 0.25 },
+        { "type": "produceMul", "target": "water", "value": 0.2 },
+        { "type": "droughtReduce", "value": 0.5 }
+      ],
+      "desc": "龙骨水车、石渠引水。北地少雨，水到之处才有田。"
+    },
+    {
+      "id": "granary_tech", "name": "仓储防潮", "branch": "agri", "tier": 2, "era": "ming_handicraft",
+      "cost": { "wood": 35 }, "seconds": 45, "requires": ["farm_tool"],
+      "effects": [
+        { "type": "storageLossReduce", "value": 0.5 },
+        { "type": "capacity", "target": "grain", "value": 150 },
+        { "type": "unlockBuilding", "target": "refuge_camp", "value": 1 }
+      ],
+      "desc": "垫木、架空、通风、换仓。鼠耗霉损，能救回三成粮。"
+    },
+    {
+      "id": "rammed_wall", "name": "版筑夯土", "branch": "defense", "tier": 1, "era": "ming_handicraft",
+      "cost": { "wood": 40 }, "seconds": 45, "requires": [],
+      "effects": [
+        { "type": "unlockBuilding", "target": "earth_wall", "value": 1 },
+        { "type": "buildSpeed", "target": "wall", "value": 0.25 }
+      ],
+      "desc": "夹板填土，杵筑层层。北边寨堡皆由此法。"
+    },
+    {
+      "id": "stone_masonry", "name": "条石砌筑", "branch": "defense", "tier": 3, "era": "ming_handicraft",
+      "cost": { "wood": 80, "iron": 24 }, "seconds": 90, "requires": ["rammed_wall", "smelting"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "stone_fort", "value": 1 },
+        { "type": "wallHpMul", "value": 0.3 }
+      ],
+      "desc": "采石、錾面、灌浆、收分。石堡一成，骑兵望墙而叹。"
+    },
+    {
+      "id": "signal_tower", "name": "烽燧哨望", "branch": "defense", "tier": 2, "era": "ming_handicraft",
+      "cost": { "wood": 45, "iron": 6 }, "seconds": 50, "requires": ["rammed_wall"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "watchtower", "value": 1 },
+        { "type": "warningHours", "value": 2 }
+      ],
+      "desc": "昼举烟，夜举火，十里相望。边军旧法，寨子照样用得。"
+    },
+    {
+      "id": "ditch_tech", "name": "壕沟工事", "branch": "arms", "tier": 2, "era": "ming_handicraft",
+      "cost": { "wood": 30 }, "seconds": 40, "requires": ["farm_tool"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "ditch", "value": 1 },
+        { "type": "trapPower", "target": "ditch", "value": 0.35 }
+      ],
+      "desc": "掘壕取土，土以筑墙，壕以陷马——一工两用。"
+    },
+    {
+      "id": "smelting", "name": "土法炼铁", "branch": "arms", "tier": 2, "era": "ming_handicraft",
+      "cost": { "wood": 40, "grain": 20 }, "seconds": 50, "requires": ["farm_tool"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "smithy", "value": 1 },
+        { "type": "unlockBuilding", "target": "iron_mine", "value": 1 },
+        { "type": "craftSpeed", "value": 0.25 }
+      ],
+      "desc": "高炉、木炭、风箱。铁质不精，打刀勉强，打炮要运气。"
+    },
+    {
+      "id": "bow_crossbow", "name": "弓弩营造", "branch": "arms", "tier": 2, "era": "ming_handicraft",
+      "cost": { "wood": 50, "iron": 14 }, "seconds": 60, "requires": ["farm_tool", "smelting"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "workshop", "value": 1 },
+        { "type": "unlockUnit", "target": "militia_archer", "value": 1 },
+        { "type": "unlockUnit", "target": "militia_crossbow", "value": 1 },
+        { "type": "arrowDamage", "value": 0.3 }
+      ],
+      "desc": "桑木为弓，牛角为饰；弩机用铜牙，悬刀一发，百步穿杨。此为守城第一利器。"
+    },
+    {
+      "id": "drill_tech", "name": "乡勇操练", "branch": "arms", "tier": 1, "era": "ming_handicraft",
+      "cost": { "grain": 30 }, "seconds": 38, "requires": ["farm_tool"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "drill_ground", "value": 1 },
+        { "type": "trainSpeed", "value": 0.2 },
+        { "type": "militiaPower", "value": 0.15 }
+      ],
+      "desc": "金鼓旗号，进退有度。农户三月可成乡勇，三年方成边军。"
+    },
+    {
+      "id": "cannon_tech", "name": "泥模铸炮", "branch": "arms", "tier": 4, "era": "ming_handicraft",
+      "cost": { "wood": 70, "iron": 45, "grain": 30 }, "seconds": 110, "requires": ["bow_crossbow", "smelting"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "kiln", "value": 1 },
+        { "type": "unlockUnit", "target": "cannon_crew", "value": 1 },
+        { "type": "trapPower", "target": "cannon", "value": 0.4 },
+        { "type": "noisePerBattle", "value": 8 }
+      ],
+      "desc": "泥范铸铜铁炮，装药不可过三成。此已是此世军械之极，再往上，穿越者也造不出来。",
+      "isEraLimit": true
+    },
+    {
+      "id": "cheval_tech", "name": "拒马鹿角", "branch": "arms", "tier": 3, "era": "ming_handicraft",
+      "cost": { "wood": 35, "iron": 8 }, "seconds": 45, "requires": ["ditch_tech", "bow_crossbow"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "cheval", "value": 1 },
+        { "type": "trapPower", "target": "cheval", "value": 0.4 },
+        { "type": "defense", "value": 6 }
+      ],
+      "desc": "削木为鹿角，铁钉固之。骑兵畏之，甚于弓弩。"
+    },
+    {
+      "id": "gunpowder", "name": "土法火药", "branch": "arms", "tier": 4, "era": "ming_handicraft",
+      "cost": { "wood": 30, "iron": 20, "herb": 10 }, "seconds": 80, "requires": ["cannon_tech"],
+      "effects": [
+        { "type": "cannonDamage", "value": 0.35 },
+        { "type": "trapPower", "target": "fire", "value": 0.4 },
+        { "type": "noisePerBattle", "value": 10 }
+      ],
+      "desc": "一硫二硝三木炭。配比稍差，便是死物。注意：此为本土火药，与穿越弹药无涉，不可补充现代子弹。",
+      "isEraLimit": true
+    },
+    {
+      "id": "herbal", "name": "草药医理", "branch": "civic", "tier": 1, "era": "ming_handicraft",
+      "cost": { "herb": 12, "grain": 15 }, "seconds": 40, "requires": [],
+      "effects": [
+        { "type": "unlockBuilding", "target": "clinic", "value": 1 },
+        { "type": "healRate", "value": 2.0 },
+        { "type": "sicknessReduce", "value": 0.2 }
+      ],
+      "desc": "医婆的方子加上现代医学的干净二字，活人多一半。"
+    },
+    {
+      "id": "school", "name": "社学教化", "branch": "civic", "tier": 2, "era": "ming_handicraft",
+      "cost": { "grain": 40, "wood": 20 }, "seconds": 60, "requires": ["herbal"],
+      "effects": [
+        { "type": "moralePerDay", "value": 0.8 },
+        { "type": "techSpeed", "value": 0.2 },
+        { "type": "renown", "target": "ming", "value": 6 },
+        { "type": "flag", "target": "school_built", "value": true }
+      ],
+      "desc": "秀才开馆，童子读书。边塞有书声，人心就不算荒。"
+    },
+    {
+      "id": "trade_route", "name": "商路互市", "branch": "civic", "tier": 2, "era": "ming_handicraft",
+      "cost": { "wood": 40, "grain": 30 }, "seconds": 55, "requires": ["granary_tech"],
+      "effects": [
+        { "type": "unlockBuilding", "target": "market", "value": 1 },
+        { "type": "tradeRate", "value": 0.3 },
+        { "type": "renown", "target": "merchant", "value": 5 }
+      ],
+      "desc": "与马商立约，盐换铁、布换马。商路一通，寨子才不是死地。"
+    }
+  ]
+}

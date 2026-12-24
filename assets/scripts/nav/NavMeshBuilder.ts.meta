@@ -1,0 +1,14 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "03c7b271-39c8-42ba-a127-618eb48af620",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "importAsPlugin": false,
+    "moduleId": "project:///assets/scripts/nav/NavMeshBuilder.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}
