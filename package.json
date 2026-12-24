@@ -17,7 +17,7 @@
     "gen:project": "node tools/gen-project.mjs",
     "validate:config": "node tools/validate-config.mjs",
     "check:types": "tsc -p tsconfig.typecheck.json",
-    "check": "tsc -p tsconfig.typecheck.json && node tools/validate-config.mjs && node tools/run-smoke.mjs",
+    "check": "tsc -p tsconfig.typecheck.json && node tools/validate-config.mjs && node tools/run-smoke.mjs && node tools/build-preview.mjs && node tools/gfx-check.mjs",
     "preview": "npm run preview:build && node tools/preview-server.mjs",
     "preview:build": "node tools/build-preview.mjs",
     "preview:serve": "node tools/preview-server.mjs",

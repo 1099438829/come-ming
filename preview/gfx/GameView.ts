@@ -31,6 +31,31 @@ interface MapConfig {
 }
 
 /** 一个在场单位的运行时表现状态 */
+/** 建筑 id → 图标名，供环形菜单与浮标牌使用 */
+export function buildIcon(defId: string): string {
+    switch (defId) {
+        case 'farm': return 'farm';
+        case 'well': return 'well';
+        case 'granary': return 'granary';
+        case 'house': case 'hovels': return 'house';
+        case 'refuge_camp': return 'refugee';
+        case 'clinic': return 'heal';
+        case 'smithy': return 'smith';
+        case 'workshop': return 'rifle';
+        case 'drill_ground': return 'train';
+        case 'lumber_camp': return 'build';
+        case 'iron_mine': return 'smith';
+        case 'kiln': return 'cannon';
+        case 'market': return 'market';
+        case 'chief_hut': return 'star';
+        case 'gate': return 'wall';
+        case 'watchtower': return 'scout';
+        case 'palisade': case 'earth_wall': case 'stone_fort': return 'wall';
+        case 'ditch': case 'cheval': case 'trap_pit': return 'trap';
+        default: return 'build';
+    }
+}
+
 interface Actor {
     uid: string;
     kind: UnitKind;
@@ -75,6 +100,17 @@ export class GameView {
     public actors: Actor[] = [];
     public battle: BattleVisual = { active: false, spawnId: 'sp_south', waveName: '', progress: 0, enemies: [], volleyT: 0, resolved: false };
 
+    /** 待下达的命令：点了「行军/驻守」后，下一次点地图决定落点 */
+    public pendingOrder: { kind: 'march' | 'guard'; group: 'squad' | 'militia' } | null = null;
+    /** 已下达的行军命令，画面上会拉出行军线并真的走过去 */
+    public marchOrders: { group: string; x: number; z: number; fromX: number; fromZ: number; t: number }[] = [];
+    /** 当前选中的编组，用于整队下令 */
+    public selectedGroup: 'squad' | 'militia' | null = null;
+    /** 正在执行行军命令的单位，其归位点不受周期同步影响 */
+    private _marching = new Set<string>();
+    /** 战斗演出已结束而战斗状态仍为真时，抑制重复刷出敌军 */
+    private _suppressBattleVisual = false;
+
     private _smokeT = 0;
     private _syncT = 0;
     private _lastDay = -1;
@@ -113,6 +149,13 @@ export class GameView {
     /** 新开局后重置表现层 */
     public reset(): void {
         this.actors = [];
+        this.pendingOrder = null;
+        this.marchOrders = [];
+        this.selectedGroup = null;
+        this._marching.clear();
+        this._suppressBattleVisual = false;
+        this.renderer.menu.close();
+        this.renderer.marchTarget = null;
         this.battle = { active: false, spawnId: 'sp_south', waveName: '', progress: 0, enemies: [], volleyT: 0, resolved: false };
         this.renderer.effects.clear();
         this.renderer.fog.reset();
@@ -333,7 +376,8 @@ export class GameView {
                 face: Math.PI, speed: 2.4, hpRatio: m.hp / Math.max(1, m.maxHp),
                 count: 1, mounted: false, mark: null, attack: 0, wanderT: 0, alive: true, fade: 1,
             }));
-            a.hx = hx; a.hz = hz;
+            // 行军途中不可把归位点拉回集结处，否则命令会被周期性同步吞掉
+            if (!this._marching.has(a.uid)) { a.hx = hx; a.hz = hz; }
             a.hpRatio = m.hp / Math.max(1, m.maxHp);
             if (!m.alive) { a.alive = false; }
         });
@@ -358,7 +402,7 @@ export class GameView {
                 mounted: false, mark: null, attack: 0, wanderT: 0, alive: true, fade: 1,
             }));
             a.count = n;
-            a.hx = hx; a.hz = hz;
+            if (!this._marching.has(a.uid)) { a.hx = hx; a.hz = hz; }
             gi++;
         }
 
@@ -454,7 +498,51 @@ export class GameView {
         /* 战斗表现 */
         this._updateBattle(dt, time);
 
+        /* 行军命令推进：拉出行军线，抵达后撤线 */
+        this._updateMarches(dt);
+
+        /* 浮标牌每帧跟随真实状态 */
+        this.renderer.plates = this.buildPlates();
+
+        /* 环形菜单跟随世界锚点，缩放平移时不脱靶 */
+        const menu = this.renderer.menu;
+        if (menu.isOpen && this._menuWorldAnchor) {
+            const [ax, az] = this._menuWorldAnchor;
+            const s2 = this.renderer.proj.project(ax, 0, az);
+            menu.moveTo(s2[0], s2[1]);
+        }
+
         this.renderer.fog.update();
+    }
+
+    /** 行军线推进与抵达判定 */
+    private _updateMarches(dt: number): void {
+        const fx = this.renderer.effects;
+        // 重建我方行军线（敌军行军线由战斗表现维护）
+        fx.marches = fx.marches.filter((m) => m.color !== '#e8cd96');
+        let target: { x: number; z: number; fromX: number; fromZ: number; color: string } | null = null;
+        for (const m of this.marchOrders) {
+            m.t += dt;
+            const members = this.actors.filter((a) => a.alive && (
+                m.group === 'squad' ? a.uid.startsWith('sq:') : a.uid.startsWith('un:')));
+            if (!members.length) { m.t = 1e9; continue; }
+            let moving = false;
+            let cx = 0; let cz = 0;
+            for (const a of members) {
+                cx += a.x; cz += a.z;
+                if (Math.hypot(a.x - a.hx, a.z - a.hz) > 0.5) moving = true;
+            }
+            cx /= members.length; cz /= members.length;
+            if (moving) {
+                fx.marches.push({ pts: [[cx, cz], [m.x, m.z]], progress: Math.min(1, m.t / 4000), color: '#e8cd96', dashed: true });
+                if (!target) target = { x: m.x, z: m.z, fromX: cx, fromZ: cz, color: '#e8cd96' };
+            } else {
+                m.t = 1e9;   // 已抵达
+                for (const a of members) this._marching.delete(a.uid);
+            }
+        }
+        this.marchOrders = this.marchOrders.filter((m) => m.t < 1e9);
+        this.renderer.marchTarget = target;
     }
 
     private _moveToward(a: Actor, dt: number): void {
@@ -499,7 +587,8 @@ export class GameView {
         const b = st.battle;
         const fx = this.renderer.effects;
 
-        if (b.active && !this._lastBattleActive) {
+        if (!b.active) this._suppressBattleVisual = false;
+        if (b.active && !this._lastBattleActive && !this._suppressBattleVisual) {
             this._startBattleVisual();
         }
         this._lastBattleActive = b.active;
@@ -639,6 +728,9 @@ export class GameView {
         }
         this.battle.active = false;
         this.battle.enemies = [];
+        // 战斗演出已落幕；若战斗状态仍为真，抑制重复刷出敌军，直至其结束
+        this._suppressBattleVisual = this.game.ctx.state.battle.active;
+        this._lastBattleActive = this.game.ctx.state.battle.active;
         this.syncActors();
         this.rebuildScene();
     }
@@ -719,6 +811,437 @@ export class GameView {
         }
         this.rebuildScene();
         return info;
+    }
+
+
+    /* ================================================================
+     *  地图即界面 —— 率土之滨式交互
+     *  点建筑出环形操作盘，点空地出营造轮盘，点部队再点地下达行军。
+     *  所有可用项与禁用的原因都来自真实系统，不写死。
+     * ================================================================ */
+
+    /** 依据点中的对象生成环形操作菜单；返回 null 表示此处无菜单，按普通选中处理。 */
+    public menuFor(h: HitResult): { title: string; subtitle: string; items: MenuItem[] } | null {
+        const c = this.game.ctx;
+        const st = c.state;
+
+        /* --- 建筑或空地 --- */
+        if ((h.kind === 'building' || h.kind === 'slot') && h.slotId) {
+            const slotId = h.slotId;
+            const inst = st.buildings.find((b) => b.slotId === slotId);
+            const sys = c.systems.building;
+            const opts = sys.optionsForSlot(slotId);
+            const items: MenuItem[] = [];
+
+            if (inst && inst.built) {
+                const def = c.idx.building.get(inst.defId);
+                // 该建筑自身能做什么，由建筑类别决定
+                if (inst.defId === 'farm') items.push({ id: 'act:farm', icon: 'farm', label: '屯田', sub: '安排农户耕作' });
+                if (inst.defId === 'smithy' || inst.defId === 'workshop') items.push({ id: 'panel:military', icon: 'sword', label: '军械', sub: '改良本土军械' });
+                if (inst.defId === 'drill_ground') items.push({ id: 'act:trainMenu', icon: 'train', label: '编练', sub: '操练乡勇' });
+                if (inst.defId === 'clinic') items.push({ id: 'act:healAll', icon: 'heal', label: '医治', sub: '为伤者诊治' });
+                if (inst.defId === 'market') items.push({ id: 'act:trade', icon: 'market', label: '交易', sub: '以草药换粮' });
+                if (inst.defId === 'refuge_camp' || inst.defId === 'hovels') items.push({ id: 'act:refugee', icon: 'refugee', label: '收流民', sub: '开门纳人' });
+                if (inst.defId === 'chief_hut') items.push({ id: 'panel:people', icon: 'people', label: '内政', sub: '人口与粮政' });
+                if (inst.defId === 'granary') items.push({ id: 'act:rationMenu', icon: 'ration', label: '配给', sub: '调整口粮' });
+                if (inst.defId === 'watchtower') items.push({ id: 'act:scout', icon: 'scout', label: '远望', sub: '揭开周遭迷雾' });
+                if (inst.defId === 'gate') items.push({ id: 'act:guardGate', icon: 'guard', label: '守门', sub: '小队登门守御' });
+                // 升级
+                const up = opts.find((o) => o.isUpgrade);
+                if (up) items.push({
+                    id: `build:${slotId}:${up.def.id}`, icon: 'upgrade', label: '升级',
+                    sub: up.canBuild ? c.systems.resource.costText(up.cost) : up.reason, enabled: up.canBuild,
+                });
+                items.push({ id: `info:${slotId}`, icon: 'info', label: '查看', sub: def ? def.desc.slice(0, 14) : '' });
+            } else if (inst && !inst.built) {
+                items.push({ id: `info:${slotId}`, icon: 'hour', label: '营造中', sub: `余 ${Math.max(0, Math.ceil((1 - inst.progress) * 24))} 时辰` });
+            } else {
+                // 空地：把可造之物直接铺成轮盘
+                const ok = opts.filter((o) => o.canBuild);
+                const no = opts.filter((o) => !o.canBuild);
+                for (const o of ok.slice(0, 6)) {
+                    items.push({
+                        id: `build:${slotId}:${o.def.id}`, icon: buildIcon(o.def.id), label: o.def.name,
+                        sub: c.systems.resource.costText(o.cost), enabled: true,
+                    });
+                }
+                if (!ok.length) {
+                    for (const o of no.slice(0, 4)) {
+                        items.push({ id: `no`, icon: buildIcon(o.def.id), label: o.def.name, sub: o.reason, enabled: false });
+                    }
+                }
+                if (!items.length) items.push({ id: 'no', icon: 'lock', label: '不可营造', sub: '需先研制相应技艺', enabled: false });
+            }
+            const slot = this.map.camp.slots.find((s2) => s2.id === slotId)
+                || this.map.camp.wallSlots.find((s2) => s2.id === slotId);
+            const zname = slot && 'zone' in slot ? this._zoneName((slot as { zone: string }).zone) : '寨墙';
+            const title = inst ? (c.idx.building.get(inst.defId) || { name: '建筑' }).name : `空地 · ${zname}`;
+            const subtitle = inst
+                ? (inst.built ? `耐久 ${Math.round(inst.hp)}/${inst.maxHp}` : `营造中 ${Math.round(inst.progress * 100)}%`)
+                : `可造 ${opts.filter((o) => o.canBuild).length} 项`;
+            return { title, subtitle, items };
+        }
+
+        /* --- 人物与部队 --- */
+        if (h.kind === 'unit' && h.uid) {
+            const a = this.actors.find((x) => x.uid === h.uid);
+            if (!a) return null;
+            const items: MenuItem[] = [];
+            if (a.side === 'enemy') {
+                items.push({ id: 'act:focusEnemy', icon: 'scout', label: '查看敌情', sub: '来袭之势' });
+                items.push({ id: 'act:fireSquad', icon: 'fire', label: '小队齐射', sub: '消耗弹药，声惊敌军', danger: true, enabled: c.systems.ammo.totalLeft() > 0 });
+                items.push({ id: 'act:resolve', icon: 'guard', label: '守城结算', sub: '以弓弩陷阱却敌' });
+                return { title: a.name, subtitle: `敌军 ${Math.max(1, a.count)} 人`, items };
+            }
+            if (a.uid.startsWith('sq:')) {
+                items.push({ id: 'order:march:squad', icon: 'march', label: '行军', sub: '点地图定落点' });
+                items.push({ id: 'order:guard:squad', icon: 'guard', label: '驻守', sub: '就地列阵' });
+                items.push({ id: `fireUnit:${a.uid.slice(3)}`, icon: 'fire', label: '开火', sub: '耗一发，不可复得', danger: true, enabled: c.systems.ammo.totalLeft() > 0 });
+                items.push({ id: `infoUnit:${a.uid}`, icon: 'info', label: '查看', sub: '兵器与弹药' });
+                return { title: a.name, subtitle: '特战小队 · 五人', items };
+            }
+            if (a.uid.startsWith('un:')) {
+                items.push({ id: 'order:march:militia', icon: 'march', label: '行军', sub: '点地图定落点' });
+                items.push({ id: 'order:guard:militia', icon: 'guard', label: '驻守', sub: '就地列阵' });
+                items.push({ id: 'act:trainMenu', icon: 'train', label: '编练', sub: '再练一队' });
+                items.push({ id: `infoUnit:${a.uid}`, icon: 'info', label: '查看', sub: '兵种与克制' });
+                return { title: a.name, subtitle: `乡勇 ${a.count} 人`, items };
+            }
+            if (a.uid.startsWith('npc:') || a.uid.startsWith('wan:')) {
+                items.push({ id: `talk:${a.uid.replace(/^(npc:|wan:)/, '')}`, icon: 'talk', label: '交谈', sub: '探其心意' });
+                const defId = this._npcDefIdOf(a.uid);
+                if (defId) {
+                    const qv = c.systems.quest.questsOfNpc(defId);
+                    const can = qv.find((q) => q.canAccept);
+                    if (can) items.push({ id: `quest:${can.def.id}`, icon: 'quest', label: '接任务', sub: can.def.name });
+                }
+                items.push({ id: `infoUnit:${a.uid}`, icon: 'info', label: '查看', sub: '好感与所长' });
+                return { title: a.name, subtitle: '寨中人物', items };
+            }
+            items.push({ id: 'no', icon: 'info', label: a.name, sub: '寨中百姓', enabled: false });
+            return { title: a.name, subtitle: '百姓', items };
+        }
+
+        /* --- 空地：直接出营造 / 行军 --- */
+        if (h.kind === 'ground') {
+            if (this.buildMode) return null;
+            const items: MenuItem[] = [];
+            const hasSquad = st.squad.some((m) => m.alive);
+            const hasMil = Object.keys(st.units).some((k) => st.units[k] > 0);
+            if (hasSquad) items.push({ id: 'order:march:squad', icon: 'march', label: '小队至此', sub: '特战五人前往' });
+            if (hasMil) items.push({ id: 'order:march:militia', icon: 'march', label: '乡勇至此', sub: '全队前往' });
+            items.push({ id: 'act:buildMode', icon: 'build', label: '营造', sub: '显示可建之地' });
+            items.push({ id: 'act:refugee', icon: 'refugee', label: '收流民', sub: '开门纳人' });
+            items.push({ id: 'act:scout', icon: 'scout', label: '远望', sub: '探开此地迷雾' });
+            return { title: '此处', subtitle: '下令', items };
+        }
+        return null;
+    }
+
+    /** 打开环形菜单；返回 true 表示已接管此次点击 */
+    public openMenuFor(h: HitResult, sx: number, sy: number): boolean {
+        // 正在下达行军命令时，点地即落点，不开菜单
+        if (this.pendingOrder && h.kind === 'ground') {
+            this.issueOrder(h.x, h.z);
+            return true;
+        }
+        const m = this.menuFor(h);
+        if (!m) return false;
+        // 选中该对象以便高亮
+        if (h.kind === 'building' || h.kind === 'slot') {
+            this.selected = { kind: 'building', uid: h.uid, slotId: h.slotId, defId: h.defId, name: m.title, desc: m.subtitle };
+        } else if (h.kind === 'unit') {
+            this.selected = { kind: 'unit', uid: h.uid, name: m.title, desc: m.subtitle };
+            this.selectedGroup = h.uid && h.uid.startsWith('sq:') ? 'squad' : (h.uid && h.uid.startsWith('un:') ? 'militia' : null);
+        } else {
+            this.selected = null;
+        }
+        this._menuWorldAnchor = [h.x, h.z];
+        this.rebuildScene();
+        this.renderer.menu.open(sx, sy, m.title, m.subtitle, m.items);
+        return true;
+    }
+
+    /** 菜单锚点对应的世界坐标，相机移动时让菜单跟随 */
+    private _menuWorldAnchor: [number, number] | null = null;
+
+    /** 把环形菜单的项转成真实操作；返回提示文本（空串表示无提示） */
+    public applyMenu(id: string): string {
+        const c = this.game.ctx;
+        const st = c.state;
+        const [kind, a, b] = id.split(':');
+
+        if (id === 'no') return '';
+
+        if (kind === 'build' && a && b) {
+            if (!this.game.build(a, b)) return '物力不足，未能动工。';
+            const def = c.idx.building.get(b);
+            const [x, z] = this.slotPos(a);
+            this.renderer.effects.spawnDust(x, z, 10);
+            this.rebuildScene();
+            return `开始修筑「${def ? def.name : b}」`;
+        }
+        if (kind === 'info') { this._inspectSlot(a); return ''; }
+        if (kind === 'infoUnit') { this._inspectUnit(a); return ''; }
+        if (kind === 'talk') { this._pendingTalk = a; return ''; }
+        if (kind === 'quest') { return this.game.acceptQuest(a) ? '任务已接。' : '此任务眼下接不了。'; }
+        if (kind === 'fireUnit') { this._pendingFireUnit = a; return ''; }
+
+        if (kind === 'order') {
+            const mode = a as 'march' | 'guard';
+            const group = (b as 'squad' | 'militia') || 'squad';
+            if (mode === 'guard') { this.orderGuard(group); return '就地列阵驻守。'; }
+            this.pendingOrder = { kind: 'march', group };
+            this.selectedGroup = group;
+            this.onMessage && this.onMessage('点地图任意处，定为行军落点。', 'hint');
+            return '';
+        }
+        if (kind === 'panel') { this._pendingPanel = a; return ''; }
+
+        switch (id) {
+            case 'act:farm': {
+                const f = st.buildings.find((x) => x.defId === 'farm' && x.built);
+                if (!f) return '尚无屯田。';
+                c.systems.resource.add('grain', 0, '');
+                this.renderer.effects.spawnText(this.slotPos(f.slotId)[0], 1, this.slotPos(f.slotId)[1], '耕作', '#c8a165');
+                return '农户下田，粮草自日生息。';
+            }
+            case 'act:refugee': {
+                const ok = this.game.inviteRefugees();
+                this.syncActors();
+                return ok ? '开门纳流民，寨中添丁。' : '眼下无人可纳，或粮草不足。';
+            }
+            case 'act:scout': {
+                if (this._menuWorldAnchor) {
+                    const [ax, az] = this._menuWorldAnchor;
+                    this.renderer.fog.revealCircle(ax, az, 22);
+                    this.renderer.effects.spawnText(ax, 1.4, az, '已探明', '#9fb0c0');
+                }
+                return '已遣人探视，此地明了。';
+            }
+            case 'act:healAll': {
+                let n = 0;
+                for (const m of st.squad) if (m.alive && m.hp < m.maxHp) { m.hp = Math.min(m.maxHp, m.hp + 20); n++; }
+                return n ? `医者施药，${n} 人稍愈。` : '寨中无人受伤。';
+            }
+            case 'act:trade': {
+                const ok = c.systems.resource.spend({ herb: 4 }, '');
+                if (ok) { c.systems.resource.add('grain', 12, ''); return '以草药四斤换粮十二斤。'; }
+                return '草药不足。';
+            }
+            case 'act:guardGate': { this.orderGuard('squad'); return '小队登门守御。'; }
+            case 'act:trainMenu': { this._pendingPanel = 'military'; return ''; }
+            case 'act:rationMenu': { this._pendingPanel = 'people'; return ''; }
+            case 'act:buildMode': { this.buildMode = !this.buildMode; this.rebuildScene(); return this.buildMode ? '营造模式：点寨中空地修筑。' : '已退出营造模式。'; }
+            case 'act:focusEnemy': { this._pendingPanel = 'log'; return ''; }
+            case 'act:fireSquad': { this._pendingFireSquad = true; return ''; }
+            case 'act:resolve': { this.game.resolveBattle(); return ''; }
+            default: return '';
+        }
+    }
+
+    /* 供 UI 取用的待处理动作 */
+    public _pendingTalk = '';
+    public _pendingFireUnit = '';
+    public _pendingFireSquad = false;
+    public _pendingPanel = '';
+
+    private _npcDefIdOf(uid: string): string {
+        const key = uid.replace(/^(npc:|wan:)/, '');
+        const st = this.game.ctx.state;
+        const n = st.npcs.find((x) => x.uid === key);
+        return n ? n.defId : '';
+    }
+
+    private _inspectSlot(slotId: string): void {
+        const h: HitResult = { kind: 'building', slotId, x: 0, z: 0 };
+        const info = this.describeHit(h);
+        if (info) this.onMessage && this.onMessage(`${info.name}：${info.desc}`, 'info');
+    }
+
+    private _inspectUnit(uid: string): void {
+        const h: HitResult = { kind: 'unit', uid, x: 0, z: 0 };
+        const info = this.describeHit(h);
+        if (info) this.onMessage && this.onMessage(`${info.name}：${info.desc}`, 'info');
+    }
+
+    /* ------------------------------------------------------- 行军与驻守 */
+
+    /** 对某一编组下达行军命令：真的走过去，并在画面上拉出行军线。 */
+    public issueOrder(x: number, z: number): void {
+        const order = this.pendingOrder;
+        this.pendingOrder = null;
+        if (!order) return;
+        this._sendGroup(order.group, x, z);
+    }
+
+    /** 直接命令某编组前往某地 */
+    public _sendGroup(group: 'squad' | 'militia', x: number, z: number): void {
+        const members = this.actors.filter((a) => a.alive && (
+            group === 'squad' ? a.uid.startsWith('sq:') : a.uid.startsWith('un:')));
+        if (!members.length) {
+            this.onMessage && this.onMessage(group === 'squad' ? '小队已无人可遣。' : '寨中尚无乡勇。', 'warn');
+            return;
+        }
+        let cx = 0; let cz = 0;
+        for (const a of members) { cx += a.x; cz += a.z; }
+        cx /= members.length; cz /= members.length;
+        // 目标夹在寨周可行动范围内
+        const R = this.map.world.size * 0.42;
+        const d = Math.hypot(x, z);
+        if (d > R) { x = (x / d) * R; z = (z / d) * R; }
+        // 迷雾中不可行军至未探明之处
+        if (!this.renderer.fog.enabled || this.renderer.fog.visibilityAt(x, z) > 0.25) {
+            const n = members.length;
+            members.forEach((a, i) => {
+                const off = (i - (n - 1) / 2) * 1.5;
+                a.hx = x + off * 0.7;
+                a.hz = z + off * 0.7;
+                a.tx = a.hx; a.tz = a.hz;
+                a.wanderT = 999;             // 行军途中不再自行巡行
+                this._marching.add(a.uid);
+            });
+            this.marchOrders = this.marchOrders.filter((m) => m.group !== group);
+            this.marchOrders.push({ group, x, z, fromX: cx, fromZ: cz, t: 0 });
+            this.renderer.fog.revealCircle(x, z, 13);
+            this.onMessage && this.onMessage(
+                `${group === 'squad' ? '小队' : '乡勇'}开拔，前往该处。`, 'march');
+        } else {
+            this.onMessage && this.onMessage('彼处未探明，先遣人远望。', 'warn');
+        }
+    }
+
+    /** 就地驻守：解除行军，令其在当前位置列阵 */
+    public orderGuard(group: 'squad' | 'militia'): void {
+        const members = this.actors.filter((a) => a.alive && (
+            group === 'squad' ? a.uid.startsWith('sq:') : a.uid.startsWith('un:')));
+        for (const a of members) { a.hx = a.x; a.hz = a.z; a.tx = a.x; a.tz = a.z; a.wanderT = 999; this._marching.delete(a.uid); }
+        this.marchOrders = this.marchOrders.filter((m) => m.group !== group);
+    }
+
+    /** 撤回应守位置（聚义堂前 / 校场） */
+    public orderRecall(group: 'squad' | 'militia'): void {
+        const st = this.game.ctx.state;
+        if (group === 'squad') {
+            const rally = this.map.camp.rallyPos;
+            st.squad.forEach((m, i) => {
+                const a = this.actors.find((x) => x.uid === 'sq:' + m.id);
+                if (!a) return;
+                a.hx = rally[0] + (i - 2) * 1.6; a.hz = rally[2]; a.wanderT = 0;
+            });
+        } else {
+            const drill = this.map.camp.slots.find((s2) => s2.id === 's_drill');
+            const dx = drill ? drill.pos[0] : 0; const dz = drill ? drill.pos[2] : 0;
+            let i = 0;
+            for (const uid in st.units) {
+                const a = this.actors.find((x) => x.uid === 'un:' + uid);
+                if (!a) continue;
+                a.hx = dx + Math.cos(i * 0.9) * 2.4; a.hz = dz + Math.sin(i * 0.9) * 2.0; a.wanderT = 0; i++;
+            }
+        }
+        this.marchOrders = this.marchOrders.filter((m) => m.group !== group);
+        for (const uid of [...this._marching]) {
+            if (group === 'squad' ? uid.startsWith('sq:') : uid.startsWith('un:')) this._marching.delete(uid);
+        }
+    }
+
+    /** 给定世界坐标返回该处的空地槽位 id */
+    public slotAt(x: number, z: number): string | null {
+        const c = this.game.ctx;
+        const sys = c.systems.building;
+        for (const slot of this.map.camp.slots) {
+            const [sx, sz] = this.slotPos(slot.id);
+            const [w, d] = this.slotSize(slot.id);
+            if (Math.abs(x - sx) <= w / 2 && Math.abs(z - sz) <= d / 2) {
+                if (sys.instanceAt(slot.id)) return null;      // 已有建筑者交给建筑拾取
+                if (sys.optionsForSlot(slot.id).length > 0) return slot.id;
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /* ------------------------------------------------------- 地图浮标牌 */
+
+    /** 依据真实状态生成地图上的浮标牌：名称、等级、进度、耐久。 */
+    public buildPlates(): PlateInput[] {
+        const c = this.game.ctx;
+        const st = c.state;
+        const out: PlateInput[] = [];
+
+        for (const inst of st.buildings) {
+            const def = c.idx.building.get(inst.defId);
+            if (!def) continue;
+            const [x, z] = this.slotPos(inst.slotId);
+            const [w, d] = this.slotSize(inst.slotId);
+            if (def.id === 'farm') {
+                out.push({
+                    x, z, h: 0.8, name: def.name, icon: 'farm', kind: 'building',
+                    level: inst.built ? (inst.level || 1) : undefined,
+                    bar: inst.built ? undefined : inst.progress,
+                    note: inst.built ? undefined : `营造 ${Math.round(inst.progress * 100)}%`,
+                    selected: !!this.selected && this.selected.slotId === inst.slotId,
+                });
+                continue;
+            }
+            const isWall = ['palisade', 'earth_wall', 'stone_fort', 'gate', 'watchtower', 'ditch'].indexOf(def.id) >= 0;
+            const hpRatio = inst.maxHp > 0 ? inst.hp / inst.maxHp : 1;
+            out.push({
+                x, z, h: def.height, name: def.name, icon: buildIcon(def.id), kind: 'building',
+                level: inst.built ? (inst.level || 1) : undefined,
+                bar: inst.built ? (hpRatio < 0.98 ? hpRatio : undefined) : inst.progress,
+                barKind: inst.built ? 'hp' : 'build',
+                note: inst.built
+                    ? (hpRatio < 0.98 ? `耐久 ${Math.round(inst.hp)}/${inst.maxHp}` : undefined)
+                    : `营造 ${Math.round(inst.progress * 100)}%`,
+                selected: !!this.selected && (this.selected.slotId === inst.slotId || this.selected.uid === inst.uid),
+                lift: isWall ? 0.4 : 0.8,
+            });
+        }
+
+        // 营造模式下的空地地契牌
+        if (this.buildMode) {
+            const sys = c.systems.building;
+            for (const slot of this.map.camp.slots) {
+                if (sys.instanceAt(slot.id)) continue;
+                const opts = sys.optionsForSlot(slot.id).filter((o) => o.canBuild);
+                if (!opts.length) continue;
+                const [x, z] = this.slotPos(slot.id);
+                out.push({
+                    x, z, h: 0.4, name: '可造', icon: 'build', kind: 'slot',
+                    note: `${opts.length} 项`, selected: !!this.selected && this.selected.slotId === slot.id,
+                });
+            }
+        }
+
+        // 在场人物与部队：只给有标记或已选中的挂牌，避免满屏牌子
+        for (const a of this.actors) {
+            if (!a.alive) continue;
+            const sel = !!this.selected && this.selected.uid === a.uid;
+            const showMark = !!a.mark;
+            if (!sel && !showMark && a.side !== 'enemy' && a.count <= 1) continue;
+            if (a.side === 'enemy' && !sel && this.renderer.proj.level() === 0) continue;
+            out.push({
+                x: a.x, z: a.z, h: 2.2, name: a.name, kind: a.side === 'enemy' ? 'enemy' : 'unit',
+                icon: a.mark === 'quest' ? 'quest' : a.mark === 'talk' ? 'talk' : undefined,
+                bar: (a.count > 1 || a.hpRatio < 0.98) ? a.hpRatio : undefined,
+                barKind: 'hp',
+                note: a.count > 1 ? `${a.count} 人` : undefined,
+                selected: sel, lift: 0.4,
+            });
+        }
+
+        // 敌军来袭时给出兵点挂牌
+        if (st.battle.active) {
+            const sp = this.spawnPos(st.battle.spawnId);
+            out.push({
+                x: sp[0], z: sp[1], h: 1.2, name: st.battle.waveName || '来犯之敌', kind: 'enemy',
+                icon: 'warn', note: `余 ${Math.max(0, st.battle.enemiesTotal - st.battle.enemiesKilled)} 敌`,
+                bar: st.battle.enemiesTotal ? st.battle.enemiesKilled / st.battle.enemiesTotal : 0,
+                barKind: 'progress',
+            });
+        }
+        return out;
     }
 
     private _zoneName(z: string): string {

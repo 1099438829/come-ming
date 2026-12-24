@@ -1,0 +1,126 @@
+/**
+ * tools/guard-bundle.mjs
+ * ---------------------------------------------------------------------------
+ * 产物自检：交叉核对每个源文件的 import 语句、目标模块的导出、以及打包产物中的定义。
+ *
+ * 背景：曾出现 `import { MapMenu } from './MapMenu'` 这一行没插入成功，
+ * esbuild 不做类型检查，把 MapMenu 当全局变量放行，产物运行时才崩，
+ * 而当时的图形校验桩过于宽松，居然 46 项全过。此脚本让导入层面的缺陷在构建期暴露。
+ *
+ * 只依据 import 语句判定，不做「看起来像在用」的猜测，因此没有误报。
+ * 至于「整行 import 被删掉」这一类，由 tools/gfx-check.mjs 在真实执行中捕获。
+ * ---------------------------------------------------------------------------
+ */
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+
+/** 递归收集目录下所有 .ts 源文件 */
+function sources(dir, out = []) {
+    for (const f of readdirSync(dir)) {
+        const p = join(dir, f);
+        if (statSync(p).isDirectory()) { if (f !== 'dist' && f !== 'node_modules') sources(p, out); }
+        else if (f.endsWith('.ts')) out.push(p);
+    }
+    return out;
+}
+
+/** 解析文件中的具名导入：import { a, b as c } from './x' */
+function namedImports(src) {
+    const out = [];
+    const re = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+        const names = m[1].split(',')
+            .map((x) => x.trim())
+            .filter((x) => x && !x.startsWith('type '))
+            .map((x) => {
+                const as = x.split(/\s+as\s+/);
+                return { imported: (as[0] || '').trim(), local: (as[1] || as[0] || '').trim() };
+            })
+            // 标识符允许中文等 Unicode 字母（TS/JS 合法），故不用 \w 收窄
+            .filter((x) => /^[^\s,{}()]+$/.test(x.imported));
+        out.push({ names, from: m[2] });
+    }
+    return out;
+}
+
+/** 收集模块导出的名字（含 export type / interface） */
+function exportsOf(src) {
+    const set = new Set();
+    const re = /export\s+(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(?:class|function|const|let|var|enum|interface|type)\s+([A-Za-z_$][\w$]*)/g;
+    let m;
+    while ((m = re.exec(src)) !== null) set.add(m[1]);
+    // export { a, b }
+    const re2 = /export\s+\{([^}]*)\}/g;
+    while ((m = re2.exec(src)) !== null) {
+        for (const part of m[1].split(',')) {
+            const n = part.trim().split(/\s+as\s+/);
+            const name = (n[1] || n[0] || '').trim();
+            if (/^[^\s,{}()]+$/.test(name)) set.add(name);
+        }
+    }
+    return set;
+}
+
+/**
+ * @param {string} root        仓库根
+ * @param {string} entry       入口相对路径，其所在目录为扫描范围
+ * @param {string} bundlePath  打包产物
+ * @returns {string[]} 问题描述，空数组表示通过
+ */
+export function guardBundle(root, entry, bundlePath) {
+    const dir = dirname(resolve(root, entry));
+    const files = sources(dir);
+    const bundle = readFileSync(bundlePath, 'utf8');
+    const problems = [];
+    const exportCache = new Map();
+
+    const exportsFor = (file) => {
+        if (!exportCache.has(file)) exportCache.set(file, exportsOf(readFileSync(file, 'utf8')));
+        return exportCache.get(file);
+    };
+
+    for (const f of files) {
+        const src = readFileSync(f, 'utf8');
+        for (const imp of namedImports(src)) {
+            // 只核对相对路径的同项目模块；'cc' 由别名机制处理，'*.json' 无具名导出
+            if (!imp.from.startsWith('.')) continue;
+            if (imp.from.endsWith('.json')) continue;
+            let target = resolve(dirname(f), imp.from);
+            if (!existsSync(target) && existsSync(target + '.ts')) target += '.ts';
+            if (!existsSync(target)) {
+                problems.push(`${rel(root, f)} 引入了不存在的模块 '${imp.from}'`);
+                continue;
+            }
+            if (!target.endsWith('.ts')) continue;
+            const ex = exportsFor(target);
+            for (const n of imp.names) {
+                if (!ex.has(n.imported)) {
+                    problems.push(`${rel(root, f)} 从 '${imp.from}' 引入了 ${n.imported}，但该模块并未导出这个名字`);
+                    continue;
+                }
+                // 仅当名字被当作值导入时，才要求它出现在产物里（纯类型导入会被擦除）
+                const valueUse = new RegExp(`(?<![\\w$.])${n.local}\\s*[(<]|new\\s+${n.local}\\b|(?<![\\w$.])${n.local}\\.(?!\\s*$)`);
+                if (!valueUse.test(src)) continue;
+                const defined = new RegExp(`(?:class|function|var|let|const)\\s+${n.local}\\d*\\b`).test(bundle);
+                if (!defined) {
+                    problems.push(`${rel(root, f)} 使用了 ${n.local}（来自 ${imp.from}），但它没进入打包产物`);
+                }
+            }
+        }
+    }
+    return problems;
+}
+
+const rel = (root, p) => p.replace(root + '/', '');
+
+/** 断言：发现问题即抛错，使构建失败 */
+export function assertBundle(root, entry, bundlePath) {
+    const problems = guardBundle(root, entry, bundlePath);
+    if (problems.length) {
+        const e = new Error('产物自检未通过：\n  · ' + problems.join('\n  · '));
+        e.problems = problems;
+        throw e;
+    }
+    return true;
+}
