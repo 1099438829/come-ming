@@ -8,15 +8,21 @@
   },
   "type": "3d",
   "main": "",
-  "dependencies": {},
   "devDependencies": {
     "@cocos/creator-types": "^3.8.8",
-    "typescript": "~5.4.5"
+    "typescript": "~5.4.5",
+    "esbuild": "^0.25.0",
+    "jsdom": "^25.0.0"
   },
   "scripts": {
     "gen:project": "node tools/gen-project.mjs",
     "validate:config": "node tools/validate-config.mjs",
-    "check": "tsc -p tsconfig.typecheck.json && node tools/validate-config.mjs",
-    "check:types": "tsc -p tsconfig.typecheck.json"
+    "check:types": "tsc -p tsconfig.typecheck.json",
+    "check": "tsc -p tsconfig.typecheck.json && node tools/validate-config.mjs && node tools/run-smoke.mjs",
+    "preview": "npm run preview:build && node tools/preview-server.mjs",
+    "preview:build": "node tools/build-preview.mjs",
+    "preview:serve": "node tools/preview-server.mjs",
+    "preview:test": "node tools/run-smoke.mjs",
+    "preview:verify": "node tools/build-preview.mjs && node tools/dom-check.mjs"
   }
 }

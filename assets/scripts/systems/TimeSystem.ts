@@ -75,11 +75,18 @@ export class TimeSystem {
         for (let i = 0; i < n; i++) this._advanceHour();
     }
 
-    /** 直接推进到次日清晨 */
+    /**
+     * 直接推进到次日清晨。
+     * 若当前正好在清晨时刻，先推进一小时，保证「守到天明」必然带来时间流动；
+     * 并加上限保护，避免配置异常时死循环。
+     */
     public skipToNextMorning(): void {
         const st = this._ctx.state;
         const b = this._ctx.cfg.balance.time;
-        while (st.time.hour !== b.dayStartHour) this._advanceHour();
+        if (st.time.hour === b.dayStartHour) this._advanceHour();
+        let guard = 0;
+        const limit = b.hoursPerDay + 2;
+        while (st.time.hour !== b.dayStartHour && guard++ < limit) this._advanceHour();
     }
 
     public setScale(scale: number): void {

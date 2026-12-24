@@ -13,7 +13,7 @@
  * 用法：npm run validate:config    （退出码非 0 表示有错误）
  * ---------------------------------------------------------------------------
  */
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -430,6 +430,24 @@ for (const e of cfg.endings.endings) {
     for (const s of a.sfx || []) {
         if (typeof s.dur !== 'number' || s.dur <= 0) err(`audio.sfx.${s.id}：dur 非法`);
         if (typeof s.gain !== 'number' || s.gain < 0) err(`audio.sfx.${s.id}：gain 非法`);
+    }
+}
+
+/* ------------------------------------- assets 下不得有编译产物 .js */
+
+{
+    const stray = [];
+    const scan = (dir) => {
+        for (const name of readdirSync(dir)) {
+            const full = join(dir, name);
+            if (name.endsWith('.js') || name.endsWith('.js.map')) stray.push(full.slice(ROOT.length + 1));
+            if (statSync(full).isDirectory()) scan(full);
+        }
+    };
+    scan(join(ROOT, 'assets'));
+    if (stray.length > 0) {
+        err(`assets/ 下存在 ${stray.length} 个 TypeScript 编译产物（会与 .ts 重复注册同名类）：`
+            + stray.slice(0, 3).join('、') + (stray.length > 3 ? ' 等' : '') + '。请删除。');
     }
 }
 

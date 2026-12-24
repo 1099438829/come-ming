@@ -13,15 +13,38 @@
 ## 一、快速开始
 
 ```bash
-npm install            # 安装类型定义与 tsc（仅开发期，不参与构建）
+npm install            # 安装类型定义、tsc、esbuild、jsdom（仅开发期，不参与构建）
 npm run gen:project    # 生成确定性 .meta 与 assets/scenes/Main.scene
-npm run check          # tsc 类型检查 + 配置表一致性校验
+npm run check          # 类型检查 + 配置表校验 + 逻辑冒烟测试
+npm run preview        # 浏览器里直接玩逻辑预览（见下）
 ```
 
 然后用 Cocos Creator 3.8.8 打开本目录，打开场景 `assets/scenes/Main.scene`，点击预览。
 
 > 场景缺失也可直接运行：`boot/AutoBoot.ts` 是 importAsPlugin 插件脚本，
 > 检测到场景里没有 `GameBootstrap` 时会在运行时自动搭建相机、世界根与画布。
+
+---
+
+## 一点五、浏览器逻辑预览（无需安装 Cocos Creator）
+
+```bash
+npm run preview        # 构建并在 http://localhost:5173 起服务
+npm run preview:test   # 无界面冒烟测试：在 Node 中跑真实系统，27 项断言
+npm run preview:verify # 在 jsdom 中真实执行浏览器包并模拟点击，25 项断言
+```
+
+`preview/` 把工程里**真实的 `core/` 与 `systems/` 代码**连同 18 张配置表一起打包进浏览器
+（`esbuild` 把 `cc` 别名到 `preview/cc-shim.ts`，因为 `systems/` 与 `data/` 本身零引擎依赖）。
+因此预览中的时间推进、资源结算、流民收留、营造队列、科技研制、乡勇编练、弹药扣减、
+事件抽取与分支、任务进度、袭扰调度与守城结算、四结局判定，全部是游戏本体逻辑，
+界面上的每一句文案都来自 `locale.zh.json`，每一个数值都来自配置表。
+
+预览**不含** 3D 画面：地形与低模建筑、自建导航面、NPC 状态机与即时战斗的表现层
+必须由 Cocos Creator 3.8.8 打开工程后预览。预览中守城以 `BattleSystem.autoResolve()`
+结算，而非 3D 即时战斗。
+
+`preview/` 仅供开发期验证，不参与小游戏构建（构建入口始终是 `assets/scenes/Main.scene`）。
 
 ---
 
@@ -154,7 +177,20 @@ assets/
 
 ---
 
-## 四、扩展方式
+## 四、校验体系
+
+| 命令 | 作用 |
+|---|---|
+| `npm run check:types` | `tsc` 对 `assets/scripts` 全量类型检查（`@cocos/creator-types@3.8.8`） |
+| `npm run validate:config` | 18 张表的交叉引用、地图越界、效果与条件类型、文案键完整性、硬性规则自检 |
+| `npm run preview:test` | Node 中启动真实系统模拟一局，27 项断言：营造/研制/编练耗时、弹药单调不增、拒绝正向补给、事件与袭扰触发、四结局可求值、存档往返 |
+| `npm run preview:verify` | jsdom 中执行浏览器包并模拟点击，25 项断言：各页签、时间推进、事件弹窗、守城提示、弹药常驻、存读档、重开 |
+
+`npm run check` 串起前三项，任一失败即退出码非零。
+
+---
+
+## 五、扩展方式
 
 - **改数值**：直接改 `assets/resources/config/*.json`，无需动代码。
 - **加事件**：在 `events.json` 追加一项，用 `conditions` / `choices[].effects` 表达逻辑；
@@ -169,7 +205,7 @@ assets/
 
 ---
 
-## 五、性能与包体
+## 六、性能与包体
 
 - 三档画质（`balance.performance.qualityLevels`）：像素比、视距、阴影、同屏代理数、LOD 偏置、粒子比例
 - `PerfManager` 采样平均帧率自动升降档；`Platform.applyRenderScale` 限制物理像素画布尺寸
@@ -180,7 +216,7 @@ assets/
 
 ---
 
-## 六、操作
+## 七、操作
 
 | 操作 | 效果 |
 |---|---|
