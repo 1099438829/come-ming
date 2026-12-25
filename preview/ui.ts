@@ -23,7 +23,7 @@ import { GameView, buildIcon } from './gfx/GameView';
 import { MenuItem } from './gfx/MapMenu';
 import { iconSVG, hasIcon } from './gfx/Icons';
 
-type Panel = 'none' | 'build' | 'tech' | 'military' | 'people' | 'squad' | 'ending' | 'log';
+type Panel = 'none' | 'status' | 'build' | 'tech' | 'military' | 'people' | 'squad' | 'ending' | 'log';
 
 const esc = (s: unknown): string => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 const ic = (name: string, px = 22): string => iconSVG(hasIcon(name) ? name : 'info', px);
@@ -59,15 +59,15 @@ export class PreviewUI {
   <canvas id="cv"></canvas>
 
   <header class="hud-top">
-    <div class="tl">
+    <button class="tl" data-act="panel" data-a="status" title="寨中属性">
       <span class="seal">明</span>
       <div class="t1"><b id="campName">破山寨</b><i id="clock">—</i></div>
-    </div>
-    <div class="ammo-box" id="ammo"></div>
+      <s class="tmore"></s>
+    </button>
+    <div class="hud-right" id="ammo"></div>
   </header>
 
   <div class="res-bar" id="resbar"></div>
-  <div class="stat-bar" id="statbar"></div>
   <div class="alert-bar" id="alertbar"></div>
 
   <div class="side-ctrl" id="sidectrl"></div>
@@ -414,48 +414,177 @@ export class PreviewUI {
         const st = c.state;
         const night = t.isNight;
         (document.getElementById('campName') as HTMLElement).textContent = st.campName;
+        // 时辰只留数字与一枚昼夜图标，尽量少占一行
         document.getElementById('clock')!.innerHTML =
-            `${esc(t.eraName)}${t.reignYear}年 · ${esc(t.seasonName)} · 第${st.time.day}日
-             <em class="${night ? 'night' : ''}">${esc(t.hourText)}${night ? ' 夜' : ''}</em>`;
+            `${esc(t.eraName)}${t.reignYear}年·${esc(t.seasonName)}·${st.time.day}日` +
+            `<em class="${night ? 'night' : ''}">${ic(night ? 'moon' : 'sun', 9)}${esc(t.hourText)}</em>`;
 
         const s = c.systems.ammo;
         const left = s.totalLeft();
         const total = s.totalCarried();
         const ratio = total > 0 ? left / total : 0;
-        const pools = s.list().map((p) =>
-            `<span class="${p.left <= 0 ? 'gone' : ''}">${esc(p.name)}<b>${p.left}</b></span>`).join('');
         // 枪声（noise）是 specials 表里的特殊资源：开枪即涨，涨则引敌，必须常驻可见
         const noise = Math.round(st.noise || 0);
         const noiseLevel = noise >= 60 ? '敌军云集' : noise >= 30 ? '山谷皆闻' : noise > 0 ? '隐隐可闻' : '寂静';
+        // 顶部只留两个小签：弹药与枪声。各枪种余量与说明收进「寨中属性」面板。
         document.getElementById('ammo')!.innerHTML =
-            `<div class="ab-h">${ic('ammo', 12)} 全局弹药 · 不可再生</div>
-             <div class="ab-n"><b>${left}</b><i>/${total}</i></div>
-             <div class="ab-bar"><div style="width:${Math.max(0, Math.min(100, ratio * 100))}%"></div></div>
-             <div class="ab-p">${pools}</div>
-             <div class="noise ${noise >= 30 ? 'hot' : ''}">${ic('warn', 11)} 枪声 <b>${noise}</b><i>${noiseLevel}</i></div>`;
+            `<button class="chip ammo-chip ${left <= 0 ? 'gone' : ''}" data-act="panel" data-a="status"
+                 title="全局弹药 · 不可再生">
+                ${ic('ammo', 14)}<b>${left}</b><i>/${total}</i>
+                <s class="abar"><s style="width:${Math.max(0, Math.min(100, ratio * 100))}%"></s></s>
+             </button>
+             <button class="chip noise-chip ${noise >= 30 ? 'hot' : ''}" data-act="panel" data-a="status"
+                 title="枪声 · ${noiseLevel}">${ic('noise', 13)}<b>${noise}</b></button>`;
     }
 
+    /**
+     * 顶部物资图标条。
+     *
+     * 只有图标与数字，不带名称与增减文字，各自独立字形，一眼可辨；
+     * 增减以左下角升/降小三角与颜色表示，详情一律收进「寨中属性」面板。
+     */
     private _renderRes(): void {
         const c = this._game.ctx;
         const s = c.systems.resource;
         const st = c.state;
         const resIcon: { [k: string]: string } = {
-            grain: 'ration', water: 'well', wood: 'build', iron: 'smith', herb: 'heal', pop: 'people',
+            grain: 'grain', water: 'water', wood: 'wood', iron: 'iron', herb: 'herb',
         };
-        const items = c.cfg.resources.resources.filter((r) => r.id !== 'morale').map((r) => {
+        const cell = (icon: string, val: string, cls: string, tip: string, bar?: number): string =>
+            `<button class="rc ${cls}" data-act="panel" data-a="status" title="${esc(tip)}">
+                ${ic(icon, 15)}<b>${val}</b>${bar === undefined ? '' : `<s class="rbar"><s style="width:${Math.max(0, Math.min(100, bar))}%"></s></s>`}
+             </button>`;
+
+        const items = c.cfg.resources.resources.filter((r) => resIcon[r.id]).map((r) => {
             const v = s.get(r.id);
             const rate = s.rateOf(r.id);
             const cls = v <= 0 ? 'zero' : (rate < 0 ? 'down' : 'up');
-            return `<div class="ri ${cls}">${ic(resIcon[r.id] || 'star', 13)}<span>${esc(r.name)}</span><b>${Math.floor(v)}</b><i>${rate >= 0 ? '+' : ''}${rate.toFixed(1)}</i></div>`;
+            return cell(resIcon[r.id], String(Math.floor(v)), cls,
+                `${r.name} ${Math.floor(v)}　每时辰 ${rate >= 0 ? '+' : ''}${rate.toFixed(1)}`);
         }).join('');
-        const renown = c.systems.renown;
-        document.getElementById('resbar')!.innerHTML = items;
-        document.getElementById('statbar')!.innerHTML =
-            `<span>${ic('people', 12)} 人口 <b>${st.population.total}</b>/<i>${c.systems.population.capacity()}</i></span>
-             <span>${ic('morale', 12)} 士气 <b>${Math.round(st.morale)}</b></span>
-             <span>${ic('renown', 12)} 声望 <b>${Math.round(st.renown)}</b> <i>${esc(renown.levelName())}</i></span>
-             <span>${ic('shield', 12)} 乡勇 <b>${st.population.soldiers}</b></span>
-             <span>${ic('scout', 12)} 视野 <b>${this._renderer.proj.levelName()}</b> ${Math.round(this._renderer.fog.exploredRatio * 100)}%</span>`;
+
+        const popCap = c.systems.population.capacity();
+        const morale = Math.round(st.morale);
+        const renown = Math.round(st.renown);
+        const stats = [
+            cell('pop', `${st.population.total}`, st.population.total >= popCap ? 'down' : 'up',
+                `人口 ${st.population.total}/${popCap}`, (st.population.total / Math.max(1, popCap)) * 100),
+            cell('soldier', `${st.population.soldiers}`, st.population.soldiers > 0 ? 'up' : 'zero',
+                `乡勇 ${st.population.soldiers} 人`),
+            cell('morale', `${morale}`, morale < 25 ? 'zero' : (morale < 50 ? 'down' : 'up'),
+                `士气 ${morale}`, morale),
+            cell('renown', `${renown}`, 'up',
+                `声望 ${renown}　${c.systems.renown.levelName()}`),
+        ].join('');
+
+        document.getElementById('resbar')!.innerHTML = items + `<span class="rsep"></span>` + stats;
+    }
+
+    /**
+     * 寨中属性面板。
+     *
+     * 顶部只留图标与数字，名称、上限、增减速率、枪种余量、名分、形势等明细
+     * 一律收在这里，点开寨名牌、任一物资图标或指令盘的「属性」即可查看。
+     */
+    private _statusPanel(): string {
+        const c = this._game.ctx;
+        const s = c.systems;
+        const st = c.state;
+        const t = s.time;
+
+        /* 一、钱粮物资：名称 · 现有/上限 · 每时辰增减 */
+        const resIcon: { [k: string]: string } = {
+            grain: 'grain', water: 'water', wood: 'wood', iron: 'iron', herb: 'herb', pop: 'pop', morale: 'morale',
+        };
+        const resRows = c.cfg.resources.resources.map((r) => {
+            const v = s.resource.get(r.id);
+            const cap = r.id === 'pop' ? s.population.capacity() : s.resource.capOf(r.id);
+            const rate = s.resource.rateOf(r.id);
+            const pct = cap > 0 ? Math.max(0, Math.min(100, (v / cap) * 100)) : 0;
+            const cls = v <= 0 ? 'zero' : (rate < 0 ? 'down' : 'up');
+            return `<div class="srow ${cls}">
+                <span class="si">${ic(resIcon[r.id] || 'star', 16)}</span>
+                <b>${esc(r.name)}</b>
+                <em>${Math.floor(v)}<i>/${cap}</i></em>
+                <u class="rate ${rate < 0 ? 'neg' : ''}">${rate >= 0 ? '+' : ''}${rate.toFixed(1)}</u>
+                <div class="sbar"><div style="width:${pct}%"></div></div>
+            </div>`;
+        }).join('');
+
+        /* 二、人丁与武备 */
+        const popCap = s.population.capacity();
+        const ration = s.resource.ration;
+        const pplRows = [
+            ['pop', '人口', `${st.population.total}`, `上限 ${popCap}　可劳 ${s.population.ableFree}`],
+            ['soldier', '乡勇', `${st.population.soldiers}`, s.military.totalUnits > 0 ? `成军 ${s.military.totalUnits} 人` : '尚未成军'],
+            ['refugee', '在途流民', `${st.population.pendingRefugees || 0}`, st.population.pendingRefugees ? '将至寨门' : '无人来投'],
+            ['morale', '士气', `${Math.round(st.morale)}`, st.morale >= 70 ? '用命' : st.morale >= 40 ? '安堵' : st.morale >= 20 ? '浮动' : '溃散在即'],
+            ['ration', '口粮配给', `${esc(ration ? ration.name : '—')}`, ration ? esc(ration.desc || '') : ''],
+        ].map((r) => `<div class="srow plain">
+                <span class="si">${ic(String(r[0]), 16)}</span><b>${esc(String(r[1]))}</b>
+                <em>${esc(String(r[2]))}</em><u>${esc(String(r[3]))}</u></div>`).join('');
+
+        /* 三、火器：弹药是全局的，不可再生 */
+        const left = s.ammo.totalLeft();
+        const total = s.ammo.totalCarried();
+        const noise = Math.round(st.noise || 0);
+        const noiseLevel = noise >= 60 ? '敌军云集' : noise >= 30 ? '山谷皆闻' : noise > 0 ? '隐隐可闻' : '寂静';
+        const ammoRows = s.ammo.list().map((p) => {
+            const pct = p.total > 0 ? (p.left / p.total) * 100 : 0;
+            return `<div class="srow ${p.left <= 0 ? 'zero' : 'up'}">
+                <span class="si">${ic('ammo', 16)}</span><b>${esc(p.name)}</b>
+                <em>${p.left}<i>/${p.total}</i></em>
+                <u>${p.left <= 0 ? '已尽' : '可用'}</u>
+                <div class="sbar"><div style="width:${Math.max(0, Math.min(100, pct))}%"></div></div>
+            </div>`;
+        }).join('');
+
+        /* 四、名望与形势 */
+        const renown = s.renown;
+        const b = st.battle;
+        const nextRaid = b.active ? `正在攻城 · ${b.waveName}`
+            : b.warningHoursLeft > 0 ? `约 ${Math.ceil(b.warningHoursLeft)} 时辰后`
+            : `第 ${st.time.day} 日 · 尚无警讯`;
+        const worldRows = [
+            ['renown', '声望', `${Math.round(st.renown)}`, `${renown.levelName()}　${renown.levelDesc()}`],
+            ['hour', '时辰', `${esc(t.eraName)}${t.reignYear}年`, `${esc(t.seasonName)}　第${st.time.day}日 ${esc(t.hourText)}${t.isNight ? ' 夜' : ''}`],
+            ['scout', '视野', `${this._renderer.proj.levelName()}`, `已探明 ${Math.round(this._renderer.fog.exploredRatio * 100)}%`],
+            ['warn', '敌情', b.active ? '临城' : (b.warningHoursLeft > 0 ? '将至' : '暂安'), nextRaid],
+        ].map((r) => `<div class="srow plain">
+                <span class="si">${ic(String(r[0]), 16)}</span><b>${esc(String(r[1]))}</b>
+                <em>${esc(String(r[2]))}</em><u>${esc(String(r[3]))}</u></div>`).join('');
+
+        return `
+        <div class="banner stat-head">
+            <div>${ic('camp', 22)}<span><b>${esc(st.campName)}</b><i>${esc(t.eraName)}${t.reignYear}年 · ${esc(t.seasonName)} · 第${st.time.day}日</i></span></div>
+            <button data-act="closePanel">${ic('close', 13)}收起</button>
+        </div>
+
+        <div class="sub">${ic('granary', 13)} 钱粮物资 <i class="hint">每时辰增减标在右侧</i></div>
+        <div class="slist">${resRows}</div>
+
+        <div class="sub">${ic('pop', 13)} 人丁与武备</div>
+        <div class="slist">${pplRows}</div>
+
+        <div class="sub">${ic('ammo', 13)} 火器 <i class="hint">穿越带来多少就是多少，不可再生</i></div>
+        <div class="slist">${ammoRows}
+            <div class="srow ${left <= 0 ? 'zero' : 'up'}">
+                <span class="si">${ic('ammo', 16)}</span><b>全局弹药</b>
+                <em>${left}<i>/${total}</i></em><u>${left <= 0 ? '已尽，枪只能当棍使' : '共用一个总数'}</u>
+                <div class="sbar hot"><div style="width:${total > 0 ? Math.max(0, Math.min(100, (left / total) * 100)) : 0}%"></div></div>
+            </div>
+            <div class="srow plain ${noise >= 30 ? 'zero' : ''}">
+                <span class="si">${ic('noise', 16)}</span><b>枪声</b>
+                <em>${noise}</em><u>${noiseLevel}　开枪即涨，涨则引敌</u></div>
+        </div>
+
+        <div class="sub">${ic('renown', 13)} 名望与形势</div>
+        <div class="slist">${worldRows}</div>
+
+        <div class="sub">${ic('ration', 13)} 口粮配给</div>
+        <div class="btns">${s.resource.listRations().map((r) =>
+            `<button data-act="ration" data-a="${esc(r.id)}" class="${st.ration === r.id ? 'on' : ''}">${esc(r.name)}<i>${esc(r.desc || '')}</i></button>`).join('')}</div>
+        `;
     }
 
     private _renderAlert(): void {
@@ -494,6 +623,7 @@ export class PreviewUI {
         const c = this._game.ctx;
         const st = c.state;
         const entries: { id: Panel; icon: string; name: string; badge?: string }[] = [
+            { id: 'status', icon: 'status', name: '属性' },
             { id: 'build', icon: 'build', name: '营造', badge: st.buildQueue.length ? String(st.buildQueue.length) : '' },
             { id: 'tech', icon: 'tech', name: '科技', badge: c.state.research ? '研' : '' },
             { id: 'military', icon: 'sword', name: '军械' },
@@ -575,7 +705,10 @@ export class PreviewUI {
         let icon = 'info';
         let body = '';
 
-        if (this._panel === 'build') {
+        if (this._panel === 'status') {
+            title = '寨中属性'; icon = 'status';
+            body = this._statusPanel();
+        } else if (this._panel === 'build') {
             title = '营造'; icon = 'build';
             const queue = st.buildQueue.length
                 ? `<div class="sub">${ic('hour', 13)} 营造中</div><div class="tiles">` + st.buildQueue.map((q) => {
@@ -673,7 +806,7 @@ export class PreviewUI {
             }).filter((x) => x).join('');
             body = `<div class="banner"><div>${ic('people', 20)}<span><b>人口 ${st.population.total}（丁壮 ${st.population.able}）　上限 ${s.population.capacity()}</b><i>流民来投，寨中方有人烟</i></span></div>
                     <button data-act="refugee">${ic('refugee', 15)}招抚流民</button></div>`
-                + `<div class="sub">${ic('ration', 13)} 口粮配给</div><div class="btns">${rations}</div>`
+                + `<div class="sub">${ic('ration', 13)} 口粮配给 <i class="hint">亦在「属性」面板中</i></div><div class="btns">${rations}</div>`
                 + `<div class="sub">${ic('talk', 13)} 寨中人物（点卡片即交谈）</div><div class="tiles">${npcs}</div>`
                 + (quests ? `<div class="sub">${ic('quest', 13)} 任务</div>${quests}` : '');
 

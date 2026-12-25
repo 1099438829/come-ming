@@ -181,10 +181,21 @@ t('人物与部队在场', scene.units.length > 5, `${scene.units.length} 个`);
 t('地形高度场已生成', !!ui.renderer.terrain && isFinite(ui.renderer.terrain.heightAt(0, 0)));
 t('战争迷雾已启用', ui.renderer.fog.enabled && ui.renderer.fog.exploredRatio > 0,
     `已探明 ${(ui.renderer.fog.exploredRatio * 100).toFixed(1)}%`);
-t('弹药计数常驻界面', /全局弹药/.test(doc.getElementById('ammo').textContent),
+t('弹药计数常驻界面', doc.querySelectorAll('#ammo .ammo-chip b').length === 1
+        && doc.querySelector('#ammo .ammo-chip b').textContent === String(game.ctx.systems.ammo.totalLeft()),
     `${game.ctx.systems.ammo.totalLeft()}/${game.ctx.systems.ammo.totalCarried()}`);
-t('资源条显示六项资源', doc.querySelectorAll('#resbar .ri').length === 6,
-    `${doc.querySelectorAll('#resbar .ri').length} 项`);
+t('资源收成图标而非文字', doc.querySelectorAll('#resbar .rc').length === 9
+        && !/粮食|木料|铁矿|草药/.test(doc.getElementById('resbar').textContent),
+    `${doc.querySelectorAll('#resbar .rc').length} 枚图标，条内无资源名文字`);
+t('资源图标各有其形', (() => {
+        const names = [...doc.querySelectorAll('#resbar .rc svg')].length;
+        const shapes = new Set([...doc.querySelectorAll('#resbar .rc svg')]
+            .map((el) => [...el.querySelectorAll('path,rect,circle')].map((n) => n.getAttribute('d') || n.getAttribute('x')).join('|')));
+        return names === 9 && shapes.size === 9;
+    })(), `${new Set([...doc.querySelectorAll('#resbar .rc svg')].map((el) => el.innerHTML)).size} 种字形`);
+t('顶部不再铺开整行属性文字', !doc.getElementById('statbar')
+        && doc.querySelectorAll('.hud-top .ammo-box').length === 0,
+    '属性文字已收进面板');
 
 /* ------------------------------------------------ 地图即界面：浮标牌 */
 
@@ -383,6 +394,56 @@ t('读档还原资源', game.ctx.state.resources['grain'] > 1, `粮 ${Math.floor
 t('读档还原弹药', game.ctx.systems.ammo.totalLeft() === ammoSaved, `${game.ctx.systems.ammo.totalLeft()}/${ammoSaved}`);
 t('读档后地图重建', ui.renderer.scene.buildings.length >= 4, `${ui.renderer.scene.buildings.length} 栋`);
 
+/* ------------------------------------------------ 紧凑顶栏与属性面板 */
+ui.render();
+const hudText = (doc.querySelector('.hud-top').textContent + doc.getElementById('resbar').textContent).replace(/\s/g, '');
+const hudTextLen = hudText.length;
+// 目标是「一眼看懂但不占地」：顶栏不得出现任何物资名、属性名与说明词
+const hudBanned = ['粮食', '水源', '木料', '铁矿', '草药', '人口', '士气', '声望', '乡勇', '视野', '全局弹药', '枪声', '不可再生'];
+const leaked = hudBanned.filter((w) => hudText.includes(w));
+t('顶栏不出现物资与属性名称', leaked.length === 0, leaked.length ? leaked.join(' ') : `顶栏仅 ${hudTextLen} 字，且皆为数字与年号`);
+t('顶栏文字已收束', hudTextLen <= 44, `顶栏可见文字 ${hudTextLen} 字（其中数字 ${(hudText.match(/\d/g) || []).length} 个）`);
+t('顶栏只有两排', !doc.getElementById('statbar') && doc.querySelectorAll('.res-bar .rc').length === 9,
+    '寨名牌+两枚小签 / 一排九枚图标');
+
+// 点寨名牌打开属性面板
+const clickEl = (el) => { if (!el) return false; el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); return true; };
+clickEl(doc.querySelector('.hud-top .tl'));
+ui.render();
+const sheetText = doc.getElementById('sheet').textContent;
+t('点寨名牌打开属性面板', /寨中属性/.test(sheetText), sheetText.slice(0, 24).replace(/\s/g, ''));
+t('属性面板列出钱粮物资', ['粮食', '水源', '木料', '铁矿', '草药'].every((n) => sheetText.includes(n)),
+    ['粮食', '水源', '木料', '铁矿', '草药'].filter((n) => sheetText.includes(n)).join(' '));
+t('属性面板显示上限与每时辰增减', /每时辰/.test(sheetText) && /\/\d/.test(sheetText),
+    (sheetText.match(/[+-]\d+\.\d/g) || []).slice(0, 4).join(' '));
+t('属性面板含人丁与武备', /乡勇/.test(sheetText) && /口粮配给/.test(sheetText),
+    `${game.ctx.state.population.soldiers} 乡勇`);
+t('属性面板含火器与枪声', /全局弹药/.test(sheetText) && /枪声/.test(sheetText)
+        && game.ctx.systems.ammo.list().every((p) => sheetText.includes(p.name)),
+    `${game.ctx.systems.ammo.list().length} 种枪弹在列`);
+t('属性面板含名望与形势', /声望/.test(sheetText) && /视野/.test(sheetText) && /敌情/.test(sheetText),
+    (sheetText.match(/(已探明\s*\d+%)/) || ['—'])[0]);
+// 点物资图标同样能打开
+click('[data-act="closePanel"]');
+ui.render();
+t('面板可收起', !/寨中属性/.test(doc.getElementById('sheet').textContent));
+clickEl(doc.querySelector('#resbar .rc'));
+ui.render();
+t('点物资图标亦能打开属性面板', /寨中属性/.test(doc.getElementById('sheet').textContent));
+clickEl(doc.querySelector('#ammo .noise-chip'));
+ui.render();
+click('[data-act="closePanel"]');
+ui.render();
+clickEl(doc.querySelector('#ammo .noise-chip'));
+ui.render();
+t('点枪声小签亦能打开属性面板', /火器/.test(doc.getElementById('sheet').textContent));
+// 面板为开合式：再点一次同一入口即收起
+clickEl(doc.querySelector('#ammo .noise-chip'));
+ui.render();
+t('再点同一入口即收起属性面板', !/寨中属性/.test(doc.getElementById('sheet').textContent));
+click('[data-act="closePanel"]');
+ui.render();
+
 /* -------------------------------------------------------------- 重开 */
 
 const dayBefore = game.ctx.state.time.day;
@@ -396,7 +457,7 @@ t('重开重置弹药', game.ctx.systems.ammo.totalLeft() === game.ctx.systems.a
     `${game.ctx.systems.ammo.totalLeft()}/${game.ctx.systems.ammo.totalCarried()}`);
 t('重开清空行军命令与菜单', ui.view.marchOrders.length === 0 && !ui.renderer.menu.isOpen);
 t('重开后地图重建', ui.renderer.scene.buildings.length >= 4, `${ui.renderer.scene.buildings.length} 栋`);
-t('界面时钟同步到第 1 日', /第1日/.test(doc.getElementById('clock').textContent),
+t('界面时钟同步到第 1 日', /崇祯1年·冬·1日/.test(doc.getElementById('clock').textContent.replace(/\s+/g, '')),
     doc.getElementById('clock').textContent.replace(/\s+/g, ' ').trim());
 
 /* -------------------------------------------- 模型对齐：models.json 是唯一依据 */
@@ -637,8 +698,8 @@ void stateBefore;
 
 /* ------------------------------------------------ 枪声、任务链与好感层级 */
 
-t('枪声常驻可见', /枪声/.test(doc.getElementById('ammo').textContent),
-    (doc.getElementById('ammo').textContent.match(/枪声\s*\d+/) || ['无'])[0]);
+t('枪声常驻可见', doc.querySelectorAll('#ammo .noise-chip b').length === 1,
+    `枪声 ${(doc.querySelector('#ammo .noise-chip b') || {}).textContent || '无'}`);
 t('枪声按 specials 表命名', (game.ctx.cfg.resources.specials || []).some((x) => x.id === 'noise' && x.name === '枪声'));
 click('[data-act="panel"][data-a="people"]'); await wait(20); frames(1);
 const pplSheet = doc.getElementById('sheet');
