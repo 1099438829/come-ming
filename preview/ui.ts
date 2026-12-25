@@ -19,7 +19,6 @@
  */
 import { PreviewGame } from './engine';
 import { WorldRenderer, HitResult } from './gfx/WorldRenderer';
-import { solveHud, estimate, HudItem, HudResult } from './gfx/HudLayout';
 import { GameView, buildIcon } from './gfx/GameView';
 import { MenuItem } from './gfx/MapMenu';
 import { iconSVG, hasIcon } from './gfx/Icons';
@@ -41,7 +40,6 @@ export class PreviewUI {
     private _confirmNewT = 0;
     private _toastSeq = 0;
     private _buildVer = '';
-    private _hud: HudResult | null = null;
 
     constructor(root: HTMLElement, game: PreviewGame) {
         this._root = root;
@@ -74,7 +72,6 @@ export class PreviewUI {
 
   <div class="side-ctrl" id="sidectrl"></div>
   <div class="zoom-ctrl" id="zoomctrl"></div>
-  <div class="zoom-ctrl util-ctrl" id="zoomutil"></div>
 
   <div class="order-hint" id="orderhint"></div>
   <div class="tactics" id="tactics"></div>
@@ -88,9 +85,8 @@ export class PreviewUI {
   <div class="modal" id="modal"></div>
   <div class="ending" id="ending"></div>
   <div class="help" id="help"></div>
+  <div class="ver" id="ver"></div>
 </div>`;
-        // 版本号不再单独占一角（原 .ver 与时间条相压），改挂在根节点属性与帮助面板中
-        this._root.setAttribute('data-ver', this._buildVer);
 
         const canvas = document.getElementById('cv') as HTMLCanvasElement;
         this._renderer = new WorldRenderer(canvas);
@@ -121,7 +117,7 @@ export class PreviewUI {
         this._renderer.start();
 
         this._hookEvents();
-        window.addEventListener('resize', () => { this._resize(); });
+        document.getElementById('ver')!.textContent = `图形化构建 ${this._buildVer}`;
         this.render();
     }
 
@@ -135,7 +131,6 @@ export class PreviewUI {
         const w = r && r.width > 1 ? r.width : (window.innerWidth || 390);
         const h = r && r.height > 1 ? r.height : (window.innerHeight || 780);
         this._renderer.resize(Math.max(200, w), Math.max(240, h), dpr);
-        this._applyHud();
     }
 
     private _hookEvents(): void {
@@ -411,7 +406,6 @@ export class PreviewUI {
         this._renderToasts();
         this._renderModal();
         this._renderEnding();
-        this._applyHud();
     }
 
     private _renderTop(): void {
@@ -485,179 +479,6 @@ export class PreviewUI {
 
         document.getElementById('resbar')!.innerHTML = items + `<span class="rsep"></span>` + stats;
     }
-
-    /* ------------------------------------------------------------ 控件排布 */
-
-    /**
-     * 声明当前可见的控件及其期望尺寸。
-     *
-     * 尺寸按内容量推算；浏览器里若已渲染，则取推算值与实测值之大者，
-     * 以免字号、字距差异导致预留不足。jsdom 中无真实排版，即用推算值，
-     * 校验脚本据此验证排布结果，两端走的是同一段代码。
-     */
-    public hudItems(): HudItem[] {
-        const vw = this._stageW();
-        const items: HudItem[] = [];
-        const el = (id: string): HTMLElement | null => document.getElementById(id);
-        const visible = (id: string): boolean => {
-            const e = el(id);
-            if (!e) return false;
-            if (e.classList.contains('on')) return true;
-            return e.innerHTML.trim().length > 0;
-        };
-        const size = (id: string, w: number, h: number): { w: number; h: number } => {
-            const e = el(id);
-            let mw = 0; let mh = 0;
-            if (e && e.getBoundingClientRect) {
-                const r = e.getBoundingClientRect();
-                mw = r && r.width ? r.width : 0;
-                mh = r && r.height ? r.height : 0;
-            }
-            return { w: Math.max(w, Math.ceil(mw)), h: Math.max(h, Math.ceil(mh)) };
-        };
-
-        /* 顶带：寨名牌与小签 / 物资图标条 / 警讯 / 提示 */
-        const top = size('hudtop', 0, 34);
-        items.push({ id: 'hudtop', region: 'top', align: 'left', w: -1, h: Math.max(34, top.h), required: true });
-
-        const icons = document.querySelectorAll('#resbar .rc').length || 9;
-        const iconW = 30; const iconH = 31; const iconGap = 3;
-        const avail = Math.max(iconW, vw - 16);
-        const perRow = Math.max(1, Math.floor((avail + iconGap) / (iconW + iconGap)));
-        const resRows = Math.ceil(icons / perRow);
-        const resW = Math.min(avail, icons * iconW + (icons - 1) * iconGap + (icons > 5 ? 6 : 0));
-        const resSize = size('resbar', resW, resRows * iconH + (resRows - 1) * iconGap);
-        items.push({ id: 'resbar', region: 'top', align: 'left', w: resSize.w, h: resSize.h, required: true });
-
-        const alertEl = el('alertbar');
-        if (alertEl && alertEl.classList.contains('on')) {
-            const a = size('alertbar', Math.min(280, vw - 16), 28);
-            items.push({ id: 'alertbar', region: 'top', align: 'center', w: a.w, h: a.h, required: true });
-        }
-        if (visible('toasts')) {
-            const t = size('toasts', Math.min(280, vw - 16), 44);
-            items.push({ id: 'toasts', region: 'top', align: 'center', w: t.w, h: t.h, required: false });
-        }
-
-        /* 右侧带：视角五件与开关三件 */
-        const zc = document.querySelectorAll('#zoomctrl button').length;
-        if (zc > 0) {
-            const z = size('zoomctrl', 30, zc * 30 + (zc - 1) * 4);
-            items.push({ id: 'zoomctrl', region: 'right', align: 'right', w: z.w, h: z.h, required: true });
-        }
-        const zu = document.querySelectorAll('#zoomutil button').length;
-        if (zu > 0) {
-            const z = size('zoomutil', 30, zu * 30 + (zu - 1) * 4);
-            items.push({ id: 'zoomutil', region: 'right', align: 'right', w: z.w, h: z.h, required: false });
-        }
-
-        /* 底带：指令盘贴底居右（拇指可及），时间推进居左与同行，
-           同排放不下时时间条另起一行在其上；再上依次是提示条、战术盘、信息卡 */
-        const cmdN = document.querySelectorAll('#cluster .cmd-main .cmd').length;
-        const utilN = document.querySelectorAll('#cluster .cmd-util button').length;
-        if (cmdN > 0) {
-            const cols = 4;                                // 指令盘固定四列
-            const rows = Math.ceil(cmdN / cols);
-            const est = estimate(cols, rows, 42, 42, 5);
-            const c = size('cluster', est.w, est.h + (utilN > 0 ? 42 + 6 : 0));
-            items.push({ id: 'cluster', region: 'bottom', align: 'right', w: c.w, h: c.h, required: true });
-        }
-        const timeBtns = document.querySelectorAll('#timebar button').length;
-        if (timeBtns > 0) {
-            const est = estimate(timeBtns, 1, 58, 28, 4);
-            const t = size('timebar', Math.min(est.w, Math.max(110, vw - 150)), est.h);
-            items.push({ id: 'timebar', region: 'bottom', align: 'left', w: t.w, h: t.h, required: true });
-        }
-        const hint = el('orderhint');
-        if (hint && hint.classList.contains('on')) {
-            const h = size('orderhint', Math.min(260, vw - 16), 32);
-            items.push({ id: 'orderhint', region: 'bottom', align: 'center', w: h.w, h: h.h, required: false });
-        }
-        const tac = el('tactics');
-        if (tac && tac.classList.contains('on')) {
-            const n = document.querySelectorAll('#tactics .tac').length;
-            const cols = Math.min(3, Math.max(1, n));
-            const rows = Math.max(1, Math.ceil(n / cols)) + 1;   // 加标题行
-            const est = estimate(cols, rows, 78, 30, 5);
-            const t = size('tactics', Math.min(est.w, vw - 16), est.h);
-            items.push({ id: 'tactics', region: 'bottom', align: 'left', w: t.w, h: t.h, required: false });
-        }
-        const card = el('card');
-        if (card && card.classList.contains('on')) {
-            const c = size('card', vw - 16, 96);
-            items.push({ id: 'card', region: 'bottom', align: 'left', w: Math.min(c.w, vw - 16), h: c.h, required: false });
-        }
-        return items;
-    }
-
-    /**
-     * 底部面板打开时所占的高度——底带须整体抬到其上，否则按钮被面板盖住。
-     *
-     * 但也不能由着面板把地方占尽：那样会把缩放、时间推进等按钮挤掉。
-     * 故先算出「扣掉顶带、底带与中段最小需求后还能给面板多少」，
-     * 把这个上限写回面板的 maxHeight，面板内部自行滚动，按钮一个不丢。
-     */
-    private _reserved(): { top: number; bottom: number } {
-        const sheet = document.getElementById('sheet');
-        let bottom = 0;
-        if (sheet && sheet.classList.contains('on')) {
-            const vh = this._stageH();
-            // 顶带最多约 3 行，底带至少留指令盘与时间条，中段至少留一列视角按钮
-            const keep = 118 + 150 + 96;
-            const cap = Math.max(150, vh - keep);
-            sheet.style.maxHeight = `${Math.round(cap)}px`;
-            const r = sheet.getBoundingClientRect ? sheet.getBoundingClientRect() : null;
-            bottom = r && r.height ? Math.min(Math.ceil(r.height), cap) : Math.min(Math.round(vh * 0.5), cap);
-        }
-        return { top: 0, bottom };
-    }
-
-    private _stageW(): number {
-        const st = this._root.querySelector ? this._root.querySelector('.stage') as HTMLElement | null : null;
-        const r = st && st.getBoundingClientRect ? st.getBoundingClientRect() : null;
-        if (r && r.width > 0) return Math.round(r.width);
-        return window.innerWidth > 0 ? window.innerWidth : 390;
-    }
-
-    private _stageH(): number {
-        const st = this._root.querySelector ? this._root.querySelector('.stage') as HTMLElement | null : null;
-        const r = st && st.getBoundingClientRect ? st.getBoundingClientRect() : null;
-        if (r && r.height > 0) return Math.round(r.height);
-        return window.innerHeight > 0 ? window.innerHeight : 780;
-    }
-
-    /**
-     * 求解并落定控件位置。
-     *
-     * 各按钮组不再各自手调 top/left/bottom/right，而是由 solveHud 统一给出矩形，
-     * 因此不可能互相压；放不下时按「可省」者收起，并把 dropped 记下来供提示。
-     */
-    private _applyHud(): void {
-        const vw = this._stageW();
-        const vh = this._stageH();
-        const reserved = this._reserved();
-        const items = this.hudItems();
-        const res: HudResult = solveHud(vw, vh, items, reserved, 8);
-        this._hud = res;
-        for (const it of items) {
-            const e = document.getElementById(it.id);
-            if (!e) continue;
-            const r = res.rects[it.id];
-            if (!r) { e.style.display = 'none'; continue; }
-            e.style.display = '';
-            e.style.position = 'absolute';
-            e.style.left = `${Math.round(r.x)}px`;
-            e.style.top = `${Math.round(r.y)}px`;
-            e.style.right = 'auto';
-            e.style.bottom = 'auto';
-            e.style.transform = 'none';
-            e.style.width = `${Math.round(r.w)}px`;
-            e.style.height = `${Math.round(r.h)}px`;
-        }
-    }
-
-    /** 最近一次排布结果，供校验与调试查看。 */
-    public get hud(): HudResult | null { return this._hud; }
 
     /**
      * 寨中属性面板。
@@ -786,17 +607,15 @@ export class PreviewUI {
 
     private _renderSideCtrl(): void {
         document.getElementById('sidectrl')!.innerHTML = '';
-        // 视角五件与开关三件分为两组，空间不足时后者可被收起而不影响操作
         document.getElementById('zoomctrl')!.innerHTML =
-            `<button data-act="zoomIn" title="放大">${ic('plus', 16)}</button>
-             <button data-act="zoomOut" title="缩小">${ic('minus', 16)}</button>
-             <button data-act="rotL" title="左旋">${ic('rotate', 16)}</button>
-             <button data-act="rotR" title="右旋">${ic('rotate', 16)}</button>
-             <button data-act="resetCam" title="回中">${ic('home', 16)}</button>`;
-        document.getElementById('zoomutil')!.innerHTML =
-            `<button data-act="toggleFog" class="${this._renderer.fog.enabled ? 'on' : ''}" title="战争迷雾">${ic('fog', 16)}</button>
-             <button data-act="toggleLabels" class="${this._renderer.labels.enabled ? 'on' : ''}" title="名牌">${ic('map', 16)}</button>
-             <button data-act="help" title="玩法">${ic('help', 16)}</button>`;
+            `<button data-act="zoomIn" title="放大">${ic('plus', 17)}</button>
+             <button data-act="zoomOut" title="缩小">${ic('minus', 17)}</button>
+             <button data-act="rotL" title="左旋">${ic('rotate', 17)}</button>
+             <button data-act="rotR" title="右旋">${ic('rotate', 17)}</button>
+             <button data-act="resetCam" title="回中">${ic('home', 17)}</button>
+             <button data-act="toggleFog" class="${this._renderer.fog.enabled ? 'on' : ''}" title="战争迷雾">${ic('fog', 17)}</button>
+             <button data-act="toggleLabels" class="${this._renderer.labels.enabled ? 'on' : ''}" title="名牌">${ic('map', 17)}</button>
+             <button data-act="help" title="玩法">${ic('help', 17)}</button>`;
     }
 
     /** 右下角圆形指令图标盘 —— 取代原来的文字页签 */

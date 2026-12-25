@@ -15,6 +15,31 @@
 import { Projection } from './Projection';
 import { drawIcon } from './Icons';
 
+/** 屏幕空间矩形，用于名牌之间、名牌与操作盘之间的避让 */
+export interface PlateRect { x: number; y: number; w: number; h: number }
+
+/** 圆形禁区：以 (x,y) 为心、r 为半径的范围内不得落牌 */
+export interface PlateCircle { x: number; y: number; r: number }
+
+export interface DrawOptions {
+    /** 矩形禁区，如操作盘的棋子与名称标签 */
+    block?: PlateRect[];
+    /** 圆形禁区，如操作盘本身 */
+    blockCircle?: PlateCircle;
+    /** 整体透明度，操作盘打开时把周围名牌压暗 */
+    alpha?: number;
+}
+
+const hitRect = (a: PlateRect, b: PlateRect, pad = 2): boolean =>
+    a.x < b.x + b.w + pad && a.x + a.w > b.x - pad
+    && a.y < b.y + b.h + pad && a.y + a.h > b.y - pad;
+
+const hitCircle = (a: PlateRect, c: PlateCircle, pad = 4): boolean => {
+    const nx = Math.max(a.x, Math.min(c.x, a.x + a.w));
+    const ny = Math.max(a.y, Math.min(c.y, a.y + a.h));
+    return Math.hypot(c.x - nx, c.y - ny) <= c.r + pad;
+};
+
 export interface PlateInput {
     x: number; z: number; h: number;
     name: string;
@@ -36,50 +61,101 @@ export class MapLabels {
     public enabled = true;
     /** 名牌最小字号 */
     public fontSize = 11;
+    /** 上一次绘制时真正落下的名牌矩形，供校验断言「不互相压、不压操作盘」 */
+    public lastPlaced: PlateRect[] = [];
+    /** 上一次因无处可落而弃画的名牌数 */
+    public lastSkipped = 0;
 
-    public draw(g: CanvasRenderingContext2D, proj: Projection, plates: PlateInput[]): void {
+    public draw(
+        g: CanvasRenderingContext2D, proj: Projection, plates: PlateInput[], opts: DrawOptions = {},
+    ): void {
         if (!this.enabled) return;
         g.save();
         g.textAlign = 'center';
         g.textBaseline = 'middle';
+        const baseAlpha = opts.alpha === undefined ? 1 : opts.alpha;
+        const block = opts.block || [];
+        const circle = opts.blockCircle;
 
-        // 按屏幕 y 排序，近的后画，远的先画，形成叠压
+        // 选中的、敌人的、建筑的名牌优先落位，可造空地等次要名牌让路
+        const prio = (p: PlateInput): number => {
+            if (p.selected) return 0;
+            if (p.kind === 'enemy') return 1;
+            if (p.kind === 'building' || !p.kind) return 2;
+            if (p.kind === 'unit') return 3;
+            return 4;
+        };
         const list = plates
             .map((p) => {
                 const s = proj.project(p.x, p.h + (p.lift || 0.6), p.z);
-                return { p, sx: s[0], sy: s[1], depth: s[2] };
+                return { p, sx: s[0], sy: s[1] };
             })
-            .sort((a, b) => a.sy - b.sy);
+            .sort((a, b) => (prio(a.p) - prio(b.p)) || (a.sy - b.sy));
 
-        const placed: { x: number; y: number; w: number }[] = [];
+        const placed: PlateRect[] = [];
+        let skipped = 0;
 
         for (const it of list) {
             const p = it.p;
-            let y = it.sy;
-            // 简单避让：与已放置的牌在垂直方向错开
-            for (const q of placed) {
-                if (Math.abs(q.x - it.sx) < (q.w + 70) / 2 && Math.abs(q.y - y) < 15) y = q.y - 15;
+            const m = this._measure(g, p);
+            // 依次试几个落点：原位 → 上移 → 再上移 → 下移 → 左右错开，取第一个不相撞的
+            const cands: [number, number][] = [
+                [it.sx, it.sy],
+                [it.sx, it.sy - (m.h + 4)],
+                [it.sx, it.sy - (m.h + 4) * 2],
+                [it.sx, it.sy + m.h + 8],
+                [it.sx - (m.w / 2 + 8), it.sy],
+                [it.sx + (m.w / 2 + 8), it.sy],
+                [it.sx - (m.w / 2 + 8), it.sy - (m.h + 4)],
+                [it.sx + (m.w / 2 + 8), it.sy - (m.h + 4)],
+            ];
+            let spot: PlateRect | null = null;
+            for (const [cx, cy] of cands) {
+                const r: PlateRect = { x: cx - m.w / 2, y: cy - m.h - 4, w: m.w, h: m.h + 4 };
+                if (circle && hitCircle(r, circle)) continue;             // 让开操作盘
+                if (block.some((b) => hitRect(r, b))) continue;           // 让开操作盘的棋子与标签
+                if (placed.some((q) => hitRect(r, q))) continue;          // 让开已落的名牌
+                spot = r;
+                break;
             }
-            const w = this._plate(g, p, it.sx, y);
-            placed.push({ x: it.sx, y, w });
+            if (!spot) { skipped++; continue; }                             // 实在无处可落，宁可不画
+            g.globalAlpha = baseAlpha * (p.selected ? 1 : (circle || block.length ? 0.45 : 1));
+            this._plate(g, p, spot.x + spot.w / 2, spot.y + spot.h - 4, m);
+            placed.push(spot);
         }
+        this.lastPlaced = placed;
+        this.lastSkipped = skipped;
         g.restore();
     }
 
-    private _plate(g: CanvasRenderingContext2D, p: PlateInput, cx: number, cy: number): number {
+    /** 量出名牌所需尺寸，供落位前做碰撞判断。 */
+    private _measure(g: CanvasRenderingContext2D, p: PlateInput): { w: number; h: number; label: string } {
         const fs = this.fontSize;
-        const kind = p.kind || 'building';
-        const isSlot = kind === 'slot' || kind === 'site';
         const label = p.level && p.level > 1 ? `${p.name} ${romanNum(p.level)}` : p.name;
-
         g.font = `600 ${fs}px ${FONT}`;
         const tw = g.measureText(label).width;
         const iw = p.icon ? fs + 5 : 0;
-        const nw = p.note ? (g.font = `400 ${fs - 1.5}px ${FONT}`, g.measureText(p.note).width) : 0;
-        g.font = `600 ${fs}px ${FONT}`;
+        let nw = 0;
+        if (p.note) { g.font = `400 ${fs - 1.5}px ${FONT}`; nw = g.measureText(p.note).width; }
         const w = Math.max(tw + iw + 12, nw + 10, 34);
         const hasBar = typeof p.bar === 'number';
         const h = hasBar ? fs + 15 : fs + 8;
+        return { w, h, label };
+    }
+
+    private _plate(
+        g: CanvasRenderingContext2D, p: PlateInput, cx: number, cy: number,
+        m: { w: number; h: number; label: string },
+    ): number {
+        const fs = this.fontSize;
+        const kind = p.kind || 'building';
+        const isSlot = kind === 'slot' || kind === 'site';
+        const label = m.label;
+        const iw = p.icon ? fs + 5 : 0;
+        const w = m.w;
+        const hasBar = typeof p.bar === 'number';
+        const h = m.h;
+        g.font = `600 ${fs}px ${FONT}`;
 
         const x = cx - w / 2;
         const y = cy - h - 4;

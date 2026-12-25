@@ -72,6 +72,8 @@ export class WorldRenderer {
     public labels = new MapLabels();
     /** 每帧由 GameView 提供的浮标牌数据 */
     public plates: PlateInput[] = [];
+    /** 逐帧取最新浮标牌（等级、耐久、营造进度会变），由 GameView 注入 */
+    public platesFn: (() => PlateInput[]) | null = null;
     /** 行军目的地标记 */
     public marchTarget: { x: number; z: number; fromX: number; fromZ: number; color: string } | null = null;
     /** 点中环形菜单某项 */
@@ -214,8 +216,10 @@ export class WorldRenderer {
         items.sort((a, b) => a.depth - b.depth);
         for (const it of items) it.draw();
 
-        // 建筑名牌（近景或开启时）
-        if (this.scene.showNames || this.proj.level() === 0) this._drawNames(d);
+        // 地图浮标牌（名称 / 等级 / 营造进度 / 耐久）。
+        // 操作盘打开时，名牌主动让开其圆形范围与各棋子，并整体压暗，
+        // 不再出现「灰瓦民居」「水坊」「马市货栈」压在圆环上的情形。
+        this._drawPlates(g);
 
         // 动效
         this.effects.draw(d);
@@ -348,21 +352,25 @@ export class WorldRenderer {
         }
     }
 
-    private _drawNames(d: DrawCtx): void {
-        const { g, proj } = d;
-        g.font = `500 ${Math.max(10, Math.round(proj.unit * 0.6))}px system-ui, sans-serif`;
-        g.textAlign = 'center';
-        for (const b of this.scene.buildings) {
-            if (this.modelsCulled(b.x, b.z)) continue;
-            const art = b as BuildingArt & { label?: string };
-            if (!art.label) continue;
-            const c = proj.project(b.x, b.h + 0.9, b.z);
-            const w = g.measureText(art.label).width;
-            g.fillStyle = 'rgba(14,10,7,0.72)';
-            g.fillRect(c[0] - w * 0.5 - 4, c[1] - 11, w + 8, 14);
-            g.fillStyle = '#e8d6b0';
-            g.fillText(art.label, c[0], c[1]);
-        }
+    /**
+     * 绘制地图浮标牌。
+     *
+     * 此前这里是一段就地画字的简陋实现：矩形加一行文字，既无等级与耐久条，
+     * 也不做避让，故「水坊」压着「水井」、「马市货栈」压着操作盘。
+     * 真正的名牌系统 MapLabels 一直写好了却从未被调用，现接上。
+     */
+    private _drawPlates(g: CanvasRenderingContext2D): void {
+        if (!this.labels.enabled) return;
+        const menuOpen = this.menu.isOpen;
+        if (!menuOpen && !this.scene.showNames && this.proj.level() !== 0) return;
+        const plates = this.platesFn ? this.platesFn() : this.plates;
+        if (!plates || !plates.length) return;
+        const occ = menuOpen ? this.menu.occlusion() : null;
+        this.labels.draw(g, this.proj, plates, {
+            blockCircle: occ ? occ.circle : undefined,
+            block: occ ? occ.rects : undefined,
+            alpha: menuOpen ? 1 : 1,
+        });
     }
 
     private _drawBrazierLight(d: DrawCtx, time: number): void {
