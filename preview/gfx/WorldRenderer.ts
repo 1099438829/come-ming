@@ -9,6 +9,7 @@
 import { Projection } from './Projection';
 import { MapMenu, MenuItem } from './MapMenu';
 import { MapLabels, PlateInput } from './MapLabels';
+import { modelBook } from './ModelBook';
 import { Palette, RGB } from './Palette';
 import { DrawCtx } from './IsoDraw';
 import { Terrain } from './Terrain';
@@ -176,11 +177,12 @@ export class WorldRenderer {
             }
         }
 
-        // 深度排序：建筑 + 单位混排
+        // 深度排序：建筑 + 单位混排（按 models.json 的 cullDistance 剔除远处之物）
         this._hits.length = 0;
         const items: { depth: number; draw: () => void }[] = [];
 
         for (const b of this.scene.buildings) {
+            if (this.modelsCulled(b.x, b.z)) continue;
             const p = this.proj.project(b.x, 0, b.z);
             const uid = (b as BuildingArt & { uid?: string; defId?: string; slotId?: string });
             items.push({
@@ -351,6 +353,7 @@ export class WorldRenderer {
         g.font = `500 ${Math.max(10, Math.round(proj.unit * 0.6))}px system-ui, sans-serif`;
         g.textAlign = 'center';
         for (const b of this.scene.buildings) {
+            if (this.modelsCulled(b.x, b.z)) continue;
             const art = b as BuildingArt & { label?: string };
             if (!art.label) continue;
             const c = proj.project(b.x, b.h + 0.9, b.z);
@@ -381,6 +384,7 @@ export class WorldRenderer {
         if (!this.terrain) return;
         const rects: MiniRect[] = [];
         for (const b of this.scene.buildings) {
+            if (this.modelsCulled(b.x, b.z)) continue;
             rects.push({ x: b.x, z: b.z, w: b.w, d: b.d, color: '#c8a165' });
         }
         for (const w of this.scene.wallRing) {
@@ -535,6 +539,9 @@ export class WorldRenderer {
         if (this.onOpenMenu && this.onOpenMenu(hit, sx, sy)) return;
         if (this.onPick) this.onPick(hit);
     }
+
+    /** 按 models.json 的 cullDistance 判定远处之物是否剔除（与工程侧 LODGroup 同参） */
+    public modelsCulled(x: number, z: number): boolean { return modelBook.culled(this.proj, x, z); }
 
     public setFogSources(s: FogSource[]): void { this.fog.setSources(s); }
 }

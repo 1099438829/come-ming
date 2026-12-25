@@ -24,6 +24,13 @@ function sources(dir, out = []) {
     return out;
 }
 
+/** 剥掉块注释与行注释，避免注释里的字样被误认为真实用法 */
+function stripComments(src) {
+    return src
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+}
+
 /** 解析文件中的具名导入：import { a, b as c } from './x' */
 function namedImports(src) {
     const out = [];
@@ -107,6 +114,40 @@ export function guardBundle(root, entry, bundlePath) {
                     problems.push(`${rel(root, f)} 使用了 ${n.local}（来自 ${imp.from}），但它没进入打包产物`);
                 }
             }
+        }
+    }
+    // 3) 反向检查：源码中以「值」形式使用的本项目导出符号，必须有对应 import。
+    //    「import 整行没插进去」这一类 esbuild 会当成全局变量放行，运行时才崩，
+    //    只有这条反向核对能在构建期把它抓住。
+    const allExports = new Map();      // 符号 -> 定义文件
+    for (const f of files) {
+        // cc-shim 是别名目标，其导出经 import 'cc' 使用，名字与本地成员易撞，不参与反向核对
+        if (/[\\/]cc-shim\\.ts$/.test(f)) continue;
+        for (const name of exportsFor(f)) {
+            if (!allExports.has(name)) allExports.set(name, f);
+        }
+    }
+    for (const f of files) {
+        const src = stripComments(readFileSync(f, 'utf8'));
+        if (/export\s+const\s+log\b/.test(src)) continue;
+        const imported = new Set();
+        for (const imp of namedImports(src)) for (const n of imp.names) imported.add(n.local);
+        for (const name of exportsFor(f)) imported.add(name);          // 本文件自己导出的
+        for (const [name, defFile] of allExports) {
+            if (defFile === f) continue;
+            if (imported.has(name)) continue;
+            // 只认「作为值被使用」的确切证据：new X( / X( / extends X / X.成员( / X[
+            const used = new RegExp(
+                `new\\s+${name}\\b`
+                + `|(?<![\\w$.])${name}\\s*\\(`
+                + `|extends\\s+${name}\\b`
+                + `|(?<![\\w$.])${name}\\s*\\.\\s*[A-Za-z_$][\\w$]*\\s*\\(`
+                + `|(?<![\\w$.])${name}\\s*\\[`);
+            if (!used.test(src)) continue;
+            // 排除本文件内部自己声明的同名符号（含 getter / setter / 对象方法）
+            if (new RegExp(`(?:class|function|const|let|var|get|set)\\s+${name}\\b`).test(src)) continue;
+            if (new RegExp(`^\\s*(?:public|private|protected)\\s+(?:get\\s+)?${name}\\b`, 'm').test(src)) continue;
+            problems.push(`${rel(root, f)} 使用了 ${name}（由 ${rel(root, defFile)} 导出），却没有 import——打包后会变成未定义的全局变量`);
         }
     }
     return problems;

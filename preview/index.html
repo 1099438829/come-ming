@@ -64,6 +64,13 @@ button.warn{background:linear-gradient(180deg,#7a3a26,#43210f);border-color:#a35
 .ab-p span{white-space:nowrap}
 .ab-p b{color:var(--ink2);font-weight:600}
 .ab-p .gone{color:#6b5a4a;text-decoration:line-through}
+.noise{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:9px;
+  color:var(--ink3);margin-top:2px;border-top:1px solid #3a2c1e;padding-top:2px}
+.noise b{color:#d8a07a;font-size:11px;font-variant-numeric:tabular-nums}
+.noise i{font-style:normal;color:#8d7a63}
+.noise.hot{border-top-color:#a4442e}
+.noise.hot b{color:#e88a6a}
+.noise.hot i{color:#d08a6a}
 
 .res-bar{position:absolute;top:52px;left:10px;right:150px;display:flex;flex-wrap:wrap;gap:4px;z-index:5}
 .ri{display:flex;align-items:center;gap:3px;background:rgba(30,23,17,.9);border:1px solid var(--line2);
@@ -173,6 +180,7 @@ button.warn{background:linear-gradient(180deg,#7a3a26,#43210f);border-color:#a35
 .tile .why{font-size:9px;color:#c98a6a;line-height:1.25;margin-top:1px}
 .tile .beh{font-size:9px;color:#8fa8c0}
 .tile .aff{font-size:9.5px;color:#c8a165}
+.tile .skill{font-size:9px;color:#9fb0c0}
 .tile button{margin-top:3px;padding:2px 6px;font-size:9.5px}
 .tile.npc{min-height:78px}
 .tile.op{border-color:#4f6070}
@@ -183,9 +191,15 @@ button.warn{background:linear-gradient(180deg,#7a3a26,#43210f);border-color:#a35
 .pb.hp>div{background:linear-gradient(90deg,#5f7a4a,#8aa86c)}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
 .btns button{font-size:11.5px;padding:6px 9px}
-.qrow{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:rgba(60,46,32,.4);
-  border-left:2px solid var(--loess);border-radius:3px;font-size:11.5px;margin-bottom:4px}
-.qrow span{color:var(--ink3);font-size:10.5px}
+.qrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;padding:5px 8px;
+  background:rgba(60,46,32,.4);border-left:2px solid var(--loess);border-radius:3px;
+  font-size:11.5px;margin-bottom:4px}
+.qrow>div:first-child{flex:1;min-width:0}
+.qrow b{display:block}
+.qrow i{font-style:normal;font-size:10px;color:var(--ink3);line-height:1.35}
+.qrow span{color:var(--loess);font-size:10.5px;white-space:nowrap}
+.qrow .pb{flex-basis:100%}
+.qrow.completed{border-color:var(--good)}
 .qrow.completed{border-color:var(--good);color:#cfe0b0}
 .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px}
 .statgrid span{background:rgba(60,46,32,.4);border-radius:4px;padding:6px 4px;text-align:center;
@@ -289,6 +303,49 @@ button.warn{background:linear-gradient(180deg,#7a3a26,#43210f);border-color:#a35
 .hbox p{font-size:12.5px;color:var(--ink2);line-height:1.8;margin-bottom:10px;text-align:justify}
 .hbox p b{color:var(--ink)}
 .hbox button{width:100%;padding:10px}
+
+/* ── 战术盘 ───────────────────────────────────────── */
+.tactics{position:absolute;left:8px;bottom:64px;z-index:8;display:none;
+  background:var(--panel);border:1.5px solid #a4442e;border-radius:8px;padding:7px 8px;max-width:66%}
+.tactics.on{display:block;box-shadow:0 0 18px rgba(180,60,36,.35)}
+.th{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.th svg{color:#e08a6a}
+.th b{font-size:12.5px;color:#ffd6c4;letter-spacing:.08em}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tac{position:relative;flex-direction:column;gap:1px;padding:5px 3px;border-radius:6px;
+  background:linear-gradient(180deg,#4a3626,#2a1d14);border:1px solid #7a5a3c;min-height:50px}
+.tac s{text-decoration:none;font-size:10.5px;color:#f0e0be;line-height:1.1}
+.tac u{text-decoration:none;font-size:8.5px;color:var(--ink3);line-height:1.1}
+.tac svg{color:#e0c79a}
+.tac.off{opacity:.4;cursor:not-allowed;filter:grayscale(.7)}
+.tac.danger{border-color:#a4442e}
+.tac.danger svg{color:#e88a6a}
+
+/* ── 大势与克制 ───────────────────────────────────── */
+.ero{background:rgba(60,46,32,.4);border-left:2px solid var(--line);border-radius:4px;
+  padding:7px 9px;margin-bottom:6px}
+.ero.ok{border-color:var(--good)}
+.eh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.eh svg{color:var(--loess);flex:none}
+.eh b{font-size:13px;color:#f0e2c4}
+.eh em{font-style:normal;font-size:10px;color:var(--ink3);flex:1}
+.eh span{font-size:10.5px;color:var(--loess);white-space:nowrap}
+.ero.ok .eh span{color:var(--good)}
+.need{margin:4px 0 0 16px;padding:0;font-size:10px;color:var(--ink3);line-height:1.6}
+.frow{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11.5px}
+.frow b{width:52px;flex:none;color:var(--ink2);font-size:11.5px}
+.frow span{width:78px;flex:none;text-align:right;font-size:10.5px;color:var(--ink3)}
+.pb.fac{flex:1;position:relative;height:6px}
+.pb.fac>div{background:linear-gradient(90deg,#7a5a8c,#c8a165)}
+.pb.fac i{position:absolute;top:-2px;width:1px;height:10px;background:#e8d6b0;opacity:.6}
+.counters{display:flex;flex-direction:column;gap:4px}
+.crow{display:flex;align-items:center;gap:8px;font-size:11.5px;
+  background:rgba(60,46,32,.34);border-radius:4px;padding:5px 8px}
+.crow b{width:82px;flex:none;color:#f0e2c4;font-size:11.5px}
+.crow b i{font-style:normal;color:var(--loess);margin-left:4px}
+.crow em{font-style:normal;font-size:10px;padding:1px 5px;border-radius:3px}
+.crow em.good{color:#b8d090;background:rgba(110,140,80,.25)}
+.crow em.bad{color:#e8a08a;background:rgba(150,70,50,.25)}
 
 /* ── 构建标记 ─────────────────────────────────────── */
 .ver{position:absolute;left:10px;bottom:2px;font-size:8.5px;color:#5a4a38;z-index:7;pointer-events:none}

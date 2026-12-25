@@ -23,7 +23,7 @@ import { GameView, buildIcon } from './gfx/GameView';
 import { MenuItem } from './gfx/MapMenu';
 import { iconSVG, hasIcon } from './gfx/Icons';
 
-type Panel = 'none' | 'build' | 'tech' | 'military' | 'people' | 'squad' | 'log';
+type Panel = 'none' | 'build' | 'tech' | 'military' | 'people' | 'squad' | 'ending' | 'log';
 
 const esc = (s: unknown): string => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 const ic = (name: string, px = 22): string => iconSVG(hasIcon(name) ? name : 'info', px);
@@ -74,6 +74,7 @@ export class PreviewUI {
   <div class="zoom-ctrl" id="zoomctrl"></div>
 
   <div class="order-hint" id="orderhint"></div>
+  <div class="tactics" id="tactics"></div>
   <div class="card" id="card"></div>
   <div class="toasts" id="toasts"></div>
 
@@ -226,6 +227,13 @@ export class PreviewUI {
             case 'fire': this._fire(a); break;
             case 'fireUnit': this._fireUnit(a); break;
             case 'volley': this._fireSquadVolley(); break;
+            case 'tactic': {
+                const bm = g.ctx.systems.battleMgr as unknown as { tactics: { execute(id: string): boolean } };
+                const ok = bm.tactics.execute(a);
+                if (ok) this._toast(`已执行：${tacticName(g.ctx, a)}`, 'battle');
+                this._view.rebuildScene();
+                break;
+            }
             case 'choose': g.chooseEvent(parseInt(a, 10)); this._view.syncActors(); break;
             case 'dismiss': g.dismissEvent(); break;
             case 'deselect': this._view.clearSelection(); this._selectedCard = null; break;
@@ -392,6 +400,7 @@ export class PreviewUI {
         this._renderCluster();
         this._renderTimeBar();
         this._renderOrderHint();
+        this._renderTactics();
         this._renderSheet();
         this._renderCard();
         this._renderToasts();
@@ -415,11 +424,15 @@ export class PreviewUI {
         const ratio = total > 0 ? left / total : 0;
         const pools = s.list().map((p) =>
             `<span class="${p.left <= 0 ? 'gone' : ''}">${esc(p.name)}<b>${p.left}</b></span>`).join('');
+        // 枪声（noise）是 specials 表里的特殊资源：开枪即涨，涨则引敌，必须常驻可见
+        const noise = Math.round(st.noise || 0);
+        const noiseLevel = noise >= 60 ? '敌军云集' : noise >= 30 ? '山谷皆闻' : noise > 0 ? '隐隐可闻' : '寂静';
         document.getElementById('ammo')!.innerHTML =
             `<div class="ab-h">${ic('ammo', 12)} 全局弹药 · 不可再生</div>
              <div class="ab-n"><b>${left}</b><i>/${total}</i></div>
              <div class="ab-bar"><div style="width:${Math.max(0, Math.min(100, ratio * 100))}%"></div></div>
-             <div class="ab-p">${pools}</div>`;
+             <div class="ab-p">${pools}</div>
+             <div class="noise ${noise >= 30 ? 'hot' : ''}">${ic('warn', 11)} 枪声 <b>${noise}</b><i>${noiseLevel}</i></div>`;
     }
 
     private _renderRes(): void {
@@ -486,6 +499,7 @@ export class PreviewUI {
             { id: 'military', icon: 'sword', name: '军械' },
             { id: 'people', icon: 'people', name: '人口', badge: st.npcs.filter((n) => n.alive && c.idx.npc.get(n.defId) && c.systems.quest.questsOfNpc(n.defId).some((q) => q.canAccept)).length ? '!' : '' },
             { id: 'squad', icon: 'squad', name: '小队' },
+            { id: 'ending', icon: 'renown', name: '大势' },
             { id: 'log', icon: 'log', name: '日志', badge: st.battle.active ? '!' : '' },
         ];
         const main = entries.map((e) =>
@@ -506,6 +520,28 @@ export class PreviewUI {
              <button data-act="day">${ic('ration', 15)}一日</button>
              <button data-act="auto" class="${this._auto ? 'on' : ''}">${ic(this._auto ? 'pause' : 'auto', 15)}${this._auto ? '停' : '自动'}</button>
              ${b.active ? `<button data-act="resolve" class="warn">${ic('guard', 15)}结算</button>` : ''}`;
+    }
+
+    /** 战术盘：攻城时列出 squad.json 的六种战术，冷却与消耗皆来自真实系统 */
+    private _renderTactics(): void {
+        const el = document.getElementById('tactics')!;
+        const c = this._game.ctx;
+        if (!c.state.battle.active) { el.className = 'tactics'; el.innerHTML = ''; return; }
+        const bm = c.systems.battleMgr as unknown as {
+            tactics: { list(): { def: { id: string; name: string; desc: string; cooldownSec?: number; arrowCost?: number; cost?: Record<string, number> }; available: boolean; reason: string }[] };
+        };
+        let list: { def: { id: string; name: string; desc: string; cooldownSec?: number; arrowCost?: number; cost?: Record<string, number> }; available: boolean; reason: string }[] = [];
+        try { list = bm.tactics.list(); } catch { list = []; }
+        el.className = 'tactics on';
+        el.innerHTML = `<div class="th">${ic('sword', 14)}<b>守城战术</b></div><div class="tgrid">` + list.map((v) => {
+            const d = v.def;
+            const sub = v.available
+                ? (d.arrowCost ? `耗箭 ${d.arrowCost}` : d.cost ? Object.keys(d.cost).map((k) => `${resName(c, k)} ${d.cost![k]}`).join(' ') : d.cooldownSec ? `冷却 ${d.cooldownSec} 时辰` : '无消耗')
+                : v.reason;
+            return `<button class="tac ${v.available ? '' : 'off'} ${d.id === 'firearm' ? 'danger' : ''}"
+                ${v.available ? `data-act="tactic" data-a="${esc(d.id)}"` : ''} title="${esc(d.desc)}">
+                ${ic(tacticIcon(d.id), 19)}<s>${esc(d.name)}</s><u>${esc(sub)}</u></button>`;
+        }).join('') + '</div>';
     }
 
     /** 待下令提示条 */
@@ -592,6 +628,7 @@ export class PreviewUI {
             body = `<div class="banner"><div>${ic('shield', 20)}<span><b>战力 ${Math.round(s.military.power())}　城防 ${Math.round(s.building.defenseValue)}</b><i>弓弩陷阱为主，火器为底牌</i></span></div></div>`
                 + `<div class="sub">${ic('squad', 13)} 现有</div><div class="tiles">${ownTiles}</div>` + queue
                 + `<div class="sub">${ic('train', 13)} 编练</div><div class="tiles">${opts}</div>`
+                + this._counterPanel()
                 + `<div class="sub">${ic('march', 13)} 调遣</div><div class="btns">
                     <button data-act="orderMarch" data-a="militia">${ic('march', 15)}令乡勇行军</button>
                     <button data-act="orderGuard" data-a="militia">${ic('guard', 15)}就地驻守</button>
@@ -602,22 +639,37 @@ export class PreviewUI {
             const rations = s.resource.listRations().map((r) =>
                 `<button data-act="ration" data-a="${esc(r.id)}" class="${st.ration === r.id ? 'on' : ''}">${ic('ration', 15)}${esc(r.name)}</button>`).join('');
             const npcs = st.npcs.map((n) => {
-                const def = c.idx.npc.get(n.defId);
-                const qv = def ? s.quest.questsOfNpc(def.id) : [];
-                const can = qv.filter((q) => q.canAccept);
+                const def = c.idx.npc.get(n.defId) as unknown as NpcDefLite | undefined;
+                const best = bestSkill(def);
+                const level = affinityLevelName(c, n.affinity);
+                const chain = def && def.deathChain && def.deathChain.length
+                    ? def.deathChain.filter((e) => e.type === 'morale' || e.type === 'craftSpeed' || e.type === 'endingScore').length
+                    : 0;
                 return `<div class="tile npc ${n.alive ? '' : 'off'}" data-act="talk" data-a="${esc(n.uid)}">
                     <div class="ti">${ic(npcIcon(n.defId), 24)}</div>
                     <b>${esc(n.name)}</b><i>${esc(n.role)}</i>
-                    <em class="aff">好感 ${Math.round(n.affinity)}</em>
-                    ${n.alive ? `<span class="beh">${esc(this._behName(n.behavior))}</span>` : `<span class="why">亡故</span>`}</div>`;
+                    <em class="aff">${esc(level)} ${Math.round(n.affinity)}</em>
+                    ${best ? `<em class="skill">${esc(best[0])} ${best[1]}</em>` : ''}
+                    ${n.alive
+                        ? `<span class="beh">${esc(this._behName(n.behavior))}</span>`
+                        : `<span class="why">${esc(n.deathReason || '亡故')}</span>`}
+                    ${!n.alive && chain ? `<span class="why">连锁 ${chain} 项</span>` : ''}</div>`;
             }).join('');
             // state.quests 是 { 任务id: 运行状态 } 字典，不是数组
+            // 任务链：显示当前步骤与进度，条件来自 quests.json 的 steps
             const quests = Object.keys(st.quests).map((qid) => {
-                const rt = st.quests[qid];
+                const rt = st.quests[qid] as unknown as { status: string; step?: number };
                 if (!rt || (rt.status !== 'active' && rt.status !== 'completed')) return '';
-                const def = c.idx.quest.get(qid);
-                return `<div class="qrow ${esc(rt.status)}"><b>${esc(def ? def.name : qid)}</b>
-                    <span>${esc(rt.status === 'completed' ? '可复命' : '进行中')}</span></div>`;
+                const def = c.idx.quest.get(qid) as unknown as { name: string; steps?: { desc?: string }[] } | undefined;
+                const steps = def && def.steps ? def.steps : [];
+                const idx = Math.max(0, Math.min(steps.length - 1, rt.step || 0));
+                const stepDesc = steps[idx] && steps[idx].desc ? steps[idx].desc : '';
+                const ratio = steps.length ? Math.max(0, Math.min(1, ((rt.step || 0) + (rt.status === 'completed' ? 1 : 0)) / steps.length)) : (rt.status === 'completed' ? 1 : 0);
+                return `<div class="qrow ${esc(rt.status)}">
+                    <div><b>${esc(def ? def.name : qid)}</b>
+                        <i>${esc(rt.status === 'completed' ? '已办成，可去复命' : (stepDesc || '进行中'))}</i></div>
+                    <span>${steps.length ? `${(rt.step || 0) + (rt.status === 'completed' ? 1 : 0)}/${steps.length}` : esc(rt.status === 'completed' ? '可复命' : '进行中')}</span>
+                    <div class="pb"><div style="width:${ratio * 100}%"></div></div></div>`;
             }).filter((x) => x).join('');
             body = `<div class="banner"><div>${ic('people', 20)}<span><b>人口 ${st.population.total}（丁壮 ${st.population.able}）　上限 ${s.population.capacity()}</b><i>流民来投，寨中方有人烟</i></span></div>
                     <button data-act="refugee">${ic('refugee', 15)}招抚流民</button></div>`
@@ -652,6 +704,9 @@ export class PreviewUI {
                     <button data-act="orderRecall" data-a="squad">${ic('back', 15)}撤回聚义堂</button>
                     <button data-act="volley" class="danger">${ic('fire', 15)}全队齐射</button></div>`;
 
+        } else if (this._panel === 'ending') {
+            title = '大势'; icon = 'renown';
+            body = this._endingPanel();
         } else if (this._panel === 'log') {
             title = '日志'; icon = 'log';
             const b = st.battle;
@@ -672,6 +727,69 @@ export class PreviewUI {
         el.innerHTML = `<div class="sh">${ic(icon, 18)}<b>${esc(title)}</b>
                 <button data-act="closePanel">${ic('close', 16)}</button></div>
             <div class="sb">${body}</div>`;
+    }
+
+    /** 兵种克制：units.json 的 counters / weakTo，与当前来犯敌军对照 */
+    private _counterPanel(): string {
+        const c = this._game.ctx;
+        const st = c.state;
+        const rows: string[] = [];
+        for (const uid in st.units) {
+            const n = st.units[uid];
+            if (n <= 0) continue;
+            const def = c.idx.unit.get(uid) as unknown as { name: string; counters?: string[]; weakTo?: string[]; ranged?: boolean; desc: string };
+            if (!def) continue;
+            rows.push(`<div class="crow"><b>${esc(def.name)}<i>${n}</i></b>
+                ${def.counters && def.counters.length ? `<em class="good">克 ${esc(def.counters.map(enemyKindName).join('·'))}</em>` : ''}
+                ${def.weakTo && def.weakTo.length ? `<em class="bad">畏 ${esc(def.weakTo.map(enemyKindName).join('·'))}</em>` : ''}</div>`);
+        }
+        // 当前来袭敌军的兵种构成，据以提示该出什么
+        let threat = '';
+        if (st.battle.active) {
+            const wave = c.idx.wave.get(st.battle.waveId);
+            if (wave) {
+                const kinds = wave.compose.map((x) => {
+                    const e = c.idx.enemy.get(x.enemy);
+                    return e ? `${e.name}×${x.count}` : x.enemy;
+                }).join('　');
+                threat = `<div class="banner warn"><div>${ic('warn', 20)}<span><b>来犯：${esc(wave.name)}</b><i>${esc(kinds)}</i></span></div></div>`;
+            }
+        }
+        if (!rows.length && !threat) return '';
+        return threat + (rows.length ? `<div class="sub">${ic('bow', 13)} 兵种克制</div><div class="counters">${rows.join('')}</div>` : '');
+    }
+
+    /** 大势：四条结局之路的进度与所需条件，数据来自 EndingSystem.evaluateAll() */
+    private _endingPanel(): string {
+        const c = this._game.ctx;
+        const s = c.systems;
+        let checks: { def: { id: string; name: string; title?: string; text?: string }; ok: boolean; score: number; threshold: number; missing?: string[] }[] = [];
+        try { checks = s.ending.evaluateAll() as never; } catch { checks = []; }
+        const rows = checks.map((ck) => {
+            const prog = s.ending.progressOf(ck.def.id);
+            const ratio = prog.threshold > 0 ? Math.max(0, Math.min(1, prog.score / prog.threshold)) : (prog.ok ? 1 : 0);
+            const need = (ck.missing || []).slice(0, 5).map((m) => `<li>${esc(m)}</li>`).join('');
+            return `<div class="ero ${prog.ok ? 'ok' : ''}">
+                <div class="eh">${ic(endingIcon(ck.def.id), 20)}<b>${esc(ck.def.name)}</b>
+                    <em>${esc(ck.def.title || '')}</em>
+                    <span>${prog.ok ? '条件已足' : `${prog.score}/${prog.threshold}`}</span></div>
+                <div class="pb"><div style="width:${ratio * 100}%"></div></div>
+                ${need ? `<ul class="need">${need}</ul>` : ''}</div>`;
+        }).join('');
+
+        /* 势力：明 / 后金 / 流民 / 商户四方好感 */
+        const facs = (c.cfg as unknown as { resources: { factions: { id: string; name: string; desc?: string }[] } }).resources;
+        const facRows = (facs && facs.factions ? facs.factions : []).map((f) => {
+            const v = s.renown.faction(f.id);
+            return `<div class="frow"><b>${esc(f.name)}</b>
+                <div class="pb fac"><div style="width:${Math.max(0, Math.min(100, (v + 100) / 2))}%"></div><i style="left:50%"></i></div>
+                <span>${esc(s.renown.factionText(f.id))} ${Math.round(v)}</span></div>`;
+        }).join('');
+
+        return `<div class="banner"><div>${ic('renown', 20)}<span><b>声望 ${Math.round(s.renown.value)}　${esc(s.renown.levelName())}</b>
+                <i>${esc(s.renown.levelDesc())}</i></span></div></div>`
+            + `<div class="sub">${ic('star', 13)} 四条路 · 扶明 / 割据 / 出海 / 覆灭</div>${rows}`
+            + (facRows ? `<div class="sub">${ic('people', 13)} 四方归属</div>${facRows}` : '');
     }
 
     /** 科技树：按层绘制，节点之间连线，状态三色。 */
@@ -769,9 +887,8 @@ export class PreviewUI {
             <button data-act="restart">${ic('reset', 16)}再守一次</button></div>`;
     }
 
-    private _affName(v: number): string {
-        return v >= 70 ? '生死之交' : v >= 45 ? '信任' : v >= 20 ? '友善' : v >= 0 ? '淡然' : v >= -30 ? '戒备' : '敌视';
-    }
+    /** 好感层级名取自 npcs.json 的 affinityLevels */
+    private _affName(v: number): string { return affinityLevelName(this._game.ctx, v); }
     private _behName(b: string): string {
         return b === 'idle' ? '空闲' : b === 'work' ? '劳作' : b === 'patrol' ? '巡逻' : b === 'alert' ? '警戒' : b === 'flee' ? '逃跑' : b === 'fight' ? '战斗' : b;
     }
@@ -816,6 +933,55 @@ function npcIcon(defId: string): string {
         : k === 'drill' ? 'train' : k === 'farmer' ? 'farm' : k === 'scholar' ? 'tech'
             : k === 'centurion' ? 'shield' : k === 'horsedealer' ? 'market' : k === 'jinchief' ? 'warn' : 'people';
 }
+
+function tacticIcon(id: string): string {
+    return id === 'hold' ? 'guard' : id === 'volley' ? 'bow' : id === 'trap_fire' ? 'fire'
+        : id === 'sally' ? 'march' : id === 'firearm' ? 'rifle' : id === 'retreat' ? 'back' : 'sword';
+}
+function tacticName(c: { idx: { tactic: Map<string, { name: string }> } }, id: string): string {
+    const d = c.idx.tactic.get(id);
+    return d ? d.name : id;
+}
+function resName(c: { idx: { resource: Map<string, { name: string }> } }, id: string): string {
+    const d = c.idx.resource.get(id);
+    return d ? d.name : id;
+}
+function endingIcon(id: string): string {
+    return id === 'ending_feiming' ? 'shield' : id === 'ending_geju' ? 'wall'
+        : id === 'ending_chuhai' ? 'map' : 'warn';
+}
+interface NpcDefLite {
+    id: string; name: string; role: string; job?: string;
+    stats?: { [k: string]: number };
+    deathChain?: { type: string; target?: string; value?: number }[];
+    deathDesc?: string;
+}
+const SKILL_NAME: { [k: string]: string } = {
+    craft: '工巧', combat: '武艺', medicine: '医术', farming: '农事', learning: '学问', charm: '辩才',
+};
+/** 取该 NPC 最擅长的一项，来自 npcs.json 的 stats */
+function bestSkill(def: NpcDefLite | undefined): [string, number] | null {
+    if (!def || !def.stats) return null;
+    let best: [string, number] | null = null;
+    for (const k in def.stats) {
+        const v = def.stats[k];
+        if (typeof v !== 'number') continue;
+        if (!best || v > best[1]) best = [SKILL_NAME[k] || k, v];
+    }
+    return best;
+}
+/** 好感层级名取自 npcs.json 的 affinityLevels，不写死 */
+function affinityLevelName(c: { cfg: unknown }, v: number): string {
+    const cfg = c.cfg as { npcs?: { affinityLevels?: { min: number; max: number; name: string }[] } };
+    const lv = cfg.npcs && cfg.npcs.affinityLevels ? cfg.npcs.affinityLevels : [];
+    for (const l of lv) if (v >= l.min && v <= l.max) return l.name;
+    return v >= 0 ? '寻常' : '冷淡';
+}
+
+const ENEMY_KIND_NAME: { [k: string]: string } = {
+    cav: '骑兵', inf: '步卒', archer: '弓手', heavy: '重甲',
+};
+function enemyKindName(k: string): string { return ENEMY_KIND_NAME[k] || k; }
 
 function techIcon(id: string): string {
     if (id.indexOf('farm') >= 0 || id.indexOf('agri') >= 0) return 'farm';

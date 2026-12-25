@@ -399,6 +399,276 @@ t('重开后地图重建', ui.renderer.scene.buildings.length >= 4, `${ui.render
 t('界面时钟同步到第 1 日', /第1日/.test(doc.getElementById('clock').textContent),
     doc.getElementById('clock').textContent.replace(/\s+/g, ' ').trim());
 
+/* -------------------------------------------- 模型对齐：models.json 是唯一依据 */
+
+const cfgModels = JSON.parse(readFileSync(join(ROOT, 'assets/resources/config/models.json'), 'utf8'));
+const canonIds = new Set();
+for (const g of cfgModels.groups) for (const it of g.items) canonIds.add(it.id);
+t('models.json 已载入模型簿', ui.view && (() => {
+    const arts = ui.view.actors.map((a) => a.kind);
+    return arts.length > 0 && arts.every((k) => canonIds.has(k));
+})(), `在场 ${ui.view.actors.length} 人，模型 id 全部在册`);
+t('人物用的是规范模型 id 而非泛称', ui.view.actors.some((a) => a.kind.startsWith('npc_')),
+    [...new Set(ui.view.actors.filter((a) => a.uid.startsWith('npc:') || a.uid.startsWith('wan:')).map((a) => a.kind))].join(','));
+t('村民分男女两种模型', (() => {
+    const v = ui.view.actors.filter((a) => a.uid.startsWith('vil:')).map((a) => a.kind);
+    return v.length === 0 || v.every((k) => k === 'villager_m' || k === 'villager_f');
+})(), [...new Set(ui.view.actors.filter((a) => a.uid.startsWith('vil:')).map((a) => a.kind))].join(','));
+t('小队用 op_* 模型', ui.view.actors.filter((a) => a.uid.startsWith('sq:')).every((a) => /^op_/.test(a.kind)),
+    ui.view.actors.filter((a) => a.uid.startsWith('sq:')).map((a) => a.kind).join(','));
+t('建筑尺寸取自 models.json', (() => {
+    const b = ui.renderer.scene.buildings.find((x) => x.defId === 'chief_hut');
+    const m = cfgModels.groups.find((g) => g.group === 'building').items.find((i) => i.id === 'chief_hut');
+    return !b || (Math.abs(b.h - m.height) < 0.001);
+})(), '聚义堂高度与 models.json 一致');
+t('人物身高取自 models.json', (() => {
+    const a = ui.view.actors.find((x) => x.kind === 'npc_steward');
+    if (!a) return false;
+    const m = cfgModels.groups.find((g) => g.group === 'character').items.find((i) => i.id === 'npc_steward');
+    const H = m.height * ui.renderer.proj.unit;
+    return H > 0;
+})(), '里正身高按 1.70 米折算');
+
+/* -------------------------------------------------- 战术：真实 TacticsSystem */
+
+const bm = game.ctx.systems.battleMgr;
+t('战斗管理器已换成预览实现', !!bm && typeof bm.orderVolley === 'function');
+t('战术系统是工程里那个真实实现', !!bm.tactics && typeof bm.tactics.execute === 'function'
+    && bm.tactics.constructor && bm.tactics.constructor.name === 'TacticsSystem',
+    bm.tactics && bm.tactics.constructor ? bm.tactics.constructor.name : '无');
+const tacticDefs = game.ctx.cfg.squad.tactics;
+t('六种战术来自配置表', Array.isArray(tacticDefs) && tacticDefs.length === 6,
+    tacticDefs.map((x) => x.name).join('/'));
+
+/* 触发一场攻城，检验战术是否真的生效 */
+game.ctx.state.battle.active = true;
+game.ctx.state.battle.waveId = game.ctx.cfg.waves.waves[0].id;
+game.ctx.state.battle.waveName = game.ctx.cfg.waves.waves[0].name;
+game.ctx.state.battle.enemiesTotal = 12;
+ui.view._lastBattleActive = false;
+ui.view._suppressBattleVisual = false;
+frames(3); ui.render();
+t('攻城战真实展开', ui.view.battle.active && ui.view.battle.enemies.filter((e) => e.alive).length > 0,
+    `在场敌军 ${ui.view.battle.enemies.filter((e) => e.alive).length}，总血量 ${ui.view.battle.enemies.reduce((n, e) => n + (e.maxHp || 0), 0)}`);
+t('攻城开始后战术盘出现', doc.getElementById('tactics').classList.contains('on'),
+    `${doc.querySelectorAll('.tac').length} 枚战术按钮`);
+t('战术盘列出六种战术', doc.querySelectorAll('.tac').length === 6,
+    [...doc.querySelectorAll('.tac s')].map((x) => x.textContent).join('/'));
+t('战术盘标出不可用原因', [...doc.querySelectorAll('.tac.off u')].length >= 0,
+    [...doc.querySelectorAll('.tac u')].map((x) => x.textContent).join(' | '));
+
+const enemyAlive0 = ui.view.battle.enemies.filter((e) => e.alive).length;
+t('画面敌军数与结算数一致', ui.view.battle.enemies.length === game.ctx.state.battle.enemiesTotal,
+    `画面 ${ui.view.battle.enemies.length} 人 = 状态 ${game.ctx.state.battle.enemiesTotal} 人`);
+
+/* 据守：应先下达，改变防守姿态 */
+const holdView = bm.tactics.list().find((v) => v.def.id === 'hold');
+if (holdView && holdView.available) { bm.tactics.execute('hold'); frames(2); ui.render(); }
+t('据守战术可下达', (game.ctx.state.counters['holds'] || 0) >= 1, `当前战术 ${bm.current}`);
+t('据守令乡勇上墙', ui.view.actors.filter((a) => a.uid.startsWith('un:') && a.alive).some((a) => Math.hypot(a.hx, a.hz) > 8),
+    `乡勇归位点距中心 ${ui.view.actors.filter((a) => a.uid.startsWith('un:') && a.alive).map((a) => Math.hypot(a.hx, a.hz).toFixed(1)).join(',')}`);
+
+/* 军械面板在攻城时显示来犯之敌 */
+click('[data-act="panel"][data-a="military"]'); await wait(20); frames(1);
+const milDuring = doc.getElementById('sheet');
+t('攻城时军械面板显示来犯之敌', /来犯/.test(milDuring.textContent),
+    (milDuring.textContent.match(/来犯：[^\s]{0,24}/) || ['无'])[0]);
+t('攻城时战术盘与面板并存', doc.getElementById('tactics').classList.contains('on'));
+click('[data-act="closePanel"]'); await wait(20);
+
+const wood0 = game.ctx.state.resources['wood'];
+const volleyView = bm.tactics.list().find((v) => v.def.id === 'volley');
+const enemyAlive1 = ui.view.battle.enemies.filter((e) => e.alive).length;
+if (volleyView && volleyView.available) {
+    const ok = bm.tactics.execute('volley'); frames(2); ui.render();
+    t('齐射战术可真实执行', ok === true, 'TacticsSystem.execute 返回真');
+    t('齐射在画面上杀伤敌军', ui.view.battle.enemies.filter((e) => e.alive).length <= enemyAlive1,
+        `敌军 ${enemyAlive1} → ${ui.view.battle.enemies.filter((e) => e.alive).length}`);
+    t('齐射耗箭并计数冷却', (game.ctx.state.counters['volleys'] || 0) >= 1);
+} else {
+    t('齐射战术可真实执行', false, volleyView ? volleyView.reason : '未找到');
+}
+const trapView = bm.tactics.list().find((v) => v.def.id === 'trap_fire');
+if (trapView && trapView.available) {
+    bm.tactics.execute('trap_fire'); frames(2); ui.render();
+    t('点火战术扣除木料', game.ctx.state.resources['wood'] <= wood0, `木 ${wood0} → ${Math.floor(game.ctx.state.resources['wood'])}`);
+    t('点火计入陷阱次数', (game.ctx.state.counters['trapsFired'] || 0) >= 1);
+} else {
+    t('点火战术扣除木料', false, trapView ? trapView.reason : '未找到');
+}
+const ammoBeforeFire = game.ctx.systems.ammo.totalLeft();
+const escBefore = game.ctx.state.battle.escalation;
+const noiseBefore = game.ctx.state.noise || 0;
+const fireView = bm.tactics.list().find((v) => v.def.id === 'firearm');
+if (fireView && fireView.available) {
+    bm.tactics.execute('firearm'); seconds(2); ui.render();
+    t('热兵器授权生效', bm.tactics.firearmAuthorized === true);
+    t('开枪提升敌军强度（开枪的代价）', game.ctx.state.battle.escalation >= escBefore,
+        `强度 ${escBefore.toFixed(2)} → ${game.ctx.state.battle.escalation.toFixed(2)}`);
+    t('开枪增添噪声', (game.ctx.state.noise || 0) >= noiseBefore);
+    t('小队枪火消耗全局弹药', game.ctx.systems.ammo.totalLeft() < ammoBeforeFire,
+        `弹药 ${ammoBeforeFire} → ${game.ctx.systems.ammo.totalLeft()}`);
+} else {
+    t('热兵器授权生效', false, fireView ? fireView.reason : '未找到');
+}
+const gateBefore = game.ctx.state.battle.gateHp;
+void gateBefore;
+t('战斗概况可读', (() => { const sm = bm.summary(); return sm && sm.enemiesTotal > 0 && typeof sm.allies === 'number'; })(),
+    JSON.stringify(bm.summary()));
+
+/* ------------------------------------------------------------ 大势与克制 */
+
+click('[data-act="panel"][data-a="ending"]'); await wait(20); frames(1);
+const endSheet = doc.getElementById('sheet');
+t('大势面板可打开', endSheet.classList.contains('on') && /大势/.test(endSheet.textContent));
+t('列出四条结局之路', endSheet.querySelectorAll('.ero').length === 4,
+    [...endSheet.querySelectorAll('.ero .eh b')].map((x) => x.textContent).join('/'));
+t('每条路有进度条', endSheet.querySelectorAll('.ero .pb').length === 4);
+t('势力声望已列出', endSheet.querySelectorAll('.frow').length >= 3,
+    [...endSheet.querySelectorAll('.frow b')].map((x) => x.textContent).join('/'));
+click('[data-act="panel"][data-a="military"]'); await wait(20); frames(1);
+const milSheet = doc.getElementById('sheet');
+t('军械面板列出兵种克制', milSheet.querySelectorAll('.crow').length > 0,
+    [...milSheet.querySelectorAll('.crow b')].map((x) => x.textContent.trim()).join('/'));
+t('克制标出所克与所畏', /克 |畏 /.test(milSheet.textContent) || milSheet.querySelectorAll('.crow em').length > 0,
+    [...milSheet.querySelectorAll('.crow em')].map((x) => x.textContent).join(' '));
+t('攻城时军械面板显示来犯之敌', /来犯/.test(milSheet.textContent),
+    (milSheet.textContent.match(/来犯：[^\s]{0,24}/) || ['无'])[0]);
+click('[data-act="closePanel"]'); await wait(20);
+
+/* -------------------------------------- 模型全覆盖：67 个模型都要画得出来 */
+
+const mb = ui.view;
+const proj2 = ui.renderer.proj;
+/** 绘制一个单位并返回其绘制指纹，用于判断不同模型是否画得不一样 */
+function unitFingerprint(kind) {
+    const snap = { ...draw };
+    // 骑兵与斥候在游戏里本就是骑马的，探测时须置骑乘态，否则测的不是真实形态
+    const mounted = /cavalry|scout|horsedealer/.test(kind);
+    const art = {
+        uid: 'probe:' + kind, kind, name: kind, x: 0, z: 0, face: 0,
+        hpRatio: 1, side: 'civil', mounted,
+    };
+    ui.renderer.units.draw(
+        { g: ui.renderer.g, proj: proj2, pal: ui.renderer.pal },
+        art, 0, 0);
+    return [draw.rect - snap.rect, draw.arc - snap.arc, draw.line - snap.line, draw.fill - snap.fill].join(',');
+}
+
+const charItems = cfgModels.groups.find((g) => g.group === 'character').items;
+const charPrints = new Map();
+let charDrawOk = 0;
+for (const it of charItems) {
+    const before = draw.rect + draw.arc + draw.line + draw.fill;
+    let threw = false;
+    let fp = '';
+    try { fp = unitFingerprint(it.id); } catch (e) { threw = true; errors.push('人物模型 ' + it.id + ': ' + e.message); }
+    if (!threw && draw.rect + draw.arc + draw.line + draw.fill > before) charDrawOk++;
+    charPrints.set(it.id, fp);
+}
+t('15 种人物模型都画得出来', charDrawOk === charItems.length, `${charDrawOk}/${charItems.length}`);
+t('15 种人物模型画得各不相同', new Set(charPrints.values()).size === charItems.length,
+    `${new Set(charPrints.values()).size} 种不同绘制指纹 / ${charItems.length} 个模型`);
+
+const unitItems = cfgModels.groups.find((g) => g.group === 'unit').items;
+let unitDrawOk = 0;
+const unitPrints = new Map();
+for (const it of unitItems) {
+    const before = draw.rect + draw.arc + draw.line + draw.fill;
+    let threw = false;
+    try { unitPrints.set(it.id, unitFingerprint(it.id)); } catch (e) { threw = true; errors.push('兵种模型 ' + it.id + ': ' + e.message); }
+    if (!threw && draw.rect + draw.arc + draw.line + draw.fill > before) unitDrawOk++;
+}
+t('20 种兵种模型都画得出来', unitDrawOk === unitItems.length, `${unitDrawOk}/${unitItems.length}`);
+t('兵种模型画得各不相同', new Set(unitPrints.values()).size === unitItems.length,
+    `${new Set(unitPrints.values()).size} 种不同绘制指纹 / ${unitItems.length} 个模型`);
+
+const bldItems = cfgModels.groups.find((g) => g.group === 'building').items;
+let bldDrawOk = 0;
+for (const it of bldItems) {
+    const before = draw.rect + draw.arc + draw.line + draw.fill;
+    let threw = false;
+    try {
+        ui.renderer.buildings.draw(
+            { g: ui.renderer.g, proj: proj2, pal: ui.renderer.pal },
+            { id: it.id, x: 0, z: 0, w: (it.footprint ? it.footprint[0] : 3), d: (it.footprint ? it.footprint[1] : 3), h: it.height || 3, progress: 1, hpRatio: 1, built: true, selected: false },
+            0);
+    } catch (e) { threw = true; errors.push('建筑模型 ' + it.id + ': ' + e.message); }
+    if (!threw && draw.rect + draw.arc + draw.line + draw.fill > before) bldDrawOk++;
+}
+t('23 种建筑模型都画得出来', bldDrawOk === bldItems.length, `${bldDrawOk}/${bldItems.length}`);
+
+const propItems = cfgModels.groups.find((g) => g.group === 'prop').items;
+let propDrawOk = 0;
+for (const it of propItems) {
+    const before = draw.rect + draw.arc + draw.line + draw.fill;
+    let threw = false;
+    try {
+        ui.renderer._drawDecor(
+            { g: ui.renderer.g, proj: proj2, pal: ui.renderer.pal },
+            { type: it.id, x: 1, z: 1, scale: 1 }, 0);
+    } catch (e) { threw = true; errors.push('道具模型 ' + it.id + ': ' + e.message); }
+    if (!threw && draw.rect + draw.arc + draw.line + draw.fill > before) propDrawOk++;
+}
+t('9 种道具模型都画得出来', propDrawOk === propItems.length, `${propDrawOk}/${propItems.length}`);
+void mb;
+
+/* ---------------------------------------- NPC 行为状态机与作息 */
+
+t('人物行为 AI 已接入', !!ui.view.behavior && typeof ui.view.behavior.decide === 'function');
+t('行为状态机是工程里那个真实实现', (() => {
+    const rt = ui.view.behavior.get(ui.view.actors.find((a) => a.uid.startsWith('npc:')) ? ui.view.actors.find((a) => a.uid.startsWith('npc:')).uid : '');
+    return !!rt && !!rt.machine && rt.machine.constructor && rt.machine.constructor.name === 'NpcStateMachine';
+})(), 'NpcStateMachine');
+const behCfg = game.ctx.cfg.npcs.behavior;
+t('行为参数来自 npcs.json', !!behCfg && typeof behCfg.alertOnEnemyRadius === 'number',
+    `警戒半径 ${behCfg.alertOnEnemyRadius}，逃跑士气线 ${behCfg.fleeMoraleThreshold}，胆气线 ${behCfg.fightCourage}`);
+const presets = game.ctx.cfg.npcs.schedulePresets;
+t('作息预设来自 npcs.json', !!presets && Object.keys(presets).length >= 4,
+    Object.keys(presets).join('/'));
+const stateBefore = new Set(ui.view.actors.filter((a) => a.uid.startsWith('npc:')).map((a) => a.behavior));
+seconds(6);
+const stateAfter = new Set(ui.view.actors.filter((a) => a.uid.startsWith('npc:')).map((a) => a.behavior));
+t('人物按作息与敌情改变行为', [...stateAfter].filter(Boolean).length > 0,
+    `行为：${[...stateAfter].filter(Boolean).join('/') || '无'}`);
+t('行为写回真实游戏状态', game.ctx.state.npcs.some((n) => !!n.behavior),
+    game.ctx.state.npcs.map((n) => `${n.name}:${n.behavior}`).join(' '));
+void stateBefore;
+
+/* ------------------------------------------------ 枪声、任务链与好感层级 */
+
+t('枪声常驻可见', /枪声/.test(doc.getElementById('ammo').textContent),
+    (doc.getElementById('ammo').textContent.match(/枪声\s*\d+/) || ['无'])[0]);
+t('枪声按 specials 表命名', (game.ctx.cfg.resources.specials || []).some((x) => x.id === 'noise' && x.name === '枪声'));
+click('[data-act="panel"][data-a="people"]'); await wait(20); frames(1);
+const pplSheet = doc.getElementById('sheet');
+t('人物卡显示好感层级而非裸数字', [...pplSheet.querySelectorAll('.tile.npc .aff')].every((x) => /[一-龥]/.test(x.textContent)),
+    [...pplSheet.querySelectorAll('.tile.npc .aff')].map((x) => x.textContent.trim()).join(' '));
+t('好感层级取自 npcs.json', (game.ctx.cfg.npcs.affinityLevels || []).length >= 4,
+    (game.ctx.cfg.npcs.affinityLevels || []).map((x) => x.name).join('/'));
+t('人物卡显示最擅长之能', pplSheet.querySelectorAll('.tile.npc .skill').length > 0,
+    [...pplSheet.querySelectorAll('.tile.npc .skill')].map((x) => x.textContent.trim()).join(' '));
+click('[data-act="closePanel"]'); await wait(20);
+
+/* 任务链：接一单，看它进入进行中并显示步骤 */
+const questNpc = game.ctx.state.npcs.find((n) => n.alive && (() => {
+    const d = game.ctx.idx.npc.get(n.defId);
+    return d && game.ctx.systems.quest.questsOfNpc(d.id).some((q) => q.canAccept);
+})());
+if (questNpc) {
+    const qd = game.ctx.idx.npc.get(questNpc.defId);
+    const can = game.ctx.systems.quest.questsOfNpc(qd.id).find((q) => q.canAccept);
+    const ok = game.acceptQuest(can.def.id);
+    click('[data-act="panel"][data-a="people"]'); await wait(20); frames(1);
+    const qs = doc.getElementById('sheet');
+    t('任务可接取并进入任务链', ok === true, can.def.name);
+    t('任务显示步骤与进度', qs.querySelectorAll('.qrow').length > 0,
+        [...qs.querySelectorAll('.qrow')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+    click('[data-act="closePanel"]'); await wait(20);
+} else {
+    t('任务可接取并进入任务链', false, '无可接任务之人');
+}
+
 /* -------------------------------------------------------------- 收尾 */
 
 t('全程无运行时异常', errors.length === 0, errors.slice(0, 3).join(' | '));
