@@ -76,12 +76,48 @@ export class MapMenu {
         if (this.isOpen) this._layout();
     }
 
+    /**
+     * 名称题签的尺寸。
+     *
+     * 环内净空只有 radius - itemR = 36px，「空地 · 寨缘」这样的六字标题
+     * 排出来足有 96px 宽，放在圆心必然压住两侧的棋子（原截图即此病）。
+     * 若把圆环撑开去迁就它，环会涨到百余像素，反而吞掉大片地图。
+     * 故改为：圆心只留一枚「收起」小钮，名称题签移到环外下沿，
+     * 字照常大小、环照常紧凑，两者互不相犯。
+     */
+    private _titleSize(): { w: number; h: number; fs: number; subFs: number } {
+        const t = this.title || '';
+        const sub = this.subtitle || '';
+        const fs = 12.5;
+        const subFs = 10;
+        const w = Math.max(64, t.length * (fs + 0.5) + 16, sub.length * (subFs + 0.5) + 14);
+        const h = sub ? fs + subFs + 12 : fs + 11;
+        return { w, h, fs, subFs };
+    }
+
+    /** 题签在屏幕上的落点：默认在环下沿，贴到底边则改到环上沿。 */
+    private _titlePos(w: number, h: number): { x: number; y: number } {
+        const R = this._fitRadius() + this.itemR + 8;
+        const below = this.anchorY + R;
+        const roomBelow = (this._viewH || 1e9) - below;
+        const y = roomBelow >= h + 6 ? below : Math.max(4, this.anchorY - R - h);
+        return { x: this.anchorX - w / 2, y };
+    }
+
+    /** 画布高度，由 draw 时写入，供题签判断该落在环下还是环上。 */
+    private _viewH = 0;
+
+    /** 圆环半径。题签既已移到环外，环便无须撑开，保持紧凑。 */
+    private _fitRadius(): number {
+        return this.radius;
+    }
+
     private _layout(): void {
         const n = this.items.length;
         if (!n) { this._placed = []; return; }
-        const R = this.radius;
+        const R = this._fitRadius();
         // 默认朝上展开；贴近屏幕上缘时改为朝下，避免被裁切
-        const start = this.anchorY < R + 78 ? Math.PI / 2 : -Math.PI / 2;
+        const start = this.anchorY < R + this.itemR + 44 ? Math.PI / 2 : -Math.PI / 2;
         // 铺成一段圆弧（不足整圈），与《率土之滨》的环形操作盘一致
         const span = n === 1 ? 0 : Math.min(Math.PI * 2 * 0.82, (n - 1) * 0.62);
         const step = n === 1 ? 0 : span / (n - 1);
@@ -108,6 +144,36 @@ export class MapMenu {
         if (changed) return;
     }
 
+    /**
+     * 供地图名牌避让之用。
+     *
+     * circle 为整个操作盘所占据的圆形范围，rects 为每个棋子连同其名称标签的矩形，
+     * 名牌落位时绕开这些区域，便不会再出现「水坊」「马市货栈」压在圆环上的情形。
+     */
+    public occlusion(): { circle: { x: number; y: number; r: number }; rects: { x: number; y: number; w: number; h: number }[] } {
+        if (!this.isOpen) return { circle: { x: 0, y: 0, r: 0 }, rects: [] };
+        const R = this._fitRadius();
+        const m = this._titleSize();
+        const tp = this._titlePos(m.w, m.h);
+        const rects: { x: number; y: number; w: number; h: number }[] = [
+            { x: tp.x, y: tp.y, w: m.w, h: m.h },                                    // 环外题签
+            { x: this.anchorX - 15, y: this.anchorY - 15, w: 30, h: 30 },            // 圆心收起钮
+        ];
+        for (const p of this._placed) {
+            rects.push({ x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 });
+            // 棋子下方那条名称标签
+            const lw = p.label.length * 11 + 8;
+            rects.push({ x: p.x - lw / 2, y: p.y + p.r, w: lw, h: 15 });
+        }
+        return { circle: { x: this.anchorX, y: this.anchorY, r: R + this.itemR + 6 }, rects };
+    }
+
+    /** 操作盘在屏幕上的外接矩形，供其他界面元素避让。 */
+    public bounds(): { x: number; y: number; w: number; h: number } {
+        const R = this._fitRadius() + this.itemR + 6;
+        return { x: this.anchorX - R, y: this.anchorY - R, w: R * 2, h: R * 2 };
+    }
+
     public hitTest(sx: number, sy: number): MenuItem | null {
         if (!this.isOpen) return null;
         for (const p of this._placed) {
@@ -119,7 +185,7 @@ export class MapMenu {
     /** 点中中央名称牌（等价于取消） */
     public hitCenter(sx: number, sy: number): boolean {
         if (!this.isOpen) return false;
-        return Math.hypot(sx - this.anchorX, sy - this.anchorY) <= 26;
+        return Math.hypot(sx - this.anchorX, sy - this.anchorY) <= 20;
     }
 
     public update(dt: number): void {
@@ -128,9 +194,10 @@ export class MapMenu {
 
     public draw(g: CanvasRenderingContext2D, w: number, h: number): void {
         if (!this.isOpen) return;
+        this._viewH = h;
         this.clampTo(w, h);
         const e = 1 - Math.pow(1 - this._t, 3);
-        const R = this.radius;
+        const R = this._fitRadius();
 
         g.save();
 
@@ -151,25 +218,38 @@ export class MapMenu {
             g.stroke();
         }
 
-        // 中央名称牌
+        // 圆心只留一枚「收起」小钮，名称题签移到环外，两者都不压棋子
         g.globalAlpha = e;
-        const titleLen = Math.max(2, this.title.length);
-        const plateW = Math.max(66, titleLen * 13 + 18);
-        const plateH = this.subtitle ? 34 : 24;
-        g.fillStyle = 'rgba(24,18,13,0.92)';
-        g.strokeStyle = 'rgba(200,161,101,0.7)';
+        const cr = 15;
+        g.fillStyle = 'rgba(22,16,11,0.9)';
+        g.strokeStyle = 'rgba(200,161,101,0.55)';
+        g.lineWidth = 1.1;
+        g.beginPath(); g.arc(this.anchorX, this.anchorY, cr, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.strokeStyle = '#c8a165';
+        g.lineWidth = 1.6;
+        const d = 4.5;
+        g.beginPath();
+        g.moveTo(this.anchorX - d, this.anchorY - d); g.lineTo(this.anchorX + d, this.anchorY + d);
+        g.moveTo(this.anchorX + d, this.anchorY - d); g.lineTo(this.anchorX - d, this.anchorY + d);
+        g.stroke();
+
+        const tm = this._titleSize();
+        const tp = this._titlePos(tm.w, tm.h);
+        g.fillStyle = 'rgba(20,15,10,0.95)';
+        g.strokeStyle = 'rgba(200,161,101,0.72)';
         g.lineWidth = 1.2;
-        roundRect(g, this.anchorX - plateW / 2, this.anchorY - plateH / 2, plateW, plateH, 4);
+        roundRect(g, tp.x, tp.y, tm.w, tm.h, 4);
         g.fill(); g.stroke();
         g.textAlign = 'center';
         g.textBaseline = 'middle';
+        const tcx = tp.x + tm.w / 2;
         g.fillStyle = '#f0e2c4';
-        g.font = '600 13px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-        g.fillText(this.title, this.anchorX, this.anchorY - (this.subtitle ? 6 : 0));
+        g.font = `600 ${tm.fs}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`;
+        g.fillText(this.title, tcx, tp.y + (this.subtitle ? tm.fs * 0.75 : tm.h / 2));
         if (this.subtitle) {
             g.fillStyle = '#b09a78';
-            g.font = '400 10.5px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-            g.fillText(this.subtitle, this.anchorX, this.anchorY + 9);
+            g.font = `400 ${tm.subFs}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`;
+            g.fillText(this.subtitle, tcx, tp.y + tm.fs + tm.subFs * 0.7);
         }
 
         // 操作棋子

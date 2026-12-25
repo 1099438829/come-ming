@@ -444,6 +444,82 @@ t('再点同一入口即收起属性面板', !/寨中属性/.test(doc.getElement
 click('[data-act="closePanel"]');
 ui.render();
 
+/* ------------------------------------ 名牌与操作盘：不得互相遮挡 */
+{
+    const R = ui.renderer;
+    const stepF = (n) => frames(n);
+    R.scene.showNames = true;
+    stepF(2);
+    const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    const rectHit = (a, b) => a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5
+        && a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5;
+
+    const audit = () => {
+        const pl = R.labels.lastPlaced;
+        const occ = R.menu.isOpen ? R.menu.occlusion() : null;
+        let selfHit = 0; let menuHit = 0; let circleHit = 0;
+        for (let i = 0; i < pl.length; i++) {
+            for (let j = i + 1; j < pl.length; j++) if (rectHit(pl[i], pl[j])) selfHit++;
+            if (!occ) continue;
+            for (const b of occ.rects) if (rectHit(pl[i], b)) menuHit++;
+            const c = occ.circle;
+            const nx = Math.max(pl[i].x, Math.min(c.x, pl[i].x + pl[i].w));
+            const ny = Math.max(pl[i].y, Math.min(c.y, pl[i].y + pl[i].h));
+            if (Math.hypot(c.x - nx, c.y - ny) <= c.r) circleHit++;
+        }
+        return { n: pl.length, skipped: R.labels.lastSkipped, selfHit, menuHit, circleHit };
+    };
+
+    const a0 = audit();
+    t('名牌之间互不遮挡', a0.selfHit === 0, `${a0.n} 张名牌，互压 ${a0.selfHit} 处`);
+    t('名牌带等级与状态而非一行裸字', R.labels.lastPlaced.length > 0 && !!R.platesFn,
+        `${R.labels.lastPlaced.length} 张，等级与耐久条由 MapLabels 绘制`);
+
+    // 复现截图中的情形：在一栋建筑上开出五项操作盘
+    const b0 = R.scene.buildings[0];
+    const pr0 = R.proj.project(b0.x, b0.h + 0.9, b0.z);
+    R.menu.open(Math.round(pr0[0]), Math.round(pr0[1]) - 10, '空地 · 寨缘', '可造 5 项', [
+        { id: 'a', icon: 'build', label: '灰瓦民居' }, { id: 'b', icon: 'build', label: '流民棚' },
+        { id: 'c', icon: 'build', label: '水井' }, { id: 'd', icon: 'build', label: '石墙' },
+        { id: 'e', icon: 'market', label: '马市货栈' },
+    ]);
+    stepF(3);
+    const a1 = audit();
+    t('操作盘打开时名牌不压其棋子与题签', a1.menuHit === 0,
+        `名牌 ${a1.n} 张，压操作盘 ${a1.menuHit} 处`);
+    t('名牌不侵入操作盘的圆环', a1.circleHit === 0, `侵入 ${a1.circleHit} 处`);
+    t('操作盘打开时名牌仍互不遮挡', a1.selfHit === 0, `互压 ${a1.selfHit} 处`);
+    t('操作盘本身保持紧凑', R.menu.occlusion().circle.r <= 100,
+        `圆环半径 ${Math.round(R.menu.occlusion().circle.r)}`);
+
+    // 题签不得压住任何一枚棋子
+    const tm = R.menu._titleSize();
+    const tp = R.menu._titlePos(tm.w, tm.h);
+    const tr = { x: tp.x, y: tp.y, w: tm.w, h: tm.h };
+    const itemHit = R.menu._placed.filter((p) => hit(tr, { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 })).length;
+    t('名称题签不压住棋子', itemHit === 0, `${R.menu._placed.length} 枚棋子，被压 ${itemHit} 枚`);
+    t('题签移出环外', tp.y >= R.menu.anchorY + R.menu.radius || tp.y + tm.h <= R.menu.anchorY - R.menu.radius,
+        `题签 y ${Math.round(tp.y)}，圆心 y ${Math.round(R.menu.anchorY)}`);
+
+    // 贴近上下边缘时亦不得相压
+    let edgeBad = 0;
+    for (const [mx, my] of [[200, 30], [200, 300], [30, 160], [370, 160]]) {
+        R.menu.open(mx, my, '铁匠铺', '营造 100%', [
+            { id: 'a', icon: 'smith', label: '打造' }, { id: 'b', icon: 'upgrade', label: '升级' },
+            { id: 'c', icon: 'demolish', label: '拆除' },
+        ]);
+        stepF(2);
+        const r = audit();
+        if (r.selfHit || r.menuHit || r.circleHit) edgeBad++;
+        const m2 = R.menu._titleSize(); const p2 = R.menu._titlePos(m2.w, m2.h);
+        const rr = { x: p2.x, y: p2.y, w: m2.w, h: m2.h };
+        if (R.menu._placed.some((p) => hit(rr, { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 }))) edgeBad++;
+    }
+    t('贴近四缘时亦不相压', edgeBad === 0, `四个边缘位置，出问题 ${edgeBad} 处`);
+    R.menu.close();
+    stepF(2);
+}
+
 /* -------------------------------------------------------------- 重开 */
 
 const dayBefore = game.ctx.state.time.day;

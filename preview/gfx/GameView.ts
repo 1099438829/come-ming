@@ -536,6 +536,8 @@ export class GameView {
 
         /* 浮标牌每帧跟随真实状态 */
         this.renderer.plates = this.buildPlates();
+        // 名牌随等级、耐久与营造进度而变，故逐帧取最新，而非只在重建场景时取一次
+        this.renderer.platesFn = () => this.buildPlates();
 
         /* 环形菜单跟随世界锚点，缩放平移时不脱靶 */
         const menu = this.renderer.menu;
