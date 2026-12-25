@@ -42,8 +42,12 @@ export class MapMenu {
     /** 淡入进度 0→1 */
     private _t = 0;
     /** 圆心到菜单项的距离 */
+    /** 圆环最小半径。实际半径按棋子数量自动放大，见 _ringRadius */
     public radius = 62;
-    public itemR = 26;
+    /** 棋子半径。图标与名称同在其中，故较原先略大 */
+    public itemR = 27;
+    /** 相邻棋子之间至少留出的空隙 */
+    public itemGap = 7;
 
     private _placed: Placed[] = [];
 
@@ -104,44 +108,94 @@ export class MapMenu {
         return { x: this.anchorX - w / 2, y };
     }
 
-    /** 画布高度，由 draw 时写入，供题签判断该落在环下还是环上。 */
+    /** 画布尺寸，由 draw 时写入，供题签判断落点与圆环收进画布之用。 */
     private _viewH = 0;
+    private _viewW = 0;
 
-    /** 圆环半径。题签既已移到环外，环便无须撑开，保持紧凑。 */
+    /**
+     * 实际使用的圆环半径与棋子半径。
+     *
+     * 关键在于：不可按「锚点距边缘多远」去压小圆环——那样贴近边缘时环会被压扁，
+     * 棋子重新挤作一堆。正确做法是保持环的自然大小（只受画布整体尺寸约束），
+     * 贴近边缘时由 clampTo 把整环平移进来，环内秩序不乱，只是圆心略离点击处，
+     * 这本就是环形菜单贴边时的常规处置。
+     */
     private _fitRadius(): number {
-        return this.radius;
+        const n = this.items.length;
+        const W = this._viewW || 1e9;
+        const H = this._viewH || 1e9;
+        const half = Math.max(46, Math.min(W, H) / 2);
+        const limit = Math.max(40, half - 8);
+        let itemR = this.itemR;
+        let R = this._ringRadius(n, itemR);
+        // 只有画布本身太小才缩棋子，与锚点位置无关
+        while (R + itemR > limit && itemR > 19) {
+            itemR -= 1;
+            R = this._ringRadius(n, itemR);
+        }
+        if (R + itemR > limit) R = Math.max(itemR + 12, limit - itemR);
+        this._curItemR = itemR;
+        return R;
     }
 
+    /**
+     * 圆环半径：按棋子数量算出「相邻两枚恰好留 itemGap 空隙」所需的半径。
+     *
+     * 原先五枚棋子挤在一段 142° 的弧上，相邻圆心只差 38px，而每枚直径 52px，
+     * 于是棋子彼此相叠（截图所见）。现改为均布一整圈：间隔 2π/n，
+     * 相邻圆心弦长 2R·sin(π/n) 须不小于 2·itemR + itemGap，反解出 R。
+     */
+    private _ringRadius(n: number, itemR = this.itemR): number {
+        if (n <= 1) return this.radius;
+        const need = (2 * itemR + this.itemGap) / (2 * Math.sin(Math.PI / n));
+        return Math.max(this.radius, need);
+    }
+
+    /**
+     * 环绕排布。
+     *
+     * 一律绕圆心均布一整圈（首枚在正上），故不论三项还是八项都不会挤作一堆；
+     * 半径随数量自动放大，若放不进画布则先缩棋子再缩环，仍然互不相触。
+     */
     private _layout(): void {
         const n = this.items.length;
         if (!n) { this._placed = []; return; }
         const R = this._fitRadius();
-        // 默认朝上展开；贴近屏幕上缘时改为朝下，避免被裁切
-        const start = this.anchorY < R + this.itemR + 44 ? Math.PI / 2 : -Math.PI / 2;
-        // 铺成一段圆弧（不足整圈），与《率土之滨》的环形操作盘一致
-        const span = n === 1 ? 0 : Math.min(Math.PI * 2 * 0.82, (n - 1) * 0.62);
-        const step = n === 1 ? 0 : span / (n - 1);
+        const start = -Math.PI / 2;                       // 首枚在正上，其余顺时针均布
+        const step = n <= 1 ? 0 : (Math.PI * 2) / n;
         this._placed = this.items.map((it, i) => {
-            const ang = n === 1 ? start : (start - span / 2) + step * i;
+            const ang = start + step * i;
             return {
                 ...it,
-                x: Math.max(this.itemR + 6, this.anchorX + Math.cos(ang) * R),
-                y: Math.max(this.itemR + 6, this.anchorY + Math.sin(ang) * R),
-                r: this.itemR,
+                x: this.anchorX + Math.cos(ang) * R,
+                y: this.anchorY + Math.sin(ang) * R,
+                r: this._curItemR,
             };
         });
     }
 
-    /** 供外部按画布尺寸夹取，避免溢出屏幕 */
+    /** 当前实际使用的棋子半径（画布放不下时会缩小） */
+    private _curItemR = 27;
+
+    /**
+     * 供外部按画布尺寸夹取，避免溢出屏幕。
+     *
+     * 注意不可逐枚夹取：那会把边上的棋子推进来，与邻枚重新相叠。
+     * 故改为把整环平移进来，环内相对位置保持不变，环绕秩序不乱。
+     */
     public clampTo(w: number, h: number): void {
-        if (!this.isOpen) return;
-        let changed = false;
+        if (!this.isOpen || !this._placed.length) return;
+        let dx = 0; let dy = 0;
         for (const p of this._placed) {
-            const cx = Math.max(p.r + 6, Math.min(w - p.r - 6, p.x));
-            const cy = Math.max(p.r + 6, Math.min(h - p.r - 6, p.y));
-            if (cx !== p.x || cy !== p.y) { p.x = cx; p.y = cy; changed = true; }
+            if (p.x - p.r < 6) dx = Math.max(dx, 6 - (p.x - p.r));
+            if (p.x + p.r > w - 6) dx = Math.min(dx, (w - 6) - (p.x + p.r));
+            if (p.y - p.r < 6) dy = Math.max(dy, 6 - (p.y - p.r));
+            if (p.y + p.r > h - 6) dy = Math.min(dy, (h - 6) - (p.y + p.r));
         }
-        if (changed) return;
+        if (!dx && !dy) return;
+        for (const p of this._placed) { p.x += dx; p.y += dy; }
+        this.anchorX += dx;
+        this.anchorY += dy;
     }
 
     /**
@@ -160,10 +214,8 @@ export class MapMenu {
             { x: this.anchorX - 15, y: this.anchorY - 15, w: 30, h: 30 },            // 圆心收起钮
         ];
         for (const p of this._placed) {
+            // 图标与名称同在一枚棋子之内，故一枚即一个矩形
             rects.push({ x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 });
-            // 棋子下方那条名称标签
-            const lw = p.label.length * 11 + 8;
-            rects.push({ x: p.x - lw / 2, y: p.y + p.r, w: lw, h: 15 });
         }
         return { circle: { x: this.anchorX, y: this.anchorY, r: R + this.itemR + 6 }, rects };
     }
@@ -195,6 +247,8 @@ export class MapMenu {
     public draw(g: CanvasRenderingContext2D, w: number, h: number): void {
         if (!this.isOpen) return;
         this._viewH = h;
+        this._viewW = w;
+        this._layout();
         this.clampTo(w, h);
         const e = 1 - Math.pow(1 - this._t, 3);
         const R = this._fitRadius();
@@ -272,19 +326,27 @@ export class MapMenu {
             g.lineWidth = hov ? 1.8 : 1.2;
             g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.stroke();
 
-            // 图标
-            drawIcon(g, p.icon, px, py - 3, r * 0.86, hov ? '#fff2d6' : (p.danger ? '#e88a6a' : '#e3cea4'), Math.max(1.3, r * 0.075));
+            // 图标居上，名称居下，二者同在一枚棋子之内。
+            // 名称不再外挂于棋子之下——外挂时相邻两枚的名称必然相叠（截图即此病）。
+            drawIcon(g, p.icon, px, py - r * 0.3, r * 0.62, hov ? '#fff2d6' : (p.danger ? '#e88a6a' : '#e3cea4'), Math.max(1.2, r * 0.065));
 
-            // 名称（棋子下方）
             g.globalAlpha = e * (en ? 1 : 0.5);
-            g.font = '600 11px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
             g.textAlign = 'center';
-            g.textBaseline = 'top';
-            const lw = g.measureText(p.label).width;
-            g.fillStyle = 'rgba(16,12,8,0.8)';
-            g.fillRect(px - lw / 2 - 3, py + r + 1, lw + 6, 13);
-            g.fillStyle = p.danger ? '#eda08a' : '#eadbbb';
-            g.fillText(p.label, px, py + r + 3);
+            g.textBaseline = 'middle';
+            const maxW = r * 2 - 7;
+            let lfs = Math.max(8, r * 0.4);
+            let text = p.label;
+            g.font = `600 ${lfs}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`;
+            // 名长则先缩字，再不行才截断，总以不出棋子为要
+            for (let k = 0; k < 4 && g.measureText(text).width > maxW && lfs > 8; k++) {
+                lfs -= 0.7;
+                g.font = `600 ${lfs}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`;
+            }
+            while (text.length > 1 && g.measureText(text).width > maxW) text = text.slice(0, -1);
+            if (text !== p.label) text = text.slice(0, -1) + '…';
+            g.font = `600 ${lfs}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`;
+            g.fillStyle = p.danger ? '#f0a68e' : '#eadbbb';
+            g.fillText(text, px, py + r * 0.52);
 
             // 补充说明（悬停时才显示，避免杂乱）
             if (hov && p.sub) {
