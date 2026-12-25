@@ -46,6 +46,6 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-    console.log(`[preview] 持械入明 · 逻辑预览  http://localhost:${PORT}`);
-    console.log('[preview] 用手机或窄窗口打开即为竖屏形态');
+    console.log(`[preview] 持械入明 · 崇祯元年 · 图形化预览  http://localhost:${PORT}`);
+    console.log('[preview] 竖屏斜俯视，点建筑/人物/空地弹环形操作盘；窄窗口即为手机形态');
 });
