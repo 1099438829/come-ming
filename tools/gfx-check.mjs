@@ -520,6 +520,88 @@ ui.render();
     stepF(2);
 }
 
+/* ---------------------------- 操作盘的环绕机制：棋子与名称皆不相叠 */
+{
+    const M = ui.renderer.menu;
+    const ringAudit = () => {
+        const pl = M._placed;
+        let touch = 0; let minGap = Infinity; let out = 0; let centerHit = 0;
+        for (let i = 0; i < pl.length; i++) {
+            for (let j = i + 1; j < pl.length; j++) {
+                const d = Math.hypot(pl[i].x - pl[j].x, pl[i].y - pl[j].y) - (pl[i].r + pl[j].r);
+                minGap = Math.min(minGap, d);
+                if (d < 0) touch++;
+            }
+            if (pl[i].x - pl[i].r < -0.5 || pl[i].y - pl[i].r < -0.5) out++;
+            if (pl[i].x + pl[i].r > M._viewW + 0.5 || pl[i].y + pl[i].r > M._viewH + 0.5) out++;
+            if (Math.hypot(pl[i].x - M.anchorX, pl[i].y - M.anchorY) - pl[i].r < 15) centerHit++;
+        }
+        return { n: pl.length, touch, minGap, out, centerHit };
+    };
+    const mk = (n) => Array.from({ length: n }, (_, i) => ({
+        id: 'i' + i, icon: 'build',
+        label: ['灰瓦民居', '流民棚', '水井', '石墙', '马市货栈', '校场', '粮仓', '敌台'][i % 8],
+    }));
+
+    const W = M._viewW || 390; const H = M._viewH || 780;
+    let bad = [];
+    let worstGap = Infinity;
+    for (let n = 1; n <= 8; n++) {
+        M.open(Math.round(W / 2), Math.round(H / 2), '空地 · 寨缘', `可造 ${n} 项`, mk(n));
+        frames(3);
+        const r = ringAudit();
+        worstGap = Math.min(worstGap, r.minGap);
+        if (r.touch || r.out || r.centerHit) bad.push(`${n} 项：相触 ${r.touch} 出界 ${r.out} 压圆心 ${r.centerHit}`);
+    }
+    t('操作盘棋子绕成一圈且互不相触', bad.length === 0,
+        bad.length ? bad.join('；') : `一至八项逐一验过，最小间隙 ${worstGap === Infinity ? '—' : worstGap.toFixed(1)}px`);
+    t('棋子均布整圈而非挤在一段弧上', (() => {
+        M.open(Math.round(W / 2), Math.round(H / 2), '空地 · 寨缘', '可造 5 项', mk(5));
+        frames(3);
+        const pl = M._placed;
+        const angs = pl.map((p) => Math.atan2(p.y - M.anchorY, p.x - M.anchorX))
+            .map((a) => (a + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b);
+        const gaps = angs.map((a, i) => (i === 0 ? a + Math.PI * 2 - angs[angs.length - 1] : a - angs[i - 1]));
+        const avg = (Math.PI * 2) / pl.length;
+        return gaps.every((g) => Math.abs(g - avg) < 0.02);
+    })(), '五枚间隔各约 72°，绕满一圈');
+
+    // 名称写在棋子之内，不再外挂
+    t('棋子名称写在棋子之内', (() => {
+        const occ = M.occlusion();
+        // 一枚棋子只贡献一个矩形，说明名称未另占一处
+        return occ.rects.length === M._placed.length + 2;
+    })(), `${M._placed.length} 枚棋子 / ${M.occlusion().rects.length} 个禁区矩形`);
+
+    // 贴近四缘时仍不相触、不出界
+    let edgeBad = [];
+    for (const [ex, ey] of [[12, 12], [W - 12, 12], [12, H - 12], [W - 12, H - 12], [W / 2, 10], [10, H / 2]]) {
+        M.open(Math.round(ex), Math.round(ey), '铁匠铺', '营造 100%', mk(6));
+        frames(3);
+        const r = ringAudit();
+        if (r.touch || r.out || r.centerHit) edgeBad.push(`(${Math.round(ex)},${Math.round(ey)})`);
+    }
+    t('贴近四缘时棋子仍不相触不出界', edgeBad.length === 0,
+        edgeBad.length ? edgeBad.join(' ') : '六个贴边位置逐一验过');
+
+    // 环放大后名牌仍须让开
+    ui.renderer.scene.showNames = true;
+    M.open(Math.round(W / 2), Math.round(H / 2), '空地 · 寨缘', '可造 8 项', mk(8));
+    frames(3);
+    const occ8 = M.occlusion();
+    const pl8 = ui.renderer.labels.lastPlaced;
+    let plateHit = 0;
+    for (const p of pl8) {
+        for (const b of occ8.rects) {
+            if (p.x < b.x + b.w && p.x + p.w > b.x && p.y < b.y + b.h && p.y + p.h > b.y) plateHit++;
+        }
+    }
+    t('棋子增至八枚时名牌仍让开', plateHit === 0,
+        `${pl8.length} 张名牌，压操作盘 ${plateHit} 处，环半径 ${Math.round(occ8.circle.r)}`);
+    M.close();
+    frames(2);
+}
+
 /* -------------------------------------------------------------- 重开 */
 
 const dayBefore = game.ctx.state.time.day;
