@@ -29,6 +29,7 @@ import { EventSystem } from '../assets/scripts/systems/EventSystem';
 import { QuestSystem } from '../assets/scripts/systems/QuestSystem';
 import { EndingSystem } from '../assets/scripts/systems/EndingSystem';
 import { BattleSystem } from '../assets/scripts/systems/BattleSystem';
+import { PreviewBattleManager } from './battle-adapter';
 import { SfxDef } from '../assets/scripts/data/ConfigTypes';
 
 /** 预览日志条目（含提示条） */
@@ -129,7 +130,9 @@ export class PreviewGame {
             audio: noopStub({ playSfx: (_id: string): void => { /* 预览静音 */ }, playMusic: (): void => { /* noop */ }, setMusicVolume: (): void => { /* noop */ }, setSfxVolume: (): void => { /* noop */ } }),
             nav: noopStub({ rebuild: (): void => { /* noop */ } }),
             world: noopStub({ applyQuality: (): void => { /* noop */ } }),
-            battleMgr: noopStub({ active: false, summary: (): unknown => null }),
+            // 战斗管理器换成预览实现：战术系统仍是工程里那个真实的 TacticsSystem，
+            // 只是把 3D 战斗执行替换为图形战斗与真实数值结算（见 preview/battle-adapter.ts）
+            battleMgr: new PreviewBattleManager(),
             ui: noopStub({ modalOpen: false, toast: (t: string, k: string): void => this._pushToast(t, k) }),
             npc: this._makeNpcStub(),
         };
@@ -196,6 +199,7 @@ export class PreviewGame {
         s.quest.init();
         s.ending.init();
         s.battle.init();
+        s.battleMgr.init();
     }
 
     private _spawnNpcs(): void {
@@ -327,6 +331,9 @@ export class PreviewGame {
         // 真实时间推进：HOUR_TICK / DAY_BEGIN / DAY_END 由 TimeSystem 广播，
         // 资源、人口、建造、科技、军事、弹药、事件、任务、袭扰、结局各自订阅并结算
         c.systems.time.advanceHours(1);
+        // 战术冷却按游戏时辰推进（工程侧由 BattleManager.update(dt) 递减，此处等价换算）
+        (c.systems.battleMgr as unknown as { update(ms: number): void }).update(
+            (c.cfg.balance.time.secondsPerHour || 60) * 1000);
         this._checkNpcArrivals();
         this._checkCollapse();
         this.feed = c.state.logs.slice(-160);
@@ -458,6 +465,7 @@ export class PreviewGame {
         c.systems.renown.init();
         c.systems.ending.reset();
         c.systems.battle.reset();
+        c.systems.battleMgr.reset();
         c.systems.time.resetClock();
         this._initSquadAmmo();
         this._openingStory();

@@ -7,6 +7,9 @@
  * ---------------------------------------------------------------------------
  */
 import { Projection } from './Projection';
+import { MapMenu, MenuItem } from './MapMenu';
+import { MapLabels, PlateInput } from './MapLabels';
+import { modelBook } from './ModelBook';
 import { Palette, RGB } from './Palette';
 import { DrawCtx } from './IsoDraw';
 import { Terrain } from './Terrain';
@@ -21,10 +24,12 @@ export interface FieldArt { x: number; z: number; w: number; d: number }
 export interface GhostArt { slotId: string; x: number; z: number; w: number; d: number; ok: boolean }
 
 export interface HitResult {
-    kind: 'building' | 'unit' | 'slot' | 'ground';
+    kind: 'building' | 'unit' | 'slot' | 'ground' | 'menu';
     uid?: string;
     defId?: string;
     slotId?: string;
+    /** 命中环形菜单项时的标识 */
+    menuId?: string;
     x: number; z: number;
 }
 
@@ -60,6 +65,21 @@ export class WorldRenderer {
         selectedSlot: null, hoverSlot: null, hoverUid: null, buildMode: false,
         wallRing: [], braziers: [], showNames: false,
     };
+
+    /** 环形操作菜单（率土之滨式），点建筑/人物/空地时弹出 */
+    public menu = new MapMenu();
+    /** 地图浮标牌（名称 / 等级 / 进度 / 耐久） */
+    public labels = new MapLabels();
+    /** 每帧由 GameView 提供的浮标牌数据 */
+    public plates: PlateInput[] = [];
+    /** 行军目的地标记 */
+    public marchTarget: { x: number; z: number; fromX: number; fromZ: number; color: string } | null = null;
+    /** 点中环形菜单某项 */
+    public onMenuPick: ((item: MenuItem) => void) | null = null;
+    /** 给定世界坐标返回该处的空地槽位 id（由 GameView 提供），使空地在普通模式下也能被点中 */
+    public slotProbe: ((x: number, z: number) => string | null) | null = null;
+    /** 点中地图上的对象，请求打开环形菜单；返回 true 表示已处理 */
+    public onOpenMenu: ((h: HitResult, sx: number, sy: number) => boolean) | null = null;
 
     public onPick: ((h: HitResult) => void) | null = null;
     public onHover: ((h: HitResult | null) => void) | null = null;
@@ -157,11 +177,12 @@ export class WorldRenderer {
             }
         }
 
-        // 深度排序：建筑 + 单位混排
+        // 深度排序：建筑 + 单位混排（按 models.json 的 cullDistance 剔除远处之物）
         this._hits.length = 0;
         const items: { depth: number; draw: () => void }[] = [];
 
         for (const b of this.scene.buildings) {
+            if (this.modelsCulled(b.x, b.z)) continue;
             const p = this.proj.project(b.x, 0, b.z);
             const uid = (b as BuildingArt & { uid?: string; defId?: string; slotId?: string });
             items.push({
@@ -207,6 +228,12 @@ export class WorldRenderer {
 
         // 小地图
         this._drawMiniMap();
+
+        // 环形操作菜单置于最上层
+        if (this.menu.isOpen) {
+            this.menu.update(16);
+            this.menu.draw(g, this.proj.cam.w, this.proj.cam.h);
+        }
 
         // 夜间整体冷色叠加
         if (this.pal.daylight < 0.45) {
@@ -326,6 +353,7 @@ export class WorldRenderer {
         g.font = `500 ${Math.max(10, Math.round(proj.unit * 0.6))}px system-ui, sans-serif`;
         g.textAlign = 'center';
         for (const b of this.scene.buildings) {
+            if (this.modelsCulled(b.x, b.z)) continue;
             const art = b as BuildingArt & { label?: string };
             if (!art.label) continue;
             const c = proj.project(b.x, b.h + 0.9, b.z);
@@ -356,6 +384,7 @@ export class WorldRenderer {
         if (!this.terrain) return;
         const rects: MiniRect[] = [];
         for (const b of this.scene.buildings) {
+            if (this.modelsCulled(b.x, b.z)) continue;
             rects.push({ x: b.x, z: b.z, w: b.w, d: b.d, color: '#c8a165' });
         }
         for (const w of this.scene.wallRing) {
@@ -377,6 +406,11 @@ export class WorldRenderer {
     /* ---------------------------------------------------------- 拾取 */
 
     public pick(sx: number, sy: number): HitResult | null {
+        // 环形菜单优先
+        if (this.menu.isOpen) {
+            const it = this.menu.hitTest(sx, sy);
+            if (it) return { kind: 'menu', x: sx, z: sy, menuId: it.id } as HitResult;
+        }
         // 小地图优先
         const mini = this.minimap.hitTest(sx, sy, this.proj.cam.w, this.proj.cam.h);
         if (mini) return { kind: 'ground', x: mini[0], z: mini[1] };
@@ -391,6 +425,11 @@ export class WorldRenderer {
         }
         if (best) return best.hit;
         const w = this.proj.unproject(sx, sy);
+        // 空地槽位优先于「地面」：点在地块范围内即视为点中该地块，可直接营造
+        if (this.slotProbe) {
+            const sid = this.slotProbe(w[0], w[1]);
+            if (sid) return { kind: 'slot', slotId: sid, x: w[0], z: w[1] };
+        }
         return { kind: 'ground', x: w[0], z: w[1] };
     }
 
@@ -453,15 +492,7 @@ export class WorldRenderer {
             const p = pos(e);
             this._pointers.delete(e.pointerId);
             if (this._pointers.size < 2) this._pinchDist = 0;
-            if (this._down && this._moved <= 6) {
-                const hit = this.pick(p.x, p.y);
-                if (hit) {
-                    // 点小地图则移动视角
-                    const mini = this.minimap.hitTest(p.x, p.y, this.proj.cam.w, this.proj.cam.h);
-                    if (mini) { this.proj.cam.tx = mini[0]; this.proj.cam.tz = mini[1]; }
-                    else if (this.onPick) this.onPick(hit);
-                }
-            }
+            if (this._down && this._moved <= 6) this._tap(p.x, p.y);
             if (this._pointers.size === 0) this._down = false;
         };
         cv.addEventListener('pointerup', up);
@@ -483,6 +514,34 @@ export class WorldRenderer {
             lastTap = now;
         });
     }
+
+    /** 一次轻点：依次判定环形菜单 → 小地图 → 地图对象 */
+    private _tap(sx: number, sy: number): void {
+        // 1) 环形菜单打开时：点中棋子执行；点中央牌或空白则收起
+        if (this.menu.isOpen) {
+            const it = this.menu.hitTest(sx, sy);
+            if (it) {
+                this.menu.close();
+                if (this.onMenuPick) this.onMenuPick(it);
+                return;
+            }
+            if (this.menu.hitCenter(sx, sy)) { this.menu.close(); return; }
+            const insideRing = Math.hypot(sx - this.menu.anchorX, sy - this.menu.anchorY) <= this.menu.radius + this.menu.itemR + 6;
+            if (insideRing) return;                 // 环内空白不动作，避免误关
+            this.menu.close();                      // 环外轻点收起，同时继续按地图处理
+        }
+        // 2) 小地图跳转视角
+        const mini = this.minimap.hitTest(sx, sy, this.proj.cam.w, this.proj.cam.h);
+        if (mini) { this.proj.cam.tx = mini[0]; this.proj.cam.tz = mini[1]; if (this.onCamera) this.onCamera(); return; }
+        // 3) 地图对象：优先交给「打开环形菜单」的处理器
+        const hit = this.pick(sx, sy);
+        if (!hit) return;
+        if (this.onOpenMenu && this.onOpenMenu(hit, sx, sy)) return;
+        if (this.onPick) this.onPick(hit);
+    }
+
+    /** 按 models.json 的 cullDistance 判定远处之物是否剔除（与工程侧 LODGroup 同参） */
+    public modelsCulled(x: number, z: number): boolean { return modelBook.culled(this.proj, x, z); }
 
     public setFogSources(s: FogSource[]): void { this.fog.setSources(s); }
 }

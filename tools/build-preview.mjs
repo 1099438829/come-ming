@@ -11,6 +11,7 @@ import { build } from 'esbuild';
 import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertBundle } from './guard-bundle.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 mkdirSync(join(ROOT, 'preview/dist'), { recursive: true });
@@ -26,6 +27,16 @@ await build({
     sourcemap: false,
     minify: false,
     logLevel: 'info',
+    // 未定义的标识符一律视为构建失败。
+    // 曾有 import 未插入成功、esbuild 静默把自由变量当全局放行，产物运行时才崩；
+    // 此设置让那一类缺陷在构建期就拦下。
+    logOverride: {
+        'undefined-var': 'error',
+        'unsupported-require-call': 'error',
+        'different-path-case': 'error',
+    },
     define: { 'process.env.NODE_ENV': '"preview"' },
 });
+// 产物自检：源码用到的本项目符号必须真的进了 bundle
+assertBundle(ROOT, 'preview/main.ts', join(ROOT, 'preview/dist/app.js'));
 console.log('[preview] 构建完成：preview/dist/app.js');
