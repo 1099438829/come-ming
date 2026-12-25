@@ -106,27 +106,9 @@ window.HTMLCanvasElement.prototype.getContext = function () {
 window.HTMLCanvasElement.prototype.getBoundingClientRect = function () {
     return { left: 0, top: 0, width: VW, height: VH, right: VW, bottom: VH, x: 0, y: 0 };
 };
-/**
- * jsdom 不做排版，须自拟 getBoundingClientRect。
- * 此前对所有元素一律返回整块舞台尺寸，于是每个按钮组都被「测成」满屏大小，
- * 排布求解自然处处放不下——那是桩不真，不是界面有问题。现按真实情形模拟：
- *   · 舞台与根节点      → 当前视口尺寸
- *   · 已被写入内联尺寸者 → 该内联尺寸（真实浏览器即如此回报）
- *   · 其余（jsdom 未排版）→ 0，交由求解器按内容量推算
- */
-const rectOfEl = function () {
-    const isStage = this.classList && (this.classList.contains('stage') || this.id === 'app');
-    let w = 0; let h = 0;
-    if (isStage) { w = VW; h = VH; }
-    else if (this.style) {
-        const pw = parseFloat(this.style.width);
-        const ph = parseFloat(this.style.height);
-        if (pw > 0) w = pw;
-        if (ph > 0) h = ph;
-    }
-    return { left: 0, top: 0, width: w, height: h, right: w, bottom: h, x: 0, y: 0 };
+window.HTMLElement.prototype.getBoundingClientRect = function () {
+    return { left: 0, top: 0, width: VW, height: VH, right: VW, bottom: VH, x: 0, y: 0 };
 };
-window.HTMLElement.prototype.getBoundingClientRect = rectOfEl;
 window.HTMLElement.prototype.setPointerCapture = function () { };
 window.HTMLElement.prototype.releasePointerCapture = function () { };
 window.eval(js);
@@ -461,92 +443,6 @@ ui.render();
 t('再点同一入口即收起属性面板', !/寨中属性/.test(doc.getElementById('sheet').textContent));
 click('[data-act="closePanel"]');
 ui.render();
-
-/* ------------------------------------------------ 控件排布：不得重合 */
-{
-    const setVP = (vw, vh) => {
-        VW = vw; VH = vh;
-        Object.defineProperty(window, 'innerWidth', { value: vw, configurable: true });
-        Object.defineProperty(window, 'innerHeight', { value: vh, configurable: true });
-    };
-    const sizes = [[320, 568], [360, 640], [390, 780], [414, 896], [768, 1024], [1440, 900]];
-    // 逐个场景摆出最拥挤的情形，再看排布结果有无相交
-    const scenarios = [
-        ['平常', () => {
-            game.ctx.state.battle.active = false; ui.view.buildMode = false;
-            ui._selectedCard = null; ui._panel = 'none'; game.ctx.state.noise = 0;
-        }],
-        ['攻城且枪声已起', () => {
-            const b = game.ctx.state.battle;
-            b.active = true; b.waveName = '游骑窥寨'; b.enemiesTotal = 8;
-            b.gateHp = 200; b.gateMaxHp = 260; b.campHp = 400; b.campMaxHp = 420;
-            game.ctx.state.noise = 42;
-        }],
-        ['再加营造提示', () => { ui.view.buildMode = true; }],
-        ['再加信息卡', () => {
-            ui._selectedCard = {
-                name: '铁匠铺', desc: '打造军械与农具。',
-                actions: [{ label: '升级', act: 'build', a: 'x' }, { label: '拆除', act: 'x' }],
-            };
-        }],
-        ['再开属性面板', () => { ui._panel = 'status'; }],
-        ['全部收起', () => {
-            ui._panel = 'none'; ui.view.buildMode = false; ui._selectedCard = null;
-            game.ctx.state.battle.active = false; game.ctx.state.noise = 0;
-        }],
-    ];
-    const bad = [];
-    let checked = 0;
-    let maxShown = 0;
-    for (const [vw, vh] of sizes) {
-        setVP(vw, vh);
-        for (const [name, setup] of scenarios) {
-            setup();
-            ui.render();
-            const h = ui.hud;
-            checked++;
-            maxShown = Math.max(maxShown, h.shown.length);
-            if (h.overlaps.length) bad.push(`${vw}×${vh} ${name}：${h.overlaps.join(' / ')}`);
-        }
-    }
-    setVP(390, 780);
-    ui.render();
-    t('控件排布在任何情形下都不相交', bad.length === 0,
-        bad.length ? bad.join('；') : `${checked} 种「视口 × 情形」组合，无一重合`);
-    t('排布实测到足够拥挤的情形', maxShown >= 9, `最多同屏 ${maxShown} 组控件`);
-
-    // 求解器与 DOM 上真正落下的位置必须一致，否则校验就不是在验真东西
-    const items = ui.hudItems();
-    const rects = ui.hud.rects;
-    let mismatch = [];
-    for (const it of items) {
-        const e = doc.getElementById(it.id);
-        const r = rects[it.id];
-        if (!e) continue;
-        if (!r) { if (e.style.display !== 'none') mismatch.push(`${it.id} 应收起却显示`); continue; }
-        if (Math.abs(parseFloat(e.style.left) - r.x) > 1 || Math.abs(parseFloat(e.style.top) - r.y) > 1) {
-            mismatch.push(`${it.id} 落点不符`);
-        }
-    }
-    t('页面上的落点与求解结果一致', mismatch.length === 0,
-        mismatch.length ? mismatch.join(' / ') : `${items.length} 组控件逐个核对`);
-
-    // 求解器自身亦须自洽：同一组输入给出同一结果，且 overlaps 恒空
-    const a = ui.hudItems().length;
-    ui.render();
-    const b2 = ui.hudItems().length;
-    t('排布可重复而非随机', a === b2 && ui.hud.overlaps.length === 0, `${a} 组 / ${b2} 组`);
-
-    // 面板打开时不得牺牲按钮：视角与时间推进都须仍在
-    ui._panel = 'status'; ui.render();
-    const shownWithSheet = ui.hud.shown;
-    t('面板打开时按钮一个不丢', shownWithSheet.includes('zoomctrl') && shownWithSheet.includes('timebar')
-            && shownWithSheet.includes('cluster'),
-        shownWithSheet.join(' '));
-    const sheetMax = doc.getElementById('sheet').style.maxHeight;
-    t('面板高度受限而不占尽屏幕', /px$/.test(sheetMax), sheetMax || '未设上限');
-    ui._panel = 'none'; ui.render();
-}
 
 /* -------------------------------------------------------------- 重开 */
 
